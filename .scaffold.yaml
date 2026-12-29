@@ -1,0 +1,12 @@
+catalog: none
+about: Read, query and rename notes in an Obsidian vault folder from the terminal, with Obsidian closed and nothing running
+layers:
+    - base
+    - go
+    - go/cli
+answers:
+    bin: obx
+    module: github.com/O-Marsters-1997/obx
+skills:
+    - go-idiomatic
+    - go-testing

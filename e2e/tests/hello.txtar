@@ -1,0 +1,5 @@
+exec obx hello
+stdout 'hello from e2e'
+
+exec obx --version
+stdout 'dev'
