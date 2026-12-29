@@ -445,6 +445,48 @@ func TestFileManager_ProcessFrontMatter(t *testing.T) {
 	})
 }
 
+func TestVault_Reads(t *testing.T) {
+	app, dir := openFiles(t, map[string]string{"a/One.md": "caf\u00e9", "pic.png": "\x89PNG\x00"})
+
+	if got, want := app.Vault.GetName(), filepath.Base(dir); got != want {
+		t.Errorf("GetName() = %q, want %q", got, want)
+	}
+	text, err := app.Vault.Read(app.Vault.GetFileByPath("a/One.md"))
+	if err != nil || text != "caf\u00e9" {
+		t.Errorf("Read(a/One.md) = %q, %v, want %q", text, err, "caf\u00e9")
+	}
+	data, err := app.Vault.ReadBinary(app.Vault.GetFileByPath("pic.png"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if diff := cmp.Diff([]byte("\x89PNG\x00"), data); diff != "" {
+		t.Errorf("ReadBinary(pic.png) (-want +got):\n%s", diff)
+	}
+	if _, err := app.Vault.Read(&api.TFile{Path: "gone.md"}); !errors.Is(err, fs.ErrNotExist) {
+		t.Errorf("Read(gone.md) = %v, want %v", err, fs.ErrNotExist)
+	}
+}
+
+func TestVault_GetAbstractFileByPath(t *testing.T) {
+	app, _ := openFiles(t, map[string]string{"a/One.md": ""})
+	tests := []struct {
+		name, path string
+		want       api.TAbstractFile
+	}{
+		{"file", "a/One.md", &api.TFile{Path: "a/One.md", Name: "One.md", Basename: "One", Extension: "md"}},
+		{"folder", "a", &api.TFolder{Path: "a", Name: "a"}},
+		{"root", "/", &api.TFolder{Path: "/"}},
+		{"missing", "b", nil},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if diff := cmp.Diff(tt.want, app.Vault.GetAbstractFileByPath(tt.path)); diff != "" {
+				t.Errorf("GetAbstractFileByPath(%q) (-want +got):\n%s", tt.path, diff)
+			}
+		})
+	}
+}
+
 func TestVault_Writes(t *testing.T) {
 	app, dir := openCopy(t)
 	f, err := app.Vault.Create("notes/New.md", "[[Alpha]]", nil)

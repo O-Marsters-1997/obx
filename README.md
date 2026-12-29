@@ -28,4 +28,4 @@ Every command takes `--json`, and `--vault FOLDER` overrides `OBX_VAULT`. Name a
 
 ## Develop
 
-`npm ci && npm run gen` regenerates the Go interfaces from Obsidian's type definitions. See [docs/agents/contract.md](docs/agents/contract.md).
+`bun install && bun run gen` regenerates the Go types from Obsidian's type definitions. See [docs/agents/contract.md](docs/agents/contract.md) for how that works, and [docs/api-coverage.md](docs/api-coverage.md) for what obx implements.
