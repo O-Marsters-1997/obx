@@ -9,7 +9,7 @@ Built on urfave/cli v3. `cmd/<bin>/main.go` stays thin: it wires flags, logging 
 
 ## e2e
 
-Scripts in `e2e/tests/*.txtar` run the built binary on a copy of `testdata/vault`.
+Scripts in `e2e/tests/*.txtar` run the built binary on a copy of `internal/vault/testdata/vault`.
 
 ## Release
 

@@ -27,7 +27,7 @@ function measure(): Map<string, number> {
   const tmp = mkdtempSync(join(tmpdir(), 'obx-coverage-'))
   try {
     const profile = join(tmp, 'cover.out')
-    go('test', `-coverprofile=${profile}`, './vault')
+    go('test', `-coverprofile=${profile}`, './internal/vault')
     return parseCoverage(go('tool', 'cover', `-func=${profile}`), (file, line) =>
       readFileSync(join(repo, file.slice(module.length + 1)), 'utf8').split('\n')[line - 1] ?? '')
   } finally {
@@ -42,7 +42,7 @@ if (import.meta.main) {
   }
   const missing = untested(coverage)
   if (missing.length) {
-    console.error(`\nnot run by any test in vault/:\n${missing.join('\n')}`)
+    console.error(`\nnot run by any test in internal/vault:\n${missing.join('\n')}`)
     process.exit(1)
   }
 }

@@ -1,4 +1,4 @@
-package vault
+package note
 
 import (
 	"errors"
@@ -11,7 +11,7 @@ import (
 
 	"go.yaml.in/yaml/v3"
 
-	"github.com/O-Marsters-1997/obx/api"
+	"github.com/O-Marsters-1997/obx/internal/obsidian"
 )
 
 type frontmatter struct {
@@ -19,7 +19,7 @@ type frontmatter struct {
 	whole   span
 	yaml    span
 	root    *yaml.Node
-	values  api.FrontMatterCache
+	values  obsidian.FrontMatterCache
 }
 
 var (
@@ -91,6 +91,10 @@ func (f frontmatter) tags() []string {
 		}
 	}
 	return out
+}
+
+func (n *Note) PropertyValues(name string) []any {
+	return items(n.front.values[name])
 }
 
 func items(v any) []any {
@@ -188,7 +192,7 @@ func lineOffset(src string, line int) int {
 	return offset
 }
 
-func setFrontmatter(raw string, fn func(any)) (string, error) {
+func SetFrontmatter(raw string, fn func(any)) (string, error) {
 	f, err := parseFrontmatter(raw)
 	if err != nil {
 		return "", err

@@ -43,14 +43,14 @@ describe('snapshot of the pinned obsidian package', () => {
     expect(status).toBe(0)
   })
 
-  for (const file of ['api/api_gen.go', 'api/upstream/upstream_gen.go', 'docs/api-coverage.md']) {
+  for (const file of ['internal/obsidian/api_gen.go', 'internal/obsidian/upstream/upstream_gen.go', 'docs/api-coverage.md']) {
     test(`${file} is up to date`, () => {
       expect(readFileSync(join(repo, file), 'utf8') === readFileSync(join(dir, file), 'utf8')).toBe(true)
     })
   }
 
   test('every exported name is in the generated Go', () => {
-    const go = readFileSync(join(dir, 'api/upstream/upstream_gen.go'), 'utf8')
+    const go = readFileSync(join(dir, 'internal/obsidian/upstream/upstream_gen.go'), 'utf8')
     const declared = new Set([...go.matchAll(/^type (\w+) /gm)].map((m) => m[1]!))
     const module = /^type Module interface \{\n([\s\S]*?)^\}/m.exec(go)![1]!
     const members = new Set([...module.matchAll(/^\t(\w+)\(/gm)].map((m) => m[1]!))
@@ -66,16 +66,16 @@ describe('snapshot of the pinned obsidian package', () => {
   test('a new upstream class changes the snapshot', () => {
     const changed = generate('class', `${dts}\nexport class Added {\n    hello(): string;\n}\n`)
     expect(changed.stderr).toBe('')
-    expect(readFileSync(join(changed.dir, 'api/upstream/upstream_gen.go'), 'utf8')).toContain('type Added interface {\n\tHello() string\n}')
+    expect(readFileSync(join(changed.dir, 'internal/obsidian/upstream/upstream_gen.go'), 'utf8')).toContain('type Added interface {\n\tHello() string\n}')
   })
 })
 
 describe('go build fails when', () => {
   test('our ProcessFrontMatter is gone', () => {
     const changed = join(tmp, 'rename.go')
-    const ours = readFileSync(join(repo, 'vault/rename.go'), 'utf8')
+    const ours = readFileSync(join(repo, 'internal/vault/rename.go'), 'utf8')
     writeFileSync(changed, replaceOnce(ours, ') ProcessFrontMatter(', ') processFrontMatter('))
-    const build = buildWith('missing', 'vault/rename.go', changed)
+    const build = buildWith('missing', 'internal/vault/rename.go', changed)
     expect(build.status).not.toBe(0)
     expect(build.stderr).toContain('missing method ProcessFrontMatter')
   })
@@ -84,7 +84,7 @@ describe('go build fails when', () => {
     const from = 'renameFile(file: TAbstractFile, newPath: string)'
     const gen = generate('param', replaceOnce(dts, from, 'renameFile(file: TAbstractFile, newPath: string, force: boolean)'))
     expect(gen.stderr).toBe('')
-    const build = buildWith('param', 'api/api_gen.go', join(gen.dir, 'api/api_gen.go'))
+    const build = buildWith('param', 'internal/obsidian/api_gen.go', join(gen.dir, 'internal/obsidian/api_gen.go'))
     expect(build.status).not.toBe(0)
     expect(build.stderr).toContain('wrong type for method RenameFile')
   })
@@ -100,14 +100,14 @@ describe('the generator fails on', () => {
     const gen = generate(name.replaceAll(' ', '-'), replaceOnce(dts, from, to))
     expect(gen.status).not.toBe(0)
     expect(gen.stderr).toContain(message)
-    expect(existsSync(join(gen.dir, 'api'))).toBe(false)
+    expect(existsSync(join(gen.dir, 'internal'))).toBe(false)
   })
 })
 
 describe('coverage', () => {
   test('reads the receiver from the source line', () => {
     const funcs = 'example.com/m/vault/files.go:3:\tRead\t\t80.0%\nexample.com/m/vault/files.go:9:\thelper\t\t100.0%\ntotal:\t(statements)\t90.0%\n'
-    const source: Record<number, string> = { 3: 'func (v *Vault) Read(file *api.TFile) (string, error) {', 9: 'func helper() {}' }
+    const source: Record<number, string> = { 3: 'func (v *Vault) Read(file *obsidian.TFile) (string, error) {', 9: 'func helper() {}' }
     expect(parseCoverage(funcs, (_, line) => source[line]!)).toEqual(new Map([['Vault.Read', 80]]))
   })
 

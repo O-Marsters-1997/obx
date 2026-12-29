@@ -1,4 +1,4 @@
-package vault
+package note
 
 import (
 	"net/url"
@@ -11,7 +11,7 @@ import (
 	"github.com/yuin/goldmark/ast"
 	"github.com/yuin/goldmark/text"
 
-	"github.com/O-Marsters-1997/obx/api"
+	"github.com/O-Marsters-1997/obx/internal/obsidian"
 )
 
 type syntax int
@@ -26,14 +26,14 @@ const (
 
 type span struct{ start, end int }
 
-type link struct {
-	path   string
+type Link struct {
+	Path   string
 	syntax syntax
 	at     span
 	whole  span
 }
 
-func (l link) encode(p string) string {
+func (l Link) encode(p string) string {
 	switch l.syntax {
 	case markdownLink:
 		return markdownEscaper.Replace(p)
@@ -46,13 +46,14 @@ func (l link) encode(p string) string {
 	}
 }
 
-type note struct {
-	raw   string
+type Note struct {
+	Raw   string
+	Links []Link
+	Tags  []string
+	Cache obsidian.CachedMetadata
+	Err   error
+
 	front frontmatter
-	links []link
-	tags  []string
-	cache api.CachedMetadata
-	err   error
 }
 
 var (
@@ -65,39 +66,39 @@ var (
 	)
 )
 
-func parseNote(raw string) *note {
-	n := &note{raw: raw}
-	n.front, n.err = parseFrontmatter(raw)
-	if n.err == nil {
+func Parse(raw string) *Note {
+	n := &Note{Raw: raw}
+	n.front, n.Err = parseFrontmatter(raw)
+	if n.Err == nil {
 		n.addFrontmatter()
 	}
 	n.addBody()
 	return n
 }
 
-func (n *note) addFrontmatter() {
+func (n *Note) addFrontmatter() {
 	if !n.front.present {
 		return
 	}
-	n.cache.Frontmatter = n.front.values
-	pos := position(n.raw, n.front.whole)
-	n.cache.FrontmatterPosition = &pos
-	n.tags = n.front.tags()
+	n.Cache.Frontmatter = n.front.values
+	pos := position(n.Raw, n.front.whole)
+	n.Cache.FrontmatterPosition = &pos
+	n.Tags = n.front.tags()
 	for _, v := range n.front.links() {
 		l, ref := wikilinkAt(v.match, v.text)
-		l.syntax, l.at, l.whole = v.locate(n.raw, l.at)
-		n.links = append(n.links, l)
-		n.cache.FrontmatterLinks = append(n.cache.FrontmatterLinks, api.FrontmatterLinkCache{Reference: ref, Key: v.key})
+		l.syntax, l.at, l.whole = v.locate(n.Raw, l.at)
+		n.Links = append(n.Links, l)
+		n.Cache.FrontmatterLinks = append(n.Cache.FrontmatterLinks, obsidian.FrontmatterLinkCache{Reference: ref, Key: v.key})
 	}
 }
 
-func (n *note) addBody() {
-	masked := []byte(n.raw)
+func (n *Note) addBody() {
+	masked := []byte(n.Raw)
 	blank(masked, span{0, n.front.whole.end})
 	n.addHeadingsAndMaskCode(masked)
 
 	for _, m := range wikilinkPattern.FindAllSubmatchIndex(masked, -1) {
-		l, ref := wikilinkAt(m, n.raw)
+		l, ref := wikilinkAt(m, n.Raw)
 		n.addLink(l, ref)
 		blank(masked, l.whole)
 	}
@@ -113,25 +114,25 @@ func (n *note) addBody() {
 		if !ok {
 			continue
 		}
-		label := strings.TrimPrefix(n.raw[open:m[0]], "!")[1:]
-		n.addLink(l, api.Reference{Link: dest, Original: n.raw[whole.start:whole.end], DisplayText: &label})
+		label := strings.TrimPrefix(n.Raw[open:m[0]], "!")[1:]
+		n.addLink(l, obsidian.Reference{Link: dest, Original: n.Raw[whole.start:whole.end], DisplayText: &label})
 	}
 	for _, l := range links {
 		blank(masked, l)
 	}
 	for _, m := range tagPattern.FindAllSubmatchIndex(masked, -1) {
-		tag := n.raw[m[2]:m[3]]
+		tag := n.Raw[m[2]:m[3]]
 		if !strings.ContainsFunc(tag[1:], func(r rune) bool { return !unicode.IsNumber(r) }) {
 			continue
 		}
-		n.tags = append(n.tags, tag[1:])
-		n.cache.Tags = append(n.cache.Tags, api.TagCache{CacheItem: n.item(span{m[2], m[3]}), Tag: tag})
+		n.Tags = append(n.Tags, tag[1:])
+		n.Cache.Tags = append(n.Cache.Tags, obsidian.TagCache{CacheItem: n.item(span{m[2], m[3]}), Tag: tag})
 	}
 }
 
-func (n *note) addHeadingsAndMaskCode(masked []byte) {
+func (n *Note) addHeadingsAndMaskCode(masked []byte) {
 	base := n.front.whole.end
-	body := []byte(n.raw[base:])
+	body := []byte(n.Raw[base:])
 	doc := goldmark.DefaultParser().Parse(text.NewReader(body))
 	mask := func(s text.Segment) { blank(masked, span{base + s.Start, base + s.Stop}) }
 	maskLines := func(lines *text.Segments) {
@@ -157,73 +158,73 @@ func (n *note) addHeadingsAndMaskCode(masked []byte) {
 			}
 			first, last := node.Lines().At(0), node.Lines().At(node.Lines().Len()-1)
 			start := base + first.Start
-			lineStart := strings.LastIndexByte(n.raw[:start], '\n') + 1
+			lineStart := strings.LastIndexByte(n.Raw[:start], '\n') + 1
 			at := span{lineStart, base + last.Stop}
-			n.cache.Headings = append(n.cache.Headings, api.HeadingCache{
+			n.Cache.Headings = append(n.Cache.Headings, obsidian.HeadingCache{
 				CacheItem: n.item(at),
-				Heading:   strings.TrimSpace(n.raw[start : base+last.Stop]),
+				Heading:   strings.TrimSpace(n.Raw[start : base+last.Stop]),
 				Level:     node.Level,
 			})
 		}
 	}
 }
 
-func wikilinkAt(m []int, in string) (link, api.Reference) {
+func wikilinkAt(m []int, in string) (Link, obsidian.Reference) {
 	target := strings.TrimSuffix(in[m[2]:m[3]], `\`)
 	pathPart, _, _ := strings.Cut(target, "#")
 	trimmed := strings.TrimSpace(pathPart)
 	start := m[2] + strings.Index(pathPart, trimmed)
-	ref := api.Reference{Link: strings.TrimSpace(target), Original: in[m[0]:m[1]]}
+	ref := obsidian.Reference{Link: strings.TrimSpace(target), Original: in[m[0]:m[1]]}
 	if m[4] >= 0 {
 		display := in[m[4]:m[5]]
 		ref.DisplayText = &display
 	}
-	return link{
-		path:  trimmed,
+	return Link{
+		Path:  trimmed,
 		at:    span{start, start + len(trimmed)},
 		whole: span{m[0], m[1]},
 	}, ref
 }
 
-func (n *note) markdownLinkAt(dest, whole span) (link, string, bool) {
-	l := link{syntax: markdownLink, whole: whole}
-	raw := n.raw[dest.start:dest.end]
+func (n *Note) markdownLinkAt(dest, whole span) (Link, string, bool) {
+	l := Link{syntax: markdownLink, whole: whole}
+	raw := n.Raw[dest.start:dest.end]
 	if strings.HasPrefix(raw, "<") {
 		l.syntax = angleLink
 		dest = span{dest.start + 1, dest.end - 1}
-		raw = n.raw[dest.start:dest.end]
+		raw = n.Raw[dest.start:dest.end]
 	}
 	if raw == "" || schemePattern.MatchString(raw) {
-		return link{}, "", false
+		return Link{}, "", false
 	}
 	pathPart, _, _ := strings.Cut(raw, "#")
 	l.at = span{dest.start, dest.start + len(pathPart)}
-	l.path = unescape(pathPart)
+	l.Path = unescape(pathPart)
 	return l, unescape(raw), true
 }
 
-func (n *note) addLink(l link, ref api.Reference) {
-	n.links = append(n.links, l)
-	cached := api.ReferenceCache{Reference: ref, CacheItem: n.item(l.whole)}
-	if n.raw[l.whole.start] == '!' {
-		n.cache.Embeds = append(n.cache.Embeds, api.EmbedCache{ReferenceCache: cached})
+func (n *Note) addLink(l Link, ref obsidian.Reference) {
+	n.Links = append(n.Links, l)
+	cached := obsidian.ReferenceCache{Reference: ref, CacheItem: n.item(l.whole)}
+	if n.Raw[l.whole.start] == '!' {
+		n.Cache.Embeds = append(n.Cache.Embeds, obsidian.EmbedCache{ReferenceCache: cached})
 		return
 	}
-	n.cache.Links = append(n.cache.Links, api.LinkCache{ReferenceCache: cached})
+	n.Cache.Links = append(n.Cache.Links, obsidian.LinkCache{ReferenceCache: cached})
 }
 
-func (n *note) item(s span) api.CacheItem {
-	return api.CacheItem{Position: position(n.raw, s)}
+func (n *Note) item(s span) obsidian.CacheItem {
+	return obsidian.CacheItem{Position: position(n.Raw, s)}
 }
 
-func position(raw string, s span) api.Pos {
-	return api.Pos{Start: loc(raw, s.start), End: loc(raw, s.end)}
+func position(raw string, s span) obsidian.Pos {
+	return obsidian.Pos{Start: loc(raw, s.start), End: loc(raw, s.end)}
 }
 
-func loc(raw string, offset int) api.Loc {
+func loc(raw string, offset int) obsidian.Loc {
 	before := raw[:offset]
 	lineStart := strings.LastIndexByte(before, '\n') + 1
-	return api.Loc{
+	return obsidian.Loc{
 		Line:   strings.Count(before, "\n"),
 		Col:    utf16Len(before[lineStart:]),
 		Offset: utf16Len(before),

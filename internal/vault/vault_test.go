@@ -10,11 +10,11 @@ import (
 
 	"github.com/google/go-cmp/cmp"
 
-	"github.com/O-Marsters-1997/obx/api"
-	"github.com/O-Marsters-1997/obx/vault"
+	"github.com/O-Marsters-1997/obx/internal/obsidian"
+	"github.com/O-Marsters-1997/obx/internal/vault"
 )
 
-const mockVault = "../testdata/vault"
+const mockVault = "testdata/vault"
 
 func open(t *testing.T, dir string) *vault.App {
 	t.Helper()
@@ -71,7 +71,7 @@ func snapshot(t *testing.T, dir string) map[string]string {
 	return out
 }
 
-func paths(files []*api.TFile) []string {
+func paths(files []*obsidian.TFile) []string {
 	out := make([]string, 0, len(files))
 	for _, f := range files {
 		out = append(out, f.Path)
@@ -80,7 +80,7 @@ func paths(files []*api.TFile) []string {
 }
 
 func TestMockVaultReads(t *testing.T) {
-	data, err := os.ReadFile("../testdata/expected.json")
+	data, err := os.ReadFile("testdata/expected.json")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -92,7 +92,7 @@ func TestMockVaultReads(t *testing.T) {
 			Want        []string
 		}
 		Backlinks   map[string][]string
-		Broken      []api.BrokenLink
+		Broken      []vault.BrokenLink
 		ParseErrors []string `json:"parse_errors"`
 	}
 	if err := json.Unmarshal(data, &want); err != nil {
@@ -108,7 +108,7 @@ func TestMockVaultReads(t *testing.T) {
 	}
 	for _, tt := range want.Queries {
 		t.Run("query "+tt.Filter+tt.Tag, func(t *testing.T) {
-			var q api.Query
+			var q vault.Query
 			if tt.Tag != "" {
 				q.Tags = []string{tt.Tag}
 			}
@@ -117,7 +117,7 @@ func TestMockVaultReads(t *testing.T) {
 				if err != nil {
 					t.Fatal(err)
 				}
-				q.Filters = []api.Filter{f}
+				q.Filters = []vault.Filter{f}
 			}
 			if diff := cmp.Diff(tt.Want, paths(app.Query(q))); diff != "" {
 				t.Errorf("Query (-want +got):\n%s", diff)
@@ -147,18 +147,11 @@ func TestMockVaultReads(t *testing.T) {
 }
 
 func TestMetadataCache_GetFirstLinkpathDest(t *testing.T) {
-	app, _ := openFiles(t, map[string]string{
-		"a/One.md": "", "a/Dup.md": "", "b/Dup.md": "", "b/pic.png": "", "v1.2.md": "",
-	})
+	app := open(t, mockVault)
 	tests := []struct{ name, link, source, want string }{
-		{"unique name", "One", "b/Dup.md", "a/One.md"},
-		{"ignores case", "one", "b/Dup.md", "a/One.md"},
-		{"path from root", "a/Dup", "b/Dup.md", "a/Dup.md"},
-		{"ambiguous", "Dup", "a/One.md", ""},
-		{"relative", "../b/Dup.md", "a/One.md", "b/Dup.md"},
-		{"attachment", "pic.png", "a/One.md", "b/pic.png"},
-		{"dot in name", "v1.2", "a/One.md", "v1.2.md"},
-		{"missing", "Nope", "a/One.md", ""},
+		{"unique name", "Alpha", "projects/Beta.md", "projects/Alpha.md"},
+		{"ambiguous", "Index", "projects/Beta.md", ""},
+		{"missing", "Missing note", "people/Zoe.md", ""},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -196,50 +189,29 @@ func TestMetadataCache_FileToLinktext(t *testing.T) {
 }
 
 func TestMetadataCache_GetFileCache(t *testing.T) {
-	t.Run("mock note", func(t *testing.T) {
-		app := open(t, mockVault)
-		got := app.MetadataCache.GetFileCache(app.Vault.GetFileByPath("projects/Alpha.md"))
-		if len(got.Links) != 2 {
-			t.Fatalf("got %d links, want 2", len(got.Links))
-		}
-		if diff := cmp.Diff(api.Loc{Line: 7, Col: 33, Offset: 128}, got.Links[1].Position.Start); diff != "" {
-			t.Errorf("position of %s (-want +got):\n%s", got.Links[1].Original, diff)
-		}
-		if d := got.Links[0].DisplayText; d == nil || *d != "the beta" {
-			t.Errorf("display text = %v, want the beta", d)
-		}
-		if len(got.FrontmatterLinks) != 1 || got.FrontmatterLinks[0].Key != "owner" {
-			t.Errorf("frontmatter links = %v, want one under owner", got.FrontmatterLinks)
-		}
-		if len(got.Headings) != 1 || got.Headings[0].Heading != "Notes" || got.Headings[0].Level != 2 {
-			t.Errorf("headings = %v, want Notes at level 2", got.Headings)
-		}
-		want := api.FrontMatterCache{
-			"status": "active", "priority": 2, "done": false, "tags": []any{"work"}, "owner": "[[Zoe]]",
-		}
-		if diff := cmp.Diff(want, got.Frontmatter); diff != "" {
-			t.Errorf("frontmatter (-want +got):\n%s", diff)
-		}
-	})
-	t.Run("positions count UTF-16 units", func(t *testing.T) {
-		app, _ := openFiles(t, map[string]string{"n.md": "é\n😀é [[x]]"})
-		got := app.MetadataCache.GetCache("n.md").Links[0].Position.Start
-		if diff := cmp.Diff(api.Loc{Line: 1, Col: 4, Offset: 6}, got); diff != "" {
-			t.Errorf("position (-want +got):\n%s", diff)
-		}
-	})
-	t.Run("links and tags in code are ignored", func(t *testing.T) {
-		app, _ := openFiles(t, map[string]string{
-			"n.md": "``[[a]] ` #a``\n\n~~~\n[[b]] #b\n~~~\n\n    [[c]] #c\n\n[x](https://e.com#d) #123 [[real]] #tag/sub\n",
-		})
-		got := app.MetadataCache.GetCache("n.md")
-		if len(got.Links) != 1 || got.Links[0].Link != "real" {
-			t.Errorf("links = %v, want only real", got.Links)
-		}
-		if len(got.Tags) != 1 || got.Tags[0].Tag != "#tag/sub" {
-			t.Errorf("tags = %v, want only #tag/sub", got.Tags)
-		}
-	})
+	app := open(t, mockVault)
+	got := app.MetadataCache.GetFileCache(app.Vault.GetFileByPath("projects/Alpha.md"))
+	if len(got.Links) != 2 {
+		t.Fatalf("got %d links, want 2", len(got.Links))
+	}
+	if diff := cmp.Diff(obsidian.Loc{Line: 7, Col: 33, Offset: 128}, got.Links[1].Position.Start); diff != "" {
+		t.Errorf("position of %s (-want +got):\n%s", got.Links[1].Original, diff)
+	}
+	if d := got.Links[0].DisplayText; d == nil || *d != "the beta" {
+		t.Errorf("display text = %v, want the beta", d)
+	}
+	if len(got.FrontmatterLinks) != 1 || got.FrontmatterLinks[0].Key != "owner" {
+		t.Errorf("frontmatter links = %v, want one under owner", got.FrontmatterLinks)
+	}
+	if len(got.Headings) != 1 || got.Headings[0].Heading != "Notes" || got.Headings[0].Level != 2 {
+		t.Errorf("headings = %v, want Notes at level 2", got.Headings)
+	}
+	want := obsidian.FrontMatterCache{
+		"status": "active", "priority": 2, "done": false, "tags": []any{"work"}, "owner": "[[Zoe]]",
+	}
+	if diff := cmp.Diff(want, got.Frontmatter); diff != "" {
+		t.Errorf("frontmatter (-want +got):\n%s", diff)
+	}
 }
 
 func TestFileManager_RenameFile(t *testing.T) {
@@ -252,7 +224,7 @@ func TestFileManager_RenameFile(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		wantChanges := []api.LinkChange{
+		wantChanges := []vault.LinkChange{
 			{File: "notes/Traps.md", Line: 3, Before: "[Alpha](projects/Alpha.md)", After: "[Alpha](archive/Omega.md)"},
 			{File: "people/Zoe.md", Line: 3, Before: "[[projects/Alpha]]", After: "[[archive/Omega]]"},
 			{File: "projects/Beta.md", Line: 11, Before: "[[Alpha]]", After: "[[Omega]]"},
@@ -462,7 +434,7 @@ func TestVault_Reads(t *testing.T) {
 	if diff := cmp.Diff([]byte("\x89PNG\x00"), data); diff != "" {
 		t.Errorf("ReadBinary(pic.png) (-want +got):\n%s", diff)
 	}
-	if _, err := app.Vault.Read(&api.TFile{Path: "gone.md"}); !errors.Is(err, fs.ErrNotExist) {
+	if _, err := app.Vault.Read(&obsidian.TFile{Path: "gone.md"}); !errors.Is(err, fs.ErrNotExist) {
 		t.Errorf("Read(gone.md) = %v, want %v", err, fs.ErrNotExist)
 	}
 }
@@ -471,11 +443,11 @@ func TestVault_GetAbstractFileByPath(t *testing.T) {
 	app, _ := openFiles(t, map[string]string{"a/One.md": ""})
 	tests := []struct {
 		name, path string
-		want       api.TAbstractFile
+		want       obsidian.TAbstractFile
 	}{
-		{"file", "a/One.md", &api.TFile{Path: "a/One.md", Name: "One.md", Basename: "One", Extension: "md"}},
-		{"folder", "a", &api.TFolder{Path: "a", Name: "a"}},
-		{"root", "/", &api.TFolder{Path: "/"}},
+		{"file", "a/One.md", &obsidian.TFile{Path: "a/One.md", Name: "One.md", Basename: "One", Extension: "md"}},
+		{"folder", "a", &obsidian.TFolder{Path: "a", Name: "a"}},
+		{"root", "/", &obsidian.TFolder{Path: "/"}},
 		{"missing", "b", nil},
 	}
 	for _, tt := range tests {

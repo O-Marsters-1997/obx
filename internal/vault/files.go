@@ -11,19 +11,18 @@ import (
 	"strings"
 	"time"
 
-	"github.com/O-Marsters-1997/obx/api"
+	"github.com/O-Marsters-1997/obx/internal/obsidian"
 )
 
-// Vault reads and writes files.
 type Vault struct{ index *index }
 
-var _ api.Vault = (*Vault)(nil)
+var _ obsidian.Vault = (*Vault)(nil)
 
 func (v *Vault) GetName() string { return v.index.name }
 
-func (v *Vault) GetFileByPath(path string) *api.TFile { return v.index.files[path] }
+func (v *Vault) GetFileByPath(path string) *obsidian.TFile { return v.index.files[path] }
 
-func (v *Vault) GetAbstractFileByPath(path string) api.TAbstractFile {
+func (v *Vault) GetAbstractFileByPath(path string) obsidian.TAbstractFile {
 	if f, ok := v.index.files[path]; ok {
 		return f
 	}
@@ -33,20 +32,20 @@ func (v *Vault) GetAbstractFileByPath(path string) api.TAbstractFile {
 	return nil
 }
 
-func (v *Vault) GetMarkdownFiles() []*api.TFile {
+func (v *Vault) GetMarkdownFiles() []*obsidian.TFile {
 	return v.index.filesAt(v.index.notePaths())
 }
 
-func (v *Vault) GetFiles() []*api.TFile {
+func (v *Vault) GetFiles() []*obsidian.TFile {
 	return v.index.filesAt(slices.Sorted(maps.Keys(v.index.files)))
 }
 
-func (v *Vault) Read(file *api.TFile) (string, error) {
+func (v *Vault) Read(file *obsidian.TFile) (string, error) {
 	data, err := v.ReadBinary(file)
 	return string(data), err
 }
 
-func (v *Vault) ReadBinary(file *api.TFile) ([]byte, error) {
+func (v *Vault) ReadBinary(file *obsidian.TFile) ([]byte, error) {
 	data, err := v.index.root.ReadFile(file.Path)
 	if err != nil {
 		return nil, fmt.Errorf("read file: %w", err)
@@ -54,8 +53,7 @@ func (v *Vault) ReadBinary(file *api.TFile) ([]byte, error) {
 	return data, nil
 }
 
-// Create fails if the file exists or its folder does not.
-func (v *Vault) Create(path string, data string, options *api.DataWriteOptions) (*api.TFile, error) {
+func (v *Vault) Create(path string, data string, options *obsidian.DataWriteOptions) (*obsidian.TFile, error) {
 	if err := checkPath(path); err != nil {
 		return nil, err
 	}
@@ -71,16 +69,16 @@ func (v *Vault) Create(path string, data string, options *api.DataWriteOptions) 
 	return v.index.files[path], nil
 }
 
-func (v *Vault) Modify(file *api.TFile, data string, options *api.DataWriteOptions) error {
+func (v *Vault) Modify(file *obsidian.TFile, data string, options *obsidian.DataWriteOptions) error {
 	_, err := v.Process(file, func(string) string { return data }, options)
 	return err
 }
 
-func (v *Vault) Process(file *api.TFile, fn func(string) string, options *api.DataWriteOptions) (string, error) {
+func (v *Vault) Process(file *obsidian.TFile, fn func(string) string, options *obsidian.DataWriteOptions) (string, error) {
 	return v.index.edit(file, func(raw string) (string, error) { return fn(raw), nil }, options)
 }
 
-func (x *index) edit(file *api.TFile, fn func(string) (string, error), options *api.DataWriteOptions) (string, error) {
+func (x *index) edit(file *obsidian.TFile, fn func(string) (string, error), options *obsidian.DataWriteOptions) (string, error) {
 	data, err := x.root.ReadFile(file.Path)
 	if err != nil {
 		return "", fmt.Errorf("read file: %w", err)
@@ -98,7 +96,7 @@ func (x *index) edit(file *api.TFile, fn func(string) (string, error), options *
 	return next, x.scan()
 }
 
-func (x *index) write(p, data string, options *api.DataWriteOptions) (err error) {
+func (x *index) write(p, data string, options *obsidian.DataWriteOptions) (err error) {
 	mode := fs.FileMode(0o644)
 	if info, err := x.root.Stat(p); err == nil {
 		mode = info.Mode().Perm()

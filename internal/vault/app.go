@@ -1,4 +1,3 @@
-// Package vault implements the api interfaces on a plain folder of notes.
 package vault
 
 import (
@@ -11,10 +10,11 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/O-Marsters-1997/obx/api"
+	"github.com/O-Marsters-1997/obx/internal/links"
+	"github.com/O-Marsters-1997/obx/internal/note"
+	"github.com/O-Marsters-1997/obx/internal/obsidian"
 )
 
-// App is an open vault, scanned into memory once and again after each write.
 type App struct {
 	Vault         *Vault
 	MetadataCache *MetadataCache
@@ -23,9 +23,6 @@ type App struct {
 	index *index
 }
 
-var _ api.Knowledge = (*App)(nil)
-
-// Open scans the vault at dir. Hidden files, hidden folders and symlinks are ignored.
 func Open(dir string) (*App, error) {
 	abs, err := filepath.Abs(dir)
 	if err != nil {
@@ -47,7 +44,6 @@ func Open(dir string) (*App, error) {
 	}, nil
 }
 
-// Close releases the vault folder.
 func (a *App) Close() error {
 	return a.index.root.Close()
 }
@@ -55,16 +51,16 @@ func (a *App) Close() error {
 type index struct {
 	root    *os.Root
 	name    string
-	files   map[string]*api.TFile
-	folders map[string]*api.TFolder
-	notes   map[string]*note
-	links   resolver
+	files   map[string]*obsidian.TFile
+	folders map[string]*obsidian.TFolder
+	notes   map[string]*note.Note
+	links   links.Resolver
 }
 
 func (x *index) scan() error {
-	files := map[string]*api.TFile{}
-	folders := map[string]*api.TFolder{"/": {Path: "/"}}
-	notes := map[string]*note{}
+	files := map[string]*obsidian.TFile{}
+	folders := map[string]*obsidian.TFolder{"/": {Path: "/"}}
+	notes := map[string]*note.Note{}
 	err := fs.WalkDir(x.root.FS(), ".", func(p string, d fs.DirEntry, err error) error {
 		if err != nil {
 			return err
@@ -79,28 +75,28 @@ func (x *index) scan() error {
 			return nil
 		}
 		if d.IsDir() {
-			folders[p] = &api.TFolder{Path: p, Name: d.Name()}
+			folders[p] = &obsidian.TFolder{Path: p, Name: d.Name()}
 			return nil
 		}
 		if !d.Type().IsRegular() {
 			return nil
 		}
 		files[p] = newFile(p)
-		if !isMarkdown(p) {
+		if !links.IsMarkdown(p) {
 			return nil
 		}
 		data, err := x.root.ReadFile(p)
 		if err != nil {
 			return err
 		}
-		notes[p] = parseNote(string(data))
+		notes[p] = note.Parse(string(data))
 		return nil
 	})
 	if err != nil {
 		return fmt.Errorf("scan vault: %w", err)
 	}
 	x.files, x.folders, x.notes = files, folders, notes
-	x.links = newResolver(maps.Keys(files))
+	x.links = links.NewResolver(maps.Keys(files))
 	return nil
 }
 
@@ -108,25 +104,21 @@ func (x *index) notePaths() []string {
 	return slices.Sorted(maps.Keys(x.notes))
 }
 
-func (x *index) filesAt(paths []string) []*api.TFile {
-	out := make([]*api.TFile, 0, len(paths))
+func (x *index) filesAt(paths []string) []*obsidian.TFile {
+	out := make([]*obsidian.TFile, 0, len(paths))
 	for _, p := range paths {
 		out = append(out, x.files[p])
 	}
 	return out
 }
 
-func newFile(p string) *api.TFile {
+func newFile(p string) *obsidian.TFile {
 	name := path.Base(p)
 	ext := path.Ext(name)
-	return &api.TFile{
+	return &obsidian.TFile{
 		Path:      p,
 		Name:      name,
 		Basename:  strings.TrimSuffix(name, ext),
 		Extension: strings.TrimPrefix(ext, "."),
 	}
-}
-
-func isMarkdown(p string) bool {
-	return strings.EqualFold(path.Ext(p), ".md")
 }

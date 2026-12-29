@@ -10,18 +10,17 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/O-Marsters-1997/obx/api"
+	"github.com/O-Marsters-1997/obx/internal/links"
+	"github.com/O-Marsters-1997/obx/internal/note"
+	"github.com/O-Marsters-1997/obx/internal/obsidian"
 )
 
-// FileManager makes changes that keep links and frontmatter intact.
 type FileManager struct{ index *index }
 
-var _ api.FileManager = (*FileManager)(nil)
+var _ obsidian.FileManager = (*FileManager)(nil)
 
-// RenameFile moves a file and rewrites every link that would stop leading to it.
-// If a write fails, the files already written are put back.
-func (m *FileManager) RenameFile(file api.TAbstractFile, newPath string) error {
-	f, ok := file.(*api.TFile)
+func (m *FileManager) RenameFile(file obsidian.TAbstractFile, newPath string) error {
+	f, ok := file.(*obsidian.TFile)
 	if !ok {
 		return fmt.Errorf("rename folder: %w", errors.ErrUnsupported)
 	}
@@ -35,20 +34,30 @@ func (m *FileManager) RenameFile(file api.TAbstractFile, newPath string) error {
 	return m.index.scan()
 }
 
-// ProcessFrontMatter calls fn with a map[string]any and writes back only the
-// properties it changed.
-func (m *FileManager) ProcessFrontMatter(file *api.TFile, fn func(any), options *api.DataWriteOptions) error {
-	if !isMarkdown(file.Path) {
+func (m *FileManager) ProcessFrontMatter(file *obsidian.TFile, fn func(any), options *obsidian.DataWriteOptions) error {
+	if !links.IsMarkdown(file.Path) {
 		return fmt.Errorf("edit %s: not a note: %w", file.Path, fs.ErrInvalid)
 	}
-	_, err := m.index.edit(file, func(raw string) (string, error) { return setFrontmatter(raw, fn) }, options)
+	_, err := m.index.edit(file, func(raw string) (string, error) { return note.SetFrontmatter(raw, fn) }, options)
 	return err
+}
+
+type LinkChange struct {
+	File   string `json:"file"`
+	Line   int    `json:"line"`
+	Before string `json:"before"`
+	After  string `json:"after"`
+}
+
+func (a *App) PlanRename(file *obsidian.TFile, newPath string) ([]LinkChange, error) {
+	plan, err := a.index.planRename(file.Path, newPath)
+	return plan.changes, err
 }
 
 type renamePlan struct {
 	from, to string
 	contents map[string]string
-	changes  []api.LinkChange
+	changes  []LinkChange
 }
 
 func (x *index) planRename(from, to string) (renamePlan, error) {
@@ -61,7 +70,7 @@ func (x *index) planRename(from, to string) (renamePlan, error) {
 		}
 		return p
 	}
-	after := newResolver(func(yield func(string) bool) {
+	after := links.NewResolver(func(yield func(string) bool) {
 		for p := range x.files {
 			if !yield(moved(p)) {
 				return
@@ -72,54 +81,31 @@ func (x *index) planRename(from, to string) (renamePlan, error) {
 	plan := renamePlan{from: from, to: to, contents: map[string]string{}}
 	for _, source := range x.notePaths() {
 		n := x.notes[source]
-		var edits []edit
-		for _, l := range n.links {
-			dest, reason := x.links.resolve(l.path, source)
-			if l.path == "" || reason != "" {
+		var edits []note.Edit
+		for _, l := range n.Links {
+			dest, reason := x.links.Resolve(l.Path, source)
+			if l.Path == "" || reason != links.Resolved {
 				continue
 			}
 			want, newSource := moved(dest), moved(source)
-			if got, _ := after.resolve(l.path, newSource); got == want {
+			if got, _ := after.Resolve(l.Path, newSource); got == want {
 				continue
 			}
-			if l.at.start < 0 {
-				return renamePlan{}, fmt.Errorf("rename %s: cannot rewrite the frontmatter link to %s in %s", from, l.path, source)
-			}
-			edits = append(edits, edit{l, l.encode(after.restyle(l.path, want, newSource))})
+			edits = append(edits, note.Edit{Link: l, NewPath: after.Restyle(l.Path, want, newSource)})
 		}
 		if len(edits) == 0 {
 			continue
 		}
-		slices.SortFunc(edits, func(a, b edit) int { return a.link.at.start - b.link.at.start })
-		plan.contents[source] = replaceAll(n.raw, edits)
-		for _, e := range edits {
-			w, at := e.link.whole, e.link.at
-			plan.changes = append(plan.changes, api.LinkChange{
-				File:   source,
-				Line:   strings.Count(n.raw[:w.start], "\n") + 1,
-				Before: n.raw[w.start:w.end],
-				After:  n.raw[w.start:at.start] + e.text + n.raw[at.end:w.end],
-			})
+		content, changes, err := n.Rewrite(edits)
+		if err != nil {
+			return renamePlan{}, fmt.Errorf("rename %s: update %s: %w", from, source, err)
+		}
+		plan.contents[source] = content
+		for _, c := range changes {
+			plan.changes = append(plan.changes, LinkChange{File: source, Line: c.Line, Before: c.Before, After: c.After})
 		}
 	}
 	return plan, nil
-}
-
-type edit struct {
-	link link
-	text string
-}
-
-func replaceAll(raw string, edits []edit) string {
-	var b strings.Builder
-	last := 0
-	for _, e := range edits {
-		b.WriteString(raw[last:e.link.at.start])
-		b.WriteString(e.text)
-		last = e.link.at.end
-	}
-	b.WriteString(raw[last:])
-	return b.String()
 }
 
 func (x *index) checkRename(from, to string) error {
@@ -129,7 +115,7 @@ func (x *index) checkRename(from, to string) error {
 	if strings.ContainsAny(to, "#^[]|\\\n") {
 		return fmt.Errorf("path %q has a character that links cannot hold: %w", to, fs.ErrInvalid)
 	}
-	if isMarkdown(from) != isMarkdown(to) {
+	if links.IsMarkdown(from) != links.IsMarkdown(to) {
 		return fmt.Errorf("rename %s to %s: a note must stay a .md file: %w", from, to, fs.ErrInvalid)
 	}
 	source, err := x.root.Lstat(from)
@@ -152,7 +138,7 @@ func (x *index) apply(p renamePlan) (err error) {
 		if err != nil {
 			return fmt.Errorf("rename file: %w", err)
 		}
-		if string(data) != x.notes[source].raw {
+		if string(data) != x.notes[source].Raw {
 			return fmt.Errorf("rename %s: %s changed on disk since it was read; nothing was written", p.from, source)
 		}
 	}
@@ -169,7 +155,7 @@ func (x *index) apply(p renamePlan) (err error) {
 			return
 		}
 		for target, source := range written {
-			err = errors.Join(err, x.write(target, x.notes[source].raw, nil))
+			err = errors.Join(err, x.write(target, x.notes[source].Raw, nil))
 		}
 		err = errors.Join(err, x.root.Rename(p.to, p.from))
 	}()

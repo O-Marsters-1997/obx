@@ -9,40 +9,63 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/O-Marsters-1997/obx/api"
+	"github.com/O-Marsters-1997/obx/internal/links"
+	"github.com/O-Marsters-1997/obx/internal/note"
+	"github.com/O-Marsters-1997/obx/internal/obsidian"
 )
+
+type Query struct {
+	Filters []Filter
+	Tags    []string
+}
+
+type Filter struct {
+	Property string
+	Op       string
+	Value    string
+}
+
+type BrokenLink struct {
+	File   string       `json:"file"`
+	Link   string       `json:"link"`
+	Reason links.Reason `json:"reason"`
+}
+
+type ParseError struct {
+	File string
+	Err  error
+}
 
 var filterPattern = regexp.MustCompile(`^\s*(.+?)\s*(!=|>=|<=|=|>|<)\s*(.*?)\s*$`)
 
-// ParseFilter reads a comparison such as "priority >= 2".
-func ParseFilter(s string) (api.Filter, error) {
+func ParseFilter(s string) (Filter, error) {
 	m := filterPattern.FindStringSubmatch(s)
 	if m == nil {
-		return api.Filter{}, fmt.Errorf("filter %q: want PROPERTY OP VALUE, with = != > >= < or <=: %w", s, fs.ErrInvalid)
+		return Filter{}, fmt.Errorf("filter %q: want PROPERTY OP VALUE, with = != > >= < or <=: %w", s, fs.ErrInvalid)
 	}
-	return api.Filter{Property: m[1], Op: api.Op(m[2]), Value: m[3]}, nil
+	return Filter{Property: m[1], Op: m[2], Value: m[3]}, nil
 }
 
-func (a *App) Query(q api.Query) []*api.TFile {
+func (a *App) Query(q Query) []*obsidian.TFile {
 	var out []string
 	for _, p := range a.index.notePaths() {
 		n := a.index.notes[p]
-		if n.err == nil && n.matches(q) {
+		if n.Err == nil && q.matches(n) {
 			out = append(out, p)
 		}
 	}
 	return a.index.filesAt(out)
 }
 
-func (n *note) matches(q api.Query) bool {
+func (q Query) matches(n *note.Note) bool {
 	for _, f := range q.Filters {
-		if !slices.ContainsFunc(items(n.cache.Frontmatter[f.Property]), func(v any) bool { return compare(v, f) }) {
+		if !slices.ContainsFunc(n.PropertyValues(f.Property), f.matches) {
 			return false
 		}
 	}
 	for _, want := range q.Tags {
 		want = strings.ToLower(strings.TrimPrefix(want, "#"))
-		if !slices.ContainsFunc(n.tags, func(tag string) bool {
+		if !slices.ContainsFunc(n.Tags, func(tag string) bool {
 			tag = strings.ToLower(tag)
 			return tag == want || strings.HasPrefix(tag, want+"/")
 		}) {
@@ -52,7 +75,7 @@ func (n *note) matches(q api.Query) bool {
 	return true
 }
 
-func compare(v any, f api.Filter) bool {
+func (f Filter) matches(v any) bool {
 	got := fmt.Sprint(v)
 	order := strings.Compare(got, f.Value)
 	if want, err := strconv.ParseFloat(f.Value, 64); err == nil {
@@ -80,11 +103,10 @@ func compare(v any, f api.Filter) bool {
 	}
 }
 
-// Tags counts the notes that carry each tag.
 func (a *App) Tags() map[string]int {
 	out := map[string]int{}
 	for _, n := range a.index.notes {
-		tags := slices.Clone(n.tags)
+		tags := slices.Clone(n.Tags)
 		slices.Sort(tags)
 		for _, tag := range slices.Compact(tags) {
 			out[tag]++
@@ -93,14 +115,14 @@ func (a *App) Tags() map[string]int {
 	return out
 }
 
-func (a *App) Backlinks(file *api.TFile) []*api.TFile {
+func (a *App) Backlinks(file *obsidian.TFile) []*obsidian.TFile {
 	var out []string
 	for _, source := range a.index.notePaths() {
 		if source == file.Path {
 			continue
 		}
-		if slices.ContainsFunc(a.index.notes[source].links, func(l link) bool {
-			dest, _ := a.index.links.resolve(l.path, source)
+		if slices.ContainsFunc(a.index.notes[source].Links, func(l note.Link) bool {
+			dest, _ := a.index.links.Resolve(l.Path, source)
 			return dest == file.Path
 		}) {
 			out = append(out, source)
@@ -109,30 +131,24 @@ func (a *App) Backlinks(file *api.TFile) []*api.TFile {
 	return a.index.filesAt(out)
 }
 
-func (a *App) Broken() []api.BrokenLink {
-	out := []api.BrokenLink{}
+func (a *App) Broken() []BrokenLink {
+	out := []BrokenLink{}
 	for _, source := range a.index.notePaths() {
-		for _, l := range a.index.notes[source].links {
-			if _, reason := a.index.links.resolve(l.path, source); reason != "" {
-				out = append(out, api.BrokenLink{File: source, Link: l.path, Reason: reason})
+		for _, l := range a.index.notes[source].Links {
+			if _, reason := a.index.links.Resolve(l.Path, source); reason != links.Resolved {
+				out = append(out, BrokenLink{File: source, Link: l.Path, Reason: reason})
 			}
 		}
 	}
 	return out
 }
 
-func (a *App) ParseErrors() []api.ParseError {
-	var out []api.ParseError
+func (a *App) ParseErrors() []ParseError {
+	var out []ParseError
 	for _, p := range a.index.notePaths() {
-		if err := a.index.notes[p].err; err != nil {
-			out = append(out, api.ParseError{File: p, Err: err})
+		if err := a.index.notes[p].Err; err != nil {
+			out = append(out, ParseError{File: p, Err: err})
 		}
 	}
 	return out
-}
-
-// PlanRename lists the link changes RenameFile would make, and writes nothing.
-func (a *App) PlanRename(file *api.TFile, newPath string) ([]api.LinkChange, error) {
-	plan, err := a.index.planRename(file.Path, newPath)
-	return plan.changes, err
 }

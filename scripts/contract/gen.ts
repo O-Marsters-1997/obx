@@ -26,8 +26,8 @@ const goFile = (pkg: string, body: string) =>
   })
 
 const files = {
-  'api/api_gen.go': goFile('api', contract.go),
-  'api/upstream/upstream_gen.go': goFile('upstream', upstream.go),
+  'internal/obsidian/api_gen.go': goFile('obsidian', contract.go),
+  'internal/obsidian/upstream/upstream_gen.go': goFile('upstream', upstream.go),
   'docs/api-coverage.md': report(decls, version),
 }
 for (const [name, content] of Object.entries(files)) {

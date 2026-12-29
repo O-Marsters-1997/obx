@@ -10,7 +10,7 @@ export interface Rules {
   skip: Record<string, string>
 }
 
-export const contract: Record<string, Rules> = JSON.parse(readFileSync(join(repo, 'contract.json'), 'utf8'))
+export const contract: Record<string, Rules> = JSON.parse(readFileSync(join(import.meta.dir, 'contract.json'), 'utf8'))
 
 const HAND_WRITTEN: Record<string, string> = { TFile: '*TFile', TFolder: '*TFolder', TAbstractFile: 'TAbstractFile' }
 

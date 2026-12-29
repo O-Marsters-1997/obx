@@ -14,8 +14,8 @@ import (
 	"github.com/urfave/cli/v3"
 	"go.yaml.in/yaml/v3"
 
-	"github.com/O-Marsters-1997/obx/api"
-	"github.com/O-Marsters-1997/obx/vault"
+	"github.com/O-Marsters-1997/obx/internal/obsidian"
+	"github.com/O-Marsters-1997/obx/internal/vault"
 )
 
 const (
@@ -61,9 +61,17 @@ func Router() []*cli.Command {
 	}
 }
 
+type knowledge interface {
+	Query(q vault.Query) []*obsidian.TFile
+	Tags() map[string]int
+	Backlinks(file *obsidian.TFile) []*obsidian.TFile
+	Broken() []vault.BrokenLink
+	PlanRename(file *obsidian.TFile, newPath string) ([]vault.LinkChange, error)
+}
+
 type run struct {
 	app       *vault.App
-	knowledge api.Knowledge
+	knowledge knowledge
 	cmd       *cli.Command
 	args      []string
 }
@@ -101,7 +109,7 @@ func (r run) print(v any, text func(io.Writer) error) error {
 	return text(out)
 }
 
-func (r run) printFiles(files []*api.TFile) error {
+func (r run) printFiles(files []*obsidian.TFile) error {
 	paths := make([]string, 0, len(files))
 	for _, f := range files {
 		paths = append(paths, f.Path)
@@ -116,7 +124,7 @@ func (r run) printFiles(files []*api.TFile) error {
 	})
 }
 
-func (r run) note(name string) (*api.TFile, error) {
+func (r run) note(name string) (*obsidian.TFile, error) {
 	f := r.app.MetadataCache.GetFirstLinkpathDest(name, "")
 	if name == "" || f == nil {
 		return nil, fmt.Errorf("%q does not name exactly one file; try its path from the vault root", name)
@@ -125,7 +133,7 @@ func (r run) note(name string) (*api.TFile, error) {
 }
 
 func query(r run) error {
-	q := api.Query{Tags: r.cmd.StringSlice("tag")}
+	q := vault.Query{Tags: r.cmd.StringSlice("tag")}
 	for _, arg := range r.args {
 		f, err := vault.ParseFilter(arg)
 		if err != nil {
@@ -232,11 +240,11 @@ func rename(r run) error {
 		}
 	}
 	result := struct {
-		From    string           `json:"from"`
-		To      string           `json:"to"`
-		DryRun  bool             `json:"dry_run"`
-		Changes []api.LinkChange `json:"changes"`
-	}{f.Path, to, dryRun, append([]api.LinkChange{}, changes...)}
+		From    string             `json:"from"`
+		To      string             `json:"to"`
+		DryRun  bool               `json:"dry_run"`
+		Changes []vault.LinkChange `json:"changes"`
+	}{f.Path, to, dryRun, append([]vault.LinkChange{}, changes...)}
 	return r.print(result, func(w io.Writer) error {
 		if _, err := fmt.Fprintf(w, "%s -> %s\n", f.Path, to); err != nil {
 			return err

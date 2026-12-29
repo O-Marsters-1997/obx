@@ -11,19 +11,19 @@ The scripts in `scripts/contract` read `obsidian.d.ts` from the pinned `obsidian
 
 | Generated file | What it holds |
 | --- | --- |
-| `api/api_gen.go` | The strict contract that `vault/` must satisfy |
-| `api/upstream/upstream_gen.go` | A snapshot of every type, function and value Obsidian exports, as Go |
+| `internal/obsidian/api_gen.go` | The strict contract that `internal/vault` must satisfy |
+| `internal/obsidian/upstream/upstream_gen.go` | A snapshot of every type, function and value Obsidian exports, as Go |
 | `docs/api-coverage.md` | What is implemented, skipped or out of scope |
 
 - Never edit a generated file. After raising the `obsidian` version, run `bun run gen` and read the diff.
-- `contract.json` lists every member of `Vault`, `MetadataCache` and `FileManager` under `implement` or `skip`, with a reason for each skip.
+- `scripts/contract/contract.json` lists every member of `Vault`, `MetadataCache` and `FileManager` under `implement` or `skip`, with a reason for each skip.
 - A type with no Go mapping must stop the generator. Add a rule in `convert.ts`; never guess.
 - In the snapshot only, a type Go cannot express becomes `any` or a wider type, with the original in a `// TypeScript:` comment. The contract never does this.
 - To try another version, run `bun scripts/contract/gen.ts path/to/obsidian.d.ts output-folder`. Its `package.json` must sit beside it.
-- Operations Obsidian has no public call for go in `api/knowledge.go`.
+- Operations Obsidian has no public call for are methods on `vault.App`, never part of the contract.
 
 ## Rules
 
 - Work only from Obsidian's public docs, the MIT-licensed type definitions and our own test files. Do not decompile the app, copy from `obsidian-headless`, or check results with the app or its CLI.
-- Never test on a real vault. Use `testdata/vault` or a copy.
-- Keep `api/OBSIDIAN-API-LICENSE.md` next to the generated code.
+- Never test on a real vault. Use `internal/vault/testdata/vault` or a copy.
+- Keep `internal/obsidian/OBSIDIAN-API-LICENSE.md` next to the generated code.
