@@ -7,10 +7,7 @@ on:
 
 jobs:
   test:
-    strategy:
-      matrix:
-        os: [ubuntu-latest, macos-latest]
-    runs-on: ${{ matrix.os }}
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
@@ -32,10 +29,7 @@ jobs:
           version: v2.11.3
 
   build:
-    strategy:
-      matrix:
-        os: [ubuntu-latest, macos-latest]
-    runs-on: ${{ matrix.os }}
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
@@ -52,3 +46,23 @@ jobs:
           go-version-file: go.mod
       - run: go mod tidy
       - run: git diff --exit-code go.mod go.sum
+
+  contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+      - run: bun install --frozen-lockfile --ignore-scripts
+      - run: bun run typecheck
+      - run: bun run gen
+      - run: git diff --exit-code internal/obsidian docs/api-coverage.md
+      - run: go build ./...
+      - run: go test ./...
+      - run: bun run test
+      - run: bun run coverage
+      - run: CGO_ENABLED=0 go build -o /tmp/obx ./cmd/obx

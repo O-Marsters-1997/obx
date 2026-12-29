@@ -1,0 +1,19 @@
+{
+  "files": 8,
+  "markdown_files": 7,
+  "queries": [
+    {"filter": "status = active", "want": ["projects/Alpha.md"]},
+    {"filter": "priority >= 2", "want": ["projects/Alpha.md"]},
+    {"tag": "work", "want": ["projects/Alpha.md", "projects/Beta.md"]},
+    {"tag": "urgent", "want": ["projects/Alpha.md"]},
+    {"tag": "notatag", "want": []}
+  ],
+  "backlinks": {
+    "projects/Alpha.md": ["notes/Traps.md", "people/Zoe.md", "projects/Beta.md"],
+    "projects/Beta.md": ["projects/Alpha.md"],
+    "people/Zoe.md": ["projects/Alpha.md"],
+    "notes/Index.md": ["projects/Index.md"]
+  },
+  "broken": [{"file": "people/Zoe.md", "link": "Missing note", "reason": "missing"}],
+  "parse_errors": ["notes/Broken.md"]
+}

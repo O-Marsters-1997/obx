@@ -1,0 +1,54 @@
+env OBX_VAULT=vault
+
+exec obx query 'status = active' --json
+cmp stdout query.json
+stderr 'warning: notes/Broken.md: '
+
+exec obx query --tag work --tag urgent
+stdout '^projects/Alpha.md$'
+! stdout Beta
+
+exec obx tags
+cmp stdout tags.txt
+
+exec obx backlinks Alpha
+cmp stdout backlinks.txt
+
+exec obx broken --json
+cmp stdout broken.json
+
+exec obx rename Alpha archive/Omega --dry-run --json
+cmp stdout plan.json
+exists vault/projects/Alpha.md
+
+exec obx rename Alpha archive/Omega
+exists vault/archive/Omega.md
+! exists vault/projects/Alpha.md
+grep '\[\[Omega\]\]' vault/projects/Beta.md
+
+exec obx set-property Omega status paused
+grep '^status: paused # review Tuesdays$' vault/archive/Omega.md
+grep '^tags: \[work\]$' vault/archive/Omega.md
+
+! exec obx backlinks Index
+stderr 'does not name exactly one file'
+
+env OBX_VAULT=
+! exec obx tags
+stderr 'no vault'
+exec obx tags --vault vault
+stdout urgent
+
+-- query.json --
+["projects/Alpha.md"]
+-- tags.txt --
+urgent	1
+work	2
+-- backlinks.txt --
+notes/Traps.md
+people/Zoe.md
+projects/Beta.md
+-- broken.json --
+[{"file":"people/Zoe.md","link":"Missing note","reason":"missing"}]
+-- plan.json --
+{"from":"projects/Alpha.md","to":"archive/Omega.md","dry_run":true,"changes":[{"file":"notes/Traps.md","line":3,"before":"[Alpha](projects/Alpha.md)","after":"[Alpha](archive/Omega.md)"},{"file":"people/Zoe.md","line":3,"before":"[[projects/Alpha]]","after":"[[archive/Omega]]"},{"file":"projects/Beta.md","line":11,"before":"[[Alpha]]","after":"[[Omega]]"}]}

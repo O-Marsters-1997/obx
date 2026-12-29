@@ -1,3 +1,4 @@
+import? 'just/contract.just'
 import? 'just/go.just'
 import? 'just/web.just'
 import? 'just/postgres.just'

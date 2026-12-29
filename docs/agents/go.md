@@ -10,7 +10,13 @@ Load the `go-idiomatic` skill before editing Go and `go-testing` before editing 
 
 ## Layout
 
-- `cmd/<bin>/` holds thin entrypoints, `internal/` holds the packages.
+- `cmd/<bin>/` holds thin entrypoints, `internal/` holds the packages. No Go package sits at the
+  top level.
+- `internal/commands` is the CLI. `internal/vault` opens the folder and does all the reading and
+  writing. `internal/note` parses and edits one note's text, and `internal/links` works out where
+  links lead. Neither of those two touches the disk.
+- `internal/obsidian` is the generated contract ([contract.md](contract.md)).
+- Test data sits in the `testdata/` of the package that owns it.
 - `e2e/` drives built binaries with testscript. `e2e/tests/*.txtar` are the scripts and run under
   `-tags=e2e`. Every `cmd/*` is built with that tag first.
 

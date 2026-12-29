@@ -7,11 +7,9 @@ Built on urfave/cli v3. `cmd/<bin>/main.go` stays thin: it wires flags, logging 
 
 `Version`, `Commit` and `Date` in `main` are set by goreleaser ldflags and default to `dev`.
 
-## e2e seam
+## e2e
 
-`cmd/<bin>/register_e2e.go` is built only with `-tags=e2e` and imports `e2e/register`, which swaps
-package-level variables in `internal/commands` for deterministic ones. Scripts in
-`e2e/tests/*.txtar` then run the built binary.
+Scripts in `e2e/tests/*.txtar` run the built binary on a copy of `internal/vault/testdata/vault`.
 
 ## Release
 
