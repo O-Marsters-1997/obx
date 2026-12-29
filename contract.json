@@ -1,0 +1,48 @@
+{
+  "Vault": {
+    "implement": [
+      "getName", "getFileByPath", "getAbstractFileByPath", "getMarkdownFiles", "getFiles",
+      "read", "readBinary", "create", "modify", "process"
+    ],
+    "skip": {
+      "adapter": "class field; exposes Obsidian's storage layer",
+      "configDir": "class field; obx never reads Obsidian's settings",
+      "getFolderByPath": "getAbstractFileByPath covers it",
+      "getRoot": "nothing walks the folder tree",
+      "createBinary": "obx only writes notes",
+      "createFolder": "renameFile creates the folders it needs",
+      "cachedRead": "no cache; read is the same thing",
+      "getResourcePath": "returns a URL for Obsidian's own window",
+      "delete": "obx does not delete",
+      "trash": "obx does not delete",
+      "rename": "leaves links broken; use FileManager.renameFile",
+      "modifyBinary": "obx only writes notes",
+      "append": "process covers it",
+      "appendBinary": "obx only writes notes",
+      "copy": "generic method",
+      "getAllLoadedFiles": "getFiles covers it",
+      "getAllFolders": "nothing walks the folder tree",
+      "recurseChildren": "static method",
+      "on": "events are out of scope"
+    }
+  },
+  "MetadataCache": {
+    "implement": ["getFirstLinkpathDest", "getFileCache", "getCache", "fileToLinktext"],
+    "skip": {
+      "resolvedLinks": "class field; use Backlinks",
+      "unresolvedLinks": "class field; use Broken",
+      "on": "events are out of scope"
+    }
+  },
+  "FileManager": {
+    "implement": ["renameFile", "processFrontMatter"],
+    "skip": {
+      "getNewFileParent": "depends on Obsidian's settings",
+      "createNewNote": "depends on Obsidian's settings; use Vault.create",
+      "promptForDeletion": "needs a window",
+      "trashFile": "obx does not delete",
+      "generateMarkdownLink": "depends on Obsidian's settings",
+      "getAvailablePathForAttachment": "depends on Obsidian's settings"
+    }
+  }
+}

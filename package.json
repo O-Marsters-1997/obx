@@ -1,0 +1,13 @@
+{
+  "name": "obx-contract",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "gen": "node gen.mjs",
+    "test": "node --test gen.test.mjs"
+  },
+  "devDependencies": {
+    "obsidian": "1.16.0",
+    "typescript": "5.9.3"
+  }
+}

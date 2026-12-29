@@ -21,18 +21,18 @@ var (
 func main() {
 	cmd := &cli.Command{
 		Name:                  "obx",
-		Usage:                 "obx",
+		Usage:                 "read, query and rename Obsidian notes with Obsidian closed",
 		Version:               Version + " (commit: " + Commit + ", built: " + Date + ")",
 		EnableShellCompletion: true,
 		Writer:                os.Stdout,
 		ErrWriter:             os.Stderr,
-		Flags: []cli.Flag{
+		Flags: append(commands.Flags(),
 			&cli.BoolFlag{
 				Name:    "verbose",
 				Aliases: []string{"v"},
 				Usage:   "enable debug logging to stderr",
 			},
-		},
+		),
 		Before: func(ctx context.Context, cmd *cli.Command) (context.Context, error) {
 			level := slog.LevelWarn
 			if cmd.Bool("verbose") {

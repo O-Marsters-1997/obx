@@ -44,6 +44,9 @@ func TestScripts(t *testing.T) {
 	testscript.Run(t, testscript.Params{
 		Dir: "tests",
 		Setup: func(env *testscript.Env) error {
+			if err := os.CopyFS(filepath.Join(env.WorkDir, "vault"), os.DirFS(filepath.Join("..", "testdata", "vault"))); err != nil {
+				return err
+			}
 			env.Vars = append(env.Vars,
 				"HOME="+env.WorkDir,
 				"PATH="+binDir+string(os.PathListSeparator)+os.Getenv("PATH"),
