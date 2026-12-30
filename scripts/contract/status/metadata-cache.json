@@ -1,0 +1,17 @@
+{
+  "classes": {
+    "MetadataCache": {
+      "goType": "vault.MetadataCache",
+      "kind": "service",
+      "members": {
+        "getFirstLinkpathDest": { "status": "implemented" },
+        "getFileCache": { "status": "implemented" },
+        "getCache": { "status": "implemented" },
+        "fileToLinktext": { "status": "implemented" },
+        "resolvedLinks": { "status": "planned" },
+        "unresolvedLinks": { "status": "planned" },
+        "on": { "status": "planned" }
+      }
+    }
+  }
+}

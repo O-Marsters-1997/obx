@@ -1,0 +1,55 @@
+{
+  "classes": {
+    "DataAdapter": {
+      "members": {
+        "getName": { "status": "planned" },
+        "exists": { "status": "planned" },
+        "stat": { "status": "planned" },
+        "list": { "status": "planned" },
+        "read": { "status": "planned" },
+        "readBinary": { "status": "planned" },
+        "write": { "status": "planned" },
+        "writeBinary": { "status": "planned" },
+        "append": { "status": "planned" },
+        "appendBinary": { "status": "planned" },
+        "process": { "status": "planned" },
+        "getResourcePath": { "status": "needs-obsidian", "reason": "returns a URL for Obsidian's own window" },
+        "mkdir": { "status": "planned" },
+        "trashSystem": { "status": "planned" },
+        "trashLocal": { "status": "planned" },
+        "rmdir": { "status": "planned" },
+        "remove": { "status": "planned" },
+        "rename": { "status": "planned" },
+        "copy": { "status": "planned" }
+      }
+    },
+    "FileSystemAdapter": {
+      "members": {
+        "getName": { "status": "planned" },
+        "getBasePath": { "status": "planned" },
+        "mkdir": { "status": "planned" },
+        "trashSystem": { "status": "planned" },
+        "trashLocal": { "status": "planned" },
+        "rmdir": { "status": "planned" },
+        "read": { "status": "planned" },
+        "readBinary": { "status": "planned" },
+        "write": { "status": "planned" },
+        "writeBinary": { "status": "planned" },
+        "append": { "status": "planned" },
+        "appendBinary": { "status": "planned" },
+        "process": { "status": "planned" },
+        "getResourcePath": { "status": "needs-obsidian", "reason": "returns a URL for Obsidian's own window" },
+        "getFilePath": { "status": "planned" },
+        "remove": { "status": "planned" },
+        "rename": { "status": "planned" },
+        "copy": { "status": "planned" },
+        "exists": { "status": "planned" },
+        "stat": { "status": "planned" },
+        "list": { "status": "planned" },
+        "getFullPath": { "status": "planned" },
+        "static readLocalFile": { "status": "planned" },
+        "static mkdir": { "status": "planned" }
+      }
+    }
+  }
+}

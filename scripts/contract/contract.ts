@@ -1,20 +1,108 @@
-import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import ts from 'typescript'
-import { Converter, type Declarations, exported, groupMembers, indexOnly, memberName, unmapped } from './convert'
+import { Converter, type Declarations, EXTERNAL, exported, groupMembers, indexOnly, memberName, tsText, unmapped } from './convert'
+import type { ClassStatus, Contract, MemberStatus, Problem, Undecided } from './status'
 
 export const repo = join(import.meta.dir, '../..')
 
-export interface Rules {
-  implement: string[]
-  skip: Record<string, string>
+export const statusDir = join(import.meta.dir, 'status')
+
+export interface Member {
+  key: string
+  nodes: ts.Node[]
 }
 
-export const contract: Record<string, Rules> = JSON.parse(readFileSync(join(import.meta.dir, 'contract.json'), 'utf8'))
+export interface Members {
+  classes: Map<string, Member[]>
+  functions: Map<string, ts.Node>
+  values: Map<string, ts.Node>
+}
+
+const isStatic = (m: ts.Declaration) => !!(ts.getCombinedModifierFlags(m) & ts.ModifierFlags.Static)
+
+export function upstreamMembers(decls: Declarations): Members {
+  const members = (nodes: ts.NodeArray<ts.ClassElement> | ts.NodeArray<ts.TypeElement>): Member[] => {
+    const all = [...nodes].filter((m) => !ts.isConstructorDeclaration(m))
+    return [false, true].flatMap((statics) =>
+      groupMembers(all.filter((m) => isStatic(m) === statics))
+        .map(([name, group]) => ({ key: statics ? `static ${name}` : name, nodes: group })))
+  }
+  const hasMethods = (node: ts.InterfaceDeclaration) =>
+    node.members.some((m) => ts.isMethodSignature(m) || ts.isCallSignatureDeclaration(m))
+  return {
+    classes: new Map([
+      ...[...decls.classes].map(([name, node]) => [name, members(node.members)] as const),
+      ...[...decls.interfaces].filter(([, node]) => hasMethods(node))
+        .map(([name, node]) => [name, members(node.members)] as const),
+    ]),
+    functions: new Map(decls.functions),
+    values: new Map(decls.variables),
+  }
+}
+
+export function memberStatus(cls: ClassStatus | undefined, key: string): MemberStatus | undefined {
+  return cls?.status ? { status: cls.status, reason: cls.reason } : own(cls?.members, key)
+}
+
+function own<T>(record: Record<string, T> | undefined, key: string): T | undefined {
+  return record && Object.hasOwn(record, key) ? record[key] : undefined
+}
+
+export function implementedMethods(decls: Declarations, contract: Contract): [string, string][] {
+  return [...upstreamMembers(decls).classes].flatMap(([name, members]) =>
+    members
+      .filter(({ key }) => memberStatus(contract.classes[name], key)?.status === 'implemented')
+      .map(({ key }): [string, string] => [name, key]))
+}
+
+export function typeNames(node: ts.Node, out = new Set<string>()): Set<string> {
+  if (ts.isTypeReferenceNode(node)) out.add(node.typeName.getText())
+  if (ts.isExpressionWithTypeArguments(node)) out.add(node.expression.getText())
+  node.forEachChild((child) => {
+    typeNames(child, out)
+  })
+  return out
+}
+
+export function undecided(decls: Declarations, contract: Contract): Undecided[] {
+  const upstream = upstreamMembers(decls)
+  const needsObsidian = (name: string) => {
+    const cls = contract.classes[name]
+    const statuses = cls?.status ? [cls.status] : Object.values(cls?.members ?? {}).map((m) => m.status)
+    return statuses.length > 0 && statuses.every((s) => s === 'needs-obsidian')
+  }
+  const windowTypes = new Set([...EXTERNAL.filter((n) => n !== 'RegExp'), ...[...upstream.classes.keys()].filter(needsObsidian)])
+
+  const out: Undecided[] = []
+  const check = (member: string, nodes: ts.Node[], status: MemberStatus | undefined) => {
+    const add = (problem: Problem) => out.push({ member, ts: nodes.map(tsText).join(' '), problem })
+    if (!status) return add('no-status')
+    if (status.status === 'needs-obsidian') {
+      if (!status.reason) add('no-reason')
+    } else if (!status.windowTypeReason && nodes.some((n) => [...typeNames(n)].some((t) => windowTypes.has(t)))) {
+      add('window-type')
+    }
+  }
+  const removed = (member: string) => out.push({ member, ts: '', problem: 'removed-upstream' })
+
+  for (const [name, members] of upstream.classes) {
+    for (const { key, nodes } of members) check(`${name}.${key}`, nodes, memberStatus(contract.classes[name], key))
+  }
+  for (const section of ['functions', 'values'] as const) {
+    for (const [name, node] of upstream[section]) check(name, [node], own(contract[section], name))
+    for (const name of Object.keys(contract[section])) if (!upstream[section].has(name)) removed(name)
+  }
+  for (const [name, { members }] of Object.entries(contract.classes)) {
+    const known = new Set(upstream.classes.get(name)?.map((m) => m.key))
+    if (!decls.classes.has(name) && !upstream.classes.has(name)) removed(name)
+    else for (const key of Object.keys(members ?? {})) if (!known.has(key)) removed(`${name}.${key}`)
+  }
+  return out
+}
 
 const HAND_WRITTEN: Record<string, string> = { TFile: '*TFile', TFolder: '*TFolder', TAbstractFile: 'TAbstractFile' }
 
-export function contractGo(decls: Declarations): { go: string; errors: string[] } {
+export function contractGo(decls: Declarations, contract: Contract): { go: string; errors: string[] } {
   const errors: string[] = []
   const convert = new Converter(decls, { strict: true, classType: (name) => HAND_WRITTEN[name] })
   const attempt = (label: string, fn: () => string) => {
@@ -34,29 +122,10 @@ export function contractGo(decls: Declarations): { go: string; errors: string[] 
     return `\t${exported(memberName(m))}${convert.signature(m)}`
   }
 
-  const goInterface = (className: string, { implement, skip }: Rules) => {
-    const node = decls.classes.get(className)
-    if (!node) {
-      errors.push(`${className}: removed upstream`)
-      return ''
-    }
-    const upstream = new Map(groupMembers(node.members))
-    const listed = new Set([...implement, ...Object.keys(skip)])
-    for (const name of upstream.keys()) {
-      if (!listed.has(name)) errors.push(`${className}.${name}: new upstream; add it to implement or skip in contract.json`)
-    }
-    for (const name of listed) {
-      if (!upstream.has(name)) errors.push(`${className}.${name}: removed upstream`)
-    }
-    for (const name of implement) {
-      if (name in skip) errors.push(`${className}.${name}: listed under both implement and skip`)
-    }
-    for (const [name, reason] of Object.entries(skip)) {
-      if (!reason) errors.push(`${className}.${name}: skipped without a reason`)
-    }
-    const methods = implement
-      .filter((name) => upstream.has(name))
-      .map((name) => attempt(`${className}.${name}`, () => method(upstream.get(name)!)))
+  const goInterface = (className: string, keys: string[]) => {
+    if (!contract.classes[className]!.goType) errors.push(`${className}: implemented without goType`)
+    const upstream = new Map(groupMembers(decls.classes.get(className)!.members))
+    const methods = keys.map((name) => attempt(`${className}.${name}`, () => method(upstream.get(name)!)))
     return `type ${className} interface {\n${methods.join('\n')}\n}\n`
   }
 
@@ -73,7 +142,12 @@ export function contractGo(decls: Declarations): { go: string; errors: string[] 
     return `type ${name} struct {\n${[...embeds, ...convert.fields(node.members)].join('\n')}\n}\n`
   }
 
-  const blocks = Object.entries(contract).map(([name, rules]) => goInterface(name, rules))
+  const services = new Map<string, string[]>()
+  for (const [name, key] of implementedMethods(decls, contract)) {
+    if (contract.classes[name]!.kind === 'data' || key.startsWith('static ')) continue
+    services.set(name, [...(services.get(name) ?? []), key])
+  }
+  const blocks = [...services].map(([name, keys]) => goInterface(name, keys))
   for (const name of convert.referenced) blocks.push(attempt(name, () => goStruct(name)))
   return { go: blocks.join('\n'), errors }
 }

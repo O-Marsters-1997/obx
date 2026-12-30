@@ -2,11 +2,14 @@ import { execFileSync } from 'node:child_process'
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { contract, repo } from './contract'
-import { exported } from './convert'
+import { implementedMethods, repo, statusDir } from './contract'
+import { exported, load } from './convert'
+import { loadContract } from './status'
 
-export const contractMethods = Object.entries(contract)
-  .flatMap(([name, { implement }]) => implement.map((m) => `${name}.${exported(m)}`))
+const decls = load(join(repo, 'node_modules/obsidian/obsidian.d.ts'))
+
+export const contractMethods = implementedMethods(decls, loadContract(statusDir))
+  .map(([name, method]) => `${name}.${exported(method)}`)
 
 export function untested(coverage: Map<string, number>): string[] {
   return contractMethods.filter((method) => !coverage.get(method))

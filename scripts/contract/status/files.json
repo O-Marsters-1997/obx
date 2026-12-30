@@ -1,0 +1,25 @@
+{
+  "classes": {
+    "TAbstractFile": {
+      "members": {
+        "vault": { "status": "planned" },
+        "path": { "status": "planned" },
+        "name": { "status": "planned" },
+        "parent": { "status": "planned" }
+      }
+    },
+    "TFile": {
+      "members": {
+        "stat": { "status": "planned" },
+        "basename": { "status": "planned" },
+        "extension": { "status": "planned" }
+      }
+    },
+    "TFolder": {
+      "members": {
+        "children": { "status": "planned" },
+        "isRoot": { "status": "planned" }
+      }
+    }
+  }
+}

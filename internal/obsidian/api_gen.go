@@ -2,17 +2,9 @@
 
 package obsidian
 
-type Vault interface {
-	GetName() string
-	GetFileByPath(path string) *TFile
-	GetAbstractFileByPath(path string) TAbstractFile
-	GetMarkdownFiles() []*TFile
-	GetFiles() []*TFile
-	Read(file *TFile) (string, error)
-	ReadBinary(file *TFile) ([]byte, error)
-	Create(path string, data string, options *DataWriteOptions) (*TFile, error)
-	Modify(file *TFile, data string, options *DataWriteOptions) error
-	Process(file *TFile, fn func(string) string, options *DataWriteOptions) (string, error)
+type FileManager interface {
+	RenameFile(file TAbstractFile, newPath string) error
+	ProcessFrontMatter(file *TFile, fn func(any), options *DataWriteOptions) error
 }
 
 type MetadataCache interface {
@@ -22,9 +14,17 @@ type MetadataCache interface {
 	FileToLinktext(file *TFile, sourcePath string, omitMdExtension *bool) string
 }
 
-type FileManager interface {
-	RenameFile(file TAbstractFile, newPath string) error
-	ProcessFrontMatter(file *TFile, fn func(any), options *DataWriteOptions) error
+type Vault interface {
+	GetName() string
+	GetFileByPath(path string) *TFile
+	GetAbstractFileByPath(path string) TAbstractFile
+	Create(path string, data string, options *DataWriteOptions) (*TFile, error)
+	Read(file *TFile) (string, error)
+	ReadBinary(file *TFile) ([]byte, error)
+	Modify(file *TFile, data string, options *DataWriteOptions) error
+	Process(file *TFile, fn func(string) string, options *DataWriteOptions) (string, error)
+	GetMarkdownFiles() []*TFile
+	GetFiles() []*TFile
 }
 
 type DataWriteOptions struct {

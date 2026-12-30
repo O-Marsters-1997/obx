@@ -1,0 +1,18 @@
+{
+  "classes": {
+    "FileManager": {
+      "goType": "vault.FileManager",
+      "kind": "service",
+      "members": {
+        "getNewFileParent": { "status": "planned" },
+        "createNewNote": { "status": "planned" },
+        "renameFile": { "status": "implemented" },
+        "promptForDeletion": { "status": "needs-obsidian", "reason": "needs a window" },
+        "trashFile": { "status": "planned" },
+        "generateMarkdownLink": { "status": "planned" },
+        "processFrontMatter": { "status": "implemented" },
+        "getAvailablePathForAttachment": { "status": "planned" }
+      }
+    }
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "functions": {
+    "prepareSimpleSearch": { "status": "planned" },
+    "prepareFuzzySearch": { "status": "planned" },
+    "sortSearchResults": { "status": "planned" },
+    "htmlToMarkdown": { "status": "planned", "windowTypeReason": "Go takes the HTML as a string" }
+  }
+}
