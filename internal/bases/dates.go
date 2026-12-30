@@ -244,10 +244,7 @@ func (d Duration) ToString() string {
 
 func (d Duration) IsTruthy() bool { return d.GetMilliseconds() != 0 }
 
-func (d Duration) Equals(other obsidian.Value) bool {
-	o, ok := other.(Duration)
-	return ok && o == d
-}
+func (d Duration) Equals(other obsidian.Value) bool { return other == d }
 
 func (d Duration) LooseEquals(other obsidian.Value) bool {
 	switch o := other.(type) {

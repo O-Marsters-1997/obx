@@ -72,10 +72,7 @@ func (n Null) ToString() string { return "null" }
 
 func (n Null) IsTruthy() bool { return false }
 
-func (n Null) Equals(other obsidian.Value) bool {
-	_, ok := other.(Null)
-	return ok
-}
+func (n Null) Equals(other obsidian.Value) bool { return other == n }
 
 func (n Null) LooseEquals(other obsidian.Value) bool { return n.Equals(other) }
 
@@ -83,10 +80,7 @@ func (s String) ToString() string { return s.Text }
 
 func (s String) IsTruthy() bool { return s.Text != "" }
 
-func (s String) Equals(other obsidian.Value) bool {
-	o, ok := other.(String)
-	return ok && o == s
-}
+func (s String) Equals(other obsidian.Value) bool { return other == s }
 
 func (s String) LooseEquals(other obsidian.Value) bool {
 	switch other.(type) {
@@ -96,35 +90,17 @@ func (s String) LooseEquals(other obsidian.Value) bool {
 	return sameText(s, other)
 }
 
-func (l Link) Equals(other obsidian.Value) bool {
-	o, ok := other.(Link)
-	return ok && o == l
-}
+func (l Link) Equals(other obsidian.Value) bool { return other == l }
 
-func (t Tag) Equals(other obsidian.Value) bool {
-	o, ok := other.(Tag)
-	return ok && o == t
-}
+func (t Tag) Equals(other obsidian.Value) bool { return other == t }
 
-func (u URL) Equals(other obsidian.Value) bool {
-	o, ok := other.(URL)
-	return ok && o == u
-}
+func (u URL) Equals(other obsidian.Value) bool { return other == u }
 
-func (h HTML) Equals(other obsidian.Value) bool {
-	o, ok := other.(HTML)
-	return ok && o == h
-}
+func (h HTML) Equals(other obsidian.Value) bool { return other == h }
 
-func (i Icon) Equals(other obsidian.Value) bool {
-	o, ok := other.(Icon)
-	return ok && o == i
-}
+func (i Icon) Equals(other obsidian.Value) bool { return other == i }
 
-func (i Image) Equals(other obsidian.Value) bool {
-	o, ok := other.(Image)
-	return ok && o == i
-}
+func (i Image) Equals(other obsidian.Value) bool { return other == i }
 
 func ParseLink(input string) *Link {
 	links := note.Parse(input).Cache.Links
@@ -146,10 +122,7 @@ func (n Number) ToString() string {
 
 func (n Number) IsTruthy() bool { return n.Number != 0 && !math.IsNaN(n.Number) }
 
-func (n Number) Equals(other obsidian.Value) bool {
-	o, ok := other.(Number)
-	return ok && o == n
-}
+func (n Number) Equals(other obsidian.Value) bool { return other == n }
 
 func (n Number) LooseEquals(other obsidian.Value) bool { return sameText(n, other) }
 
@@ -157,10 +130,7 @@ func (b Boolean) ToString() string { return strconv.FormatBool(b.Bool) }
 
 func (b Boolean) IsTruthy() bool { return b.Bool }
 
-func (b Boolean) Equals(other obsidian.Value) bool {
-	o, ok := other.(Boolean)
-	return ok && o == b
-}
+func (b Boolean) Equals(other obsidian.Value) bool { return other == b }
 
 func (b Boolean) LooseEquals(other obsidian.Value) bool { return sameText(b, other) }
 
