@@ -137,9 +137,40 @@ describe('compare', () => {
       'export class C {\n /** @deprecated */ f(): void;\n /** @deprecated */ f(a: string): void; }',
       'C.f',
     ],
+    ['a const, once', 'export const k: number;', '/** @deprecated */\nexport const k: number;', 'k'],
   ])('reports the deprecation of %s', (_, old, next, subject) => {
     const found = compare(pkg('1.0.0', old), pkg('1.1.0', next), contract, root)
     expect(found.entries).toMatchObject([{ change: 'deprecated', subject }])
+  })
+
+  test.each([
+    [
+      'the overload that gained it',
+      'export class C {\n /** @deprecated */ f(): void;\n f(a: string): void; }',
+      'export class C {\n /** @deprecated */ f(x?: number): void;\n /** @deprecated */ f(a: string): void; }',
+      'f(a: string): void;', 'f(a: string): void;',
+    ],
+    [
+      'a deprecation that moved between fields',
+      'export interface O {\n /** @deprecated */ a: string;\n b: string; }',
+      'export interface O {\n a: string;\n /** @deprecated */ b: string; }',
+      'b: string;', 'b: string;',
+    ],
+    [
+      'one of two identical nested fields',
+      'export interface O {\n x: {\n /** @deprecated */ n: string };\n y: {\n n: string }; }',
+      'export interface O {\n x: {\n /** @deprecated */ n: string };\n y: {\n /** @deprecated */ n: string }; }',
+      'n: string', 'n: string',
+    ],
+    [
+      'the old text of a member that also changed',
+      'export class C {\n f(): void; }',
+      'export class C {\n /** @deprecated */ f(): string; }',
+      'f(): void;', 'f(): string;',
+    ],
+  ])('names %s', (_, old, next, was, is) => {
+    const found = compare(pkg('1.0.0', old), pkg('1.1.0', next), contract, root)
+    expect(found.entries.filter((e) => e.change === 'deprecated')).toMatchObject([{ before: was, after: is }])
   })
 
   test('compares canvas types', () => {

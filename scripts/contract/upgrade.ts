@@ -69,21 +69,45 @@ function globals(decls: Declarations): Shapes {
   return out
 }
 
-function deprecations(nodes: ts.Node[]): Map<string, string> {
-  const out = new Map<string, string>()
-  const visit = (node: ts.Node, text: string) => {
+interface Declared {
+  path: string
+  text: string
+  note?: string
+}
+
+function declared(nodes: ts.Node[]): Declared[] {
+  const out: Declared[] = []
+  const record = (node: ts.Node, path: string, text: string) => {
     const tag = ts.getJSDocDeprecatedTag(node)
-    if (tag) out.set(text, ts.getTextOfJSDocComment(tag.comment) ?? '')
+    out.push({ path, text, note: tag && (ts.getTextOfJSDocComment(tag.comment) ?? '') })
   }
-  const walk = (node: ts.Node) => {
-    visit(node, tsText(node))
-    node.forEachChild(walk)
+  const walk = (node: ts.Node, parent: string) => {
+    if (ts.isIdentifier(node)) return
+    const name = (node as ts.NamedDeclaration).name?.getText()
+    record(node, `${parent}${name ?? node.kind}`, tsText(node))
+    node.forEachChild((child) => walk(child, name ? `${parent}${name}.` : parent))
   }
   for (const node of nodes) {
-    if (ts.isIdentifier(node)) visit(node.parent, node.text)
-    else walk(node)
+    if (ts.isIdentifier(node)) record(node.parent, node.text, node.text)
+    else walk(node, '')
   }
   return out
+}
+
+function newlyDeprecated(was: ts.Node[], is: ts.Node[]) {
+  const unclaimed = declared(was)
+  const now = declared(is)
+  const earlier = new Map<Declared, Declared>()
+  for (const sameText of [true, false]) {
+    for (const item of now) {
+      if (earlier.has(item)) continue
+      const at = unclaimed.findIndex((o) => o.path === item.path && (!sameText || o.text === item.text))
+      if (at >= 0) earlier.set(item, unclaimed.splice(at, 1)[0]!)
+    }
+  }
+  return now
+    .filter((item) => item.note !== undefined && earlier.get(item)?.note === undefined)
+    .map((item) => ({ before: earlier.get(item)?.text, after: item.text, note: item.note! }))
 }
 
 function usedBy(decls: Declarations, contract: Contract, root: string): Map<string, Set<string>> {
@@ -95,11 +119,14 @@ function usedBy(decls: Declarations, contract: Contract, root: string): Map<stri
 
   const locate = (status: MemberStatus, key: string, goType: string | undefined) => {
     const [pkg, type] = goType?.split('.') ?? []
-    const name = status.mapping?.symbol?.match(/\w+/g)?.at(-1) ?? exported(key.replace(/^static /, ''))
-    const symbol = status.mapping?.symbol ?? (type ? `${type}.${name}` : name)
+    const fallback = exported(key.replace(/^static /, ''))
+    const symbol = status.mapping?.symbol ?? (type ? `${type}.${fallback}` : fallback)
+    const words = symbol.match(/\w+/g)!
+    const name = words.at(-1)!
+    const receiver = /^[A-Z]/.test(words.at(-2) ?? '') ? words.at(-2) : undefined
     const inPackage = sources.filter(([file]) => !pkg || file.startsWith(`internal/${pkg}/`))
     const funcOrElseType = [
-      `^func ${type ? `\\(\\w+ \\*?${type}\\) ` : '(\\([^)]*\\) )?'}${name}\\b`,
+      `^func ${receiver ? `\\(\\w+ \\*?${receiver}\\) ` : '(\\([^)]*\\) )?'}${name}\\b`,
       ...(type ? [`^type ${type}\\b`] : []),
     ]
     for (const pattern of funcOrElseType) {
@@ -170,11 +197,10 @@ function diff(before: Shapes, after: Shapes, used: Map<string, Set<string>>): En
         ...(at && { implementedAt: [...at].sort().join(', ') }),
       })
     }
-    const [old, now] = [deprecations(was), deprecations(is)]
-    if (was.length && now.size > old.size) {
-      for (const [text, note] of [...now].filter(([t]) => !old.has(t)).slice(0, now.size - old.size)) {
-        entries.push({ group: 'update', change: 'deprecated', subject, before: text, after: text, note, done: false })
-      }
+    for (const { before: earlier, after: later, note } of was.length ? newlyDeprecated(was, is) : []) {
+      entries.push({
+        group: 'update', change: 'deprecated', subject, ...(earlier && { before: earlier }), after: later, note, done: false,
+      })
     }
     return entries
   })
