@@ -83,7 +83,7 @@ func (n *Note) addFrontmatter() {
 	n.Cache.Frontmatter = n.front.values
 	pos := position(n.Raw, n.front.whole)
 	n.Cache.FrontmatterPosition = &pos
-	n.Tags = n.front.tags()
+	n.Tags = FrontmatterTags(n.front.values)
 	for _, v := range n.front.links() {
 		l, ref := wikilinkAt(v.match, v.text)
 		l.syntax, l.at, l.whole = v.locate(n.Raw, l.at)

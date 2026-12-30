@@ -2,6 +2,8 @@
 
 package obsidian
 
+const APIVersion = "1.16.0"
+
 type FileManager interface {
 	RenameFile(file TAbstractFile, newPath string) error
 	TrashFile(file TAbstractFile) (bool, error)
@@ -61,6 +63,14 @@ type CachedMetadata struct {
 	FrontmatterPosition *Pos
 	FrontmatterLinks    []FrontmatterLinkCache
 	Blocks              map[string]BlockCache
+}
+
+type FrontMatterInfo struct {
+	Exists       bool
+	Frontmatter  string
+	From         float64
+	To           float64
+	ContentStart float64
 }
 
 type ReferenceCache struct {

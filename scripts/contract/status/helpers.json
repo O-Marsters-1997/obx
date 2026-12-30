@@ -1,22 +1,51 @@
 {
   "classes": {
     "Debouncer": {
+      "goType": "module.Debouncer",
       "members": {
-        "call": { "status": "planned" },
-        "cancel": { "status": "planned" },
-        "run": { "status": "planned" }
+        "call": {
+          "status": "implemented",
+          "mapping": {
+            "ts": "(...args: [...T]): this;",
+            "go": "func(module.Debouncer[int], int)",
+            "symbol": "module.Debouncer[int].Call"
+          }
+        },
+        "cancel": {
+          "status": "implemented",
+          "mapping": {
+            "ts": "cancel(): this;",
+            "go": "func(module.Debouncer[int])",
+            "symbol": "module.Debouncer[int].Cancel"
+          }
+        },
+        "run": {
+          "status": "implemented",
+          "mapping": {
+            "ts": "run(): V | void;",
+            "go": "func(module.Debouncer[int])",
+            "symbol": "module.Debouncer[int].Run"
+          }
+        }
       }
     }
   },
   "functions": {
-    "arrayBufferToBase64": { "status": "planned" },
-    "arrayBufferToHex": { "status": "planned" },
-    "base64ToArrayBuffer": { "status": "planned" },
-    "hexToArrayBuffer": { "status": "planned" },
-    "requireApiVersion": { "status": "planned" },
-    "debounce": { "status": "planned" }
+    "arrayBufferToBase64": { "status": "implemented" },
+    "arrayBufferToHex": { "status": "implemented" },
+    "base64ToArrayBuffer": { "status": "implemented" },
+    "hexToArrayBuffer": { "status": "implemented" },
+    "requireApiVersion": { "status": "implemented" },
+    "debounce": {
+      "status": "implemented",
+      "mapping": {
+        "ts": "export function debounce<T extends unknown[], V>(cb: (...args: [...T]) => V, timeout?: number, resetTimer?: boolean): Debouncer<T, V>;",
+        "go": "func(func(int), time.Duration, bool) module.Debouncer[int]",
+        "symbol": "module.Debounce[int]"
+      }
+    }
   },
   "values": {
-    "apiVersion": { "status": "planned" }
+    "apiVersion": { "status": "implemented" }
   }
 }

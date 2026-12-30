@@ -6,6 +6,7 @@ import (
 	"github.com/O-Marsters-1997/obx/internal/module"
 	"github.com/O-Marsters-1997/obx/internal/obsidian"
 	"github.com/O-Marsters-1997/obx/internal/vault"
+	"time"
 )
 
 var _ obsidian.FileManager = (*vault.FileManager)(nil)
@@ -27,11 +28,29 @@ var _ = func(f *obsidian.TFolder) []obsidian.TAbstractFile { return f.Children }
 var _ func(*obsidian.TFolder) bool = (*obsidian.TFolder).IsRoot
 var _ func(*vault.Vault, obsidian.TAbstractFile, string) (obsidian.TAbstractFile, error) = (*vault.Vault).Copy
 var _ func(*obsidian.TFolder, func(obsidian.TAbstractFile)) = vault.RecurseChildren
+var _ func(module.Debouncer[int], int) = module.Debouncer[int].Call
+var _ func(module.Debouncer[int]) = module.Debouncer[int].Cancel
+var _ func(module.Debouncer[int]) = module.Debouncer[int].Run
+var _ func(buffer []byte) string = module.ArrayBufferToBase64
+var _ func(data []byte) string = module.ArrayBufferToHex
+var _ func(base64 string) []byte = module.Base64ToArrayBuffer
+var _ func(func(int), time.Duration, bool) module.Debouncer[int] = module.Debounce[int]
+var _ func(cache obsidian.CachedMetadata) []string = module.GetAllTags
+var _ func(content string) obsidian.FrontMatterInfo = module.GetFrontMatterInfo
 var _ func(linktext string) string = module.GetLinkpath
+var _ func(hex string) []byte = module.HexToArrayBuffer
 var _ func(cache *obsidian.CachedMetadata, cb func(obsidian.ReferenceCache) bool) bool = module.IterateCacheRefs
 var _ func(refs []obsidian.Reference, cb func(obsidian.Reference) bool) bool = module.IterateRefs
 var _ func(path string) string = module.NormalizePath
+var _ func(frontmatter any) []string = module.ParseFrontMatterAliases
+var _ func(any, module.KeyMatch) any = module.ParseFrontMatterEntry
+var _ func(any, module.KeyMatch) []string = module.ParseFrontMatterStringArray
+var _ func(frontmatter any) []string = module.ParseFrontMatterTags
 var _ func(linktext string) (string, string) = module.ParseLinktext
+var _ func(yaml string) any = module.ParseYaml
+var _ func(version string) bool = module.RequireApiVersion
 var _ func(cache *obsidian.CachedMetadata, subpath string) *module.Subpath = module.ResolveSubpath
+var _ func(obj any) string = module.StringifyYaml
 var _ func(heading string) string = module.StripHeading
 var _ func(heading string) string = module.StripHeadingForLink
+var _ string = module.ApiVersion
