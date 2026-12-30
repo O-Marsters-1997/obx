@@ -69,16 +69,16 @@ func resolveBlock(cache *obsidian.CachedMetadata, id string) *Subpath {
 }
 
 func resolveHeading(headings []obsidian.HeadingCache, parts []string) *Subpath {
-	var matched []int
+	var levels []int
 	for i, h := range headings {
-		for len(matched) > 0 && h.Level <= matched[len(matched)-1] {
-			matched = matched[:len(matched)-1]
+		for len(levels) > 0 && h.Level <= levels[len(levels)-1] {
+			levels = levels[:len(levels)-1]
 		}
-		if !strings.EqualFold(StripHeading(h.Heading), StripHeading(parts[len(matched)])) {
+		if !strings.EqualFold(StripHeading(h.Heading), StripHeading(parts[len(levels)])) {
 			continue
 		}
-		matched = append(matched, h.Level)
-		if len(matched) < len(parts) {
+		levels = append(levels, h.Level)
+		if len(levels) < len(parts) {
 			continue
 		}
 		out := &Subpath{Type: SubpathHeading, Start: h.Position.Start, Current: &h}

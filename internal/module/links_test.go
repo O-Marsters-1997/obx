@@ -52,31 +52,61 @@ func TestParseLinktext(t *testing.T) {
 	}
 }
 
-func TestPathFunctions(t *testing.T) {
+func TestNormalizePath(t *testing.T) {
 	t.Parallel()
 	tests := []struct {
-		name     string
-		fn       func(string) string
-		in, want string
+		name, path, want string
 	}{
-		{"normalize plain", module.NormalizePath, "foo/bar", "foo/bar"},
-		{"normalize leading slash", module.NormalizePath, "/foo/bar", "foo/bar"},
-		{"normalize trailing slash", module.NormalizePath, "foo/bar/", "foo/bar"},
-		{"normalize double slash", module.NormalizePath, "foo//bar", "foo/bar"},
-		{"normalize backslash", module.NormalizePath, `foo\bar`, "foo/bar"},
-		{"normalize no-break space", module.NormalizePath, "foo\u00a0bar", "foo bar"},
-		{"normalize narrow no-break space", module.NormalizePath, "foo\u202fbar", "foo bar"},
-		{"normalize NFC", module.NormalizePath, "cafe\u0301", "caf\u00e9"},
-		{"strip heading", module.StripHeading, "foo!\"#$%&()*+,.:;<=>?@^`{|}~/[]\\\r\nbar", "foo bar"},
-		{"strip heading keeps hyphens", module.StripHeading, "a-b_c's", "a-b_c's"},
-		{"strip heading for link", module.StripHeadingForLink, "foo:#|^\\\r\n%%[[]]bar", "foo bar"},
-		{"strip heading for link keeps singles", module.StripHeadingForLink, "50% [a]", "50% [a]"},
+		{"plain", "foo/bar", "foo/bar"},
+		{"leading slash", "/foo/bar", "foo/bar"},
+		{"trailing slash", "foo/bar/", "foo/bar"},
+		{"double slash", "foo//bar", "foo/bar"},
+		{"backslash", `foo\bar`, "foo/bar"},
+		{"no-break space", "foo\u00a0bar", "foo bar"},
+		{"narrow no-break space", "foo\u202fbar", "foo bar"},
+		{"NFC", "cafe\u0301", "caf\u00e9"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
-			if got := tt.fn(tt.in); got != tt.want {
-				t.Errorf("%q = %q, want %q", tt.in, got, tt.want)
+			if got := module.NormalizePath(tt.path); got != tt.want {
+				t.Errorf("NormalizePath(%q) = %q, want %q", tt.path, got, tt.want)
+			}
+		})
+	}
+}
+
+func TestStripHeading(t *testing.T) {
+	t.Parallel()
+	tests := []struct {
+		name, heading, want string
+	}{
+		{"punctuation", "foo!\"#$%&()*+,.:;<=>?@^`{|}~/[]\\\r\nbar", "foo bar"},
+		{"keeps hyphens", "a-b_c's", "a-b_c's"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			if got := module.StripHeading(tt.heading); got != tt.want {
+				t.Errorf("StripHeading(%q) = %q, want %q", tt.heading, got, tt.want)
+			}
+		})
+	}
+}
+
+func TestStripHeadingForLink(t *testing.T) {
+	t.Parallel()
+	tests := []struct {
+		name, heading, want string
+	}{
+		{"link breakers", "foo:#|^\\\r\n%%[[]]bar", "foo bar"},
+		{"keeps singles", "50% [a]", "50% [a]"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			if got := module.StripHeadingForLink(tt.heading); got != tt.want {
+				t.Errorf("StripHeadingForLink(%q) = %q, want %q", tt.heading, got, tt.want)
 			}
 		})
 	}
@@ -102,7 +132,7 @@ func TestIterateRefs(t *testing.T) {
 				return r.Link == tt.stop
 			})
 			if diff := cmp.Diff(tt.want, seen); diff != "" || stopped != tt.stopped {
-				t.Errorf("IterateRefs = %v, want %v; visited (-want +got):\n%s", stopped, tt.stopped, diff)
+				t.Errorf("IterateRefs(stop at %q) = %v, want %v; visited (-want +got):\n%s", tt.stop, stopped, tt.stopped, diff)
 			}
 		})
 	}
@@ -135,7 +165,7 @@ func TestIterateCacheRefs(t *testing.T) {
 				return r.Link == tt.stop
 			})
 			if diff := cmp.Diff(tt.want, seen); diff != "" || stopped != tt.stopped {
-				t.Errorf("IterateCacheRefs = %v, want %v; visited (-want +got):\n%s", stopped, tt.stopped, diff)
+				t.Errorf("IterateCacheRefs(stop at %q) = %v, want %v; visited (-want +got):\n%s", tt.stop, stopped, tt.stopped, diff)
 			}
 		})
 	}
