@@ -1663,6 +1663,66 @@ type CachedMetadata struct {
 	Blocks              map[string]BlockCache
 }
 
+type CanvasData struct {
+	Nodes []AllCanvasNodeData
+	Edges []CanvasEdgeData
+	Index map[string]any
+}
+
+type CanvasEdgeData struct {
+	Id       string
+	FromNode string
+	FromSide *NodeSide
+	FromEnd  *EdgeEnd
+	ToNode   string
+	ToSide   *NodeSide
+	ToEnd    *EdgeEnd
+	Color    *CanvasColor
+	Label    *string
+	Index    map[string]any
+}
+
+type CanvasFileData struct {
+	CanvasNodeData
+	// TypeScript: type: 'file';
+	Type    string
+	File    string
+	Subpath *string
+}
+
+type CanvasGroupData struct {
+	CanvasNodeData
+	// TypeScript: type: 'group';
+	Type            string
+	Label           *string
+	Background      *string
+	BackgroundStyle *BackgroundStyle
+}
+
+type CanvasLinkData struct {
+	CanvasNodeData
+	// TypeScript: type: 'link';
+	Type string
+	Url  string
+}
+
+type CanvasNodeData struct {
+	Id     string
+	X      float64
+	Y      float64
+	Width  float64
+	Height float64
+	Color  *CanvasColor
+	Index  map[string]any
+}
+
+type CanvasTextData struct {
+	CanvasNodeData
+	// TypeScript: type: 'text';
+	Type string
+	Text string
+}
+
 type CliData map[string]string
 
 type CliFlag struct {
@@ -2337,6 +2397,17 @@ type WorkspaceWindowInitData struct {
 	}
 }
 
+// TypeScript: CanvasFileData | CanvasTextData | CanvasLinkData | CanvasGroupData
+type AllCanvasNodeData any
+
+type BackgroundStyle string
+
+const (
+	BackgroundStyleCover  BackgroundStyle = "cover"
+	BackgroundStyleRatio  BackgroundStyle = "ratio"
+	BackgroundStyleRepeat BackgroundStyle = "repeat"
+)
+
 // TypeScript: BasesOptions | BasesOptionGroup<BasesOptions>
 type BasesAllOptions any
 
@@ -2365,6 +2436,8 @@ type BasesSortConfig struct {
 
 type BasesViewFactory func(QueryController, HTMLElement) BasesView
 
+type CanvasColor string
+
 type CliFlags map[string]CliFlag
 
 // TypeScript: (params: CliData) => string | Promise<string>
@@ -2372,6 +2445,13 @@ type CliHandler func(CliData) any
 
 // TypeScript: abstract new (...args: any[]) => T
 type Constructor any
+
+type EdgeEnd string
+
+const (
+	EdgeEndNone  EdgeEnd = "none"
+	EdgeEndArrow EdgeEnd = "arrow"
+)
 
 type EditorCommandName string
 
@@ -2420,6 +2500,15 @@ const (
 	ModifierMeta  Modifier = "Meta"
 	ModifierShift Modifier = "Shift"
 	ModifierAlt   Modifier = "Alt"
+)
+
+type NodeSide string
+
+const (
+	NodeSideTop    NodeSide = "top"
+	NodeSideRight  NodeSide = "right"
+	NodeSideBottom NodeSide = "bottom"
+	NodeSideLeft   NodeSide = "left"
 )
 
 type ObsidianProtocolHandler func(ObsidianProtocolData) any

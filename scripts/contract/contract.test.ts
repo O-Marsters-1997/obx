@@ -36,7 +36,7 @@ function statusDir(name: string, edit: (files: Files) => void): string {
 function generate(name: string, source: string, statuses?: string) {
   const dir = join(tmp, name)
   mkdirSync(dir)
-  cpSync(join(upstream, 'package.json'), join(dir, 'package.json'))
+  for (const file of ['package.json', 'canvas.d.ts']) cpSync(join(upstream, file), join(dir, file))
   writeFileSync(join(dir, 'obsidian.d.ts'), source)
   const { status, stderr } = spawnSync(
     process.execPath,
@@ -102,6 +102,18 @@ describe('go build fails when', () => {
     const build = buildWith('missing', 'internal/vault/rename.go', changed)
     expect(build.status).not.toBe(0)
     expect(build.stderr).toContain('missing method ProcessFrontMatter')
+  })
+
+  test.each([
+    ['declared on a canvas node', 'Subpath', '\tFile, Subpath       *string', '\tFile                *string'],
+    ['for unknown canvas keys', 'Extra', '\tColor, Label     *string\n\tExtra ', '\tColor, Label     *string\n\tOther '],
+  ])('a field %s is gone', (_, missing, from, to) => {
+    const changed = join(tmp, `canvas-${missing}.go`)
+    const ours = readFileSync(join(repo, 'internal/canvas/canvas.go'), 'utf8')
+    writeFileSync(changed, replaceOnce(ours, from, to))
+    const build = buildWith(`canvas-${missing}`, 'internal/canvas/canvas.go', changed)
+    expect(build.status).not.toBe(0)
+    expect(build.stderr).toContain(missing)
   })
 
   test('upstream renameFile gains a parameter', () => {
@@ -215,6 +227,8 @@ describe('the coverage page', () => {
     ['a static method', '| `static mkdir` | planned |'],
     ['a function', '| `getLinkpath` | implemented |'],
     ['a data type used by an implemented member', '| `CachedMetadata` | implemented |'],
+    ['a canvas interface', '## CanvasFileData'],
+    ['a canvas type alias', '| `BackgroundStyle` | implemented |'],
     ['a data type used only by members that need Obsidian', '| `EditorPosition` | needs-obsidian |'],
   ])('lists %s with its status', (_, row) => {
     expect(page).toContain(row)

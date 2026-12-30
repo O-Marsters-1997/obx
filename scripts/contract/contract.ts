@@ -32,7 +32,7 @@ export function upstreamMembers(decls: Declarations): Members {
   return {
     classes: new Map([
       ...[...decls.classes].map(([name, node]) => [name, members(node.members)] as const),
-      ...[...decls.interfaces].filter(([, node]) => hasMethods(node))
+      ...[...decls.interfaces].filter(([name, node]) => decls.data.has(name) || hasMethods(node))
         .map(([name, node]) => [name, members(node.members)] as const),
     ]),
     functions: new Map(decls.functions),
@@ -83,7 +83,8 @@ export function goSymbol({ owner, key, mapping }: Implemented, contract: Contrac
 export function calls(item: Implemented, contract: Contract): string[] {
   const { owner, key, nodes, mapping } = item
   if (ts.isVariableDeclaration(nodes[0]!)) return []
-  if (owner && contract.classes[owner]!.kind === 'data' && isProperty(nodes[0]!)) return []
+  const field = isProperty(nodes[0]!) || ts.isIndexSignatureDeclaration(nodes[0]!)
+  if (owner && contract.classes[owner]!.kind === 'data' && field) return []
   const symbol = goSymbol(item, contract)
   if (mapping?.go.startsWith('interface')) {
     const type = /^\(\*(\w+\.\w+)\)\(nil\)$/.exec(symbol)?.[1]
@@ -149,6 +150,7 @@ const HAND_WRITTEN: Record<string, string> = { TFile: '*TFile', TFolder: '*TFold
 const IMPORTS: Record<string, string> = {
   regexp: 'regexp',
   time: 'time',
+  json: 'encoding/json',
   ...Object.fromEntries(['bases', 'canvas', 'events', 'module', 'obsidian', 'vault']
     .map((name) => [name, `github.com/O-Marsters-1997/obx/internal/${name}`])),
 }

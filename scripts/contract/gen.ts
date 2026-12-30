@@ -1,8 +1,8 @@
 import { execFileSync } from 'node:child_process'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { dirname, join, resolve } from 'node:path'
+import { basename, dirname, join, resolve } from 'node:path'
 import { contractGo, repo, statusDir, undecided } from './contract'
-import { load } from './convert'
+import { loadPackage } from './convert'
 import { report } from './report'
 import { loadContract } from './status'
 import { upstreamGo } from './upstream'
@@ -11,7 +11,7 @@ const dts = resolve(process.argv[2] ?? join(repo, 'node_modules/obsidian/obsidia
 const out = resolve(process.argv[3] ?? repo)
 const { version } = JSON.parse(readFileSync(join(dirname(dts), 'package.json'), 'utf8'))
 
-const decls = load(dts)
+const decls = loadPackage(dirname(dts), basename(dts))
 const statuses = loadContract(resolve(process.argv[4] ?? statusDir))
 const contract = contractGo(decls, statuses)
 const upstream = upstreamGo(decls)

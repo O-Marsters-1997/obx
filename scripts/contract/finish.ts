@@ -3,7 +3,7 @@ import { join } from 'node:path'
 import pkg from '../../package.json'
 import { format } from './check'
 import { contractGo, repo, statusDir, undecided } from './contract'
-import { load } from './convert'
+import { loadPackage } from './convert'
 import { loadContract } from './status'
 import type { Upgrade } from './upgrade'
 import { upstreamGo } from './upstream'
@@ -34,7 +34,7 @@ function finish(): string {
   const installed: string = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8')).version
   if (installed !== pinned) throw `obsidian ${installed} is installed but ${pinned} is pinned; run \`bun install\``
 
-  const decls = load(join(dir, 'obsidian.d.ts'))
+  const decls = loadPackage(dir)
   const blockers = [
     ...new Set([...contractGo(decls, contract).errors, ...upstreamGo(decls).errors]),
     ...undecided(decls, contract).map((m) => `${m.member}: ${m.problem}`),

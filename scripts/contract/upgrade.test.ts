@@ -177,7 +177,11 @@ describe('compare', () => {
     const [old, next] = [pkg('1.0.0', ''), pkg('1.1.0', '')]
     write(old, { 'canvas.d.ts': 'export interface Node { x: number; }' })
     write(next, { 'canvas.d.ts': 'export interface Node { x: string; }' })
-    expect(compare(old, next, contract, root).entries).toMatchObject([{ change: 'changed', subject: 'Node' }])
+    const implemented: Contract = {
+      ...contract,
+      classes: { Node: { goType: 'canvas.Node', kind: 'data', members: { x: { status: 'implemented' } } } },
+    }
+    expect(compare(old, next, implemented, root).entries).toMatchObject([{ group: 'breaks', change: 'changed', subject: 'Node.x' }])
   })
 
   test('a removed type breaks even when it is a service, and a field says which file declares it', () => {
