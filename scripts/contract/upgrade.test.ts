@@ -219,7 +219,6 @@ describe('obsidian 1.14.4 to 1.16.0', () => {
 
   test.each([
     ['FileManager.createNewNote', 'added'],
-    ['FileManager.trashFile', 'changed'],
     ['loadPixi', 'added'],
     ['Plugin.registerPropertyType', 'added'],
     ['NewNoteOptions', 'added'],
@@ -233,6 +232,7 @@ describe('obsidian 1.14.4 to 1.16.0', () => {
 
   test('reports the new return type of trashFile', () => {
     expect(entry('FileManager.trashFile')).toMatchObject({
+      change: 'changed', group: 'breaks', implementedAt: 'internal/vault/trash.go:FileManager.TrashFile',
       before: 'trashFile(file: TAbstractFile): Promise<void>;', after: 'trashFile(file: TAbstractFile): Promise<boolean>;',
     })
   })

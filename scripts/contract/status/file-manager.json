@@ -8,7 +8,7 @@
         "createNewNote": { "status": "planned" },
         "renameFile": { "status": "implemented" },
         "promptForDeletion": { "status": "needs-obsidian", "reason": "needs a window" },
-        "trashFile": { "status": "planned" },
+        "trashFile": { "status": "implemented" },
         "generateMarkdownLink": { "status": "planned" },
         "processFrontMatter": { "status": "implemented" },
         "getAvailablePathForAttachment": { "status": "planned" }

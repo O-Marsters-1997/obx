@@ -6,8 +6,8 @@ Every type, function and value is converted to Go in `internal/obsidian/upstream
 
 | Status | Members |
 | --- | --- |
-| implemented | 30 |
-| planned | 149 |
+| implemented | 73 |
+| planned | 106 |
 | needs-obsidian | 551 |
 | total | 730 |
 
@@ -31,7 +31,7 @@ Every type, function and value is converted to Go in `internal/obsidian/upstream
 | ConfirmationModal | 0 | 0 | 5 |
 | DataAdapter | 0 | 18 | 1 |
 | DateValue | 0 | 5 | 0 |
-| Debouncer | 0 | 3 | 0 |
+| Debouncer | 3 | 0 | 0 |
 | DisplayValueComponent | 0 | 0 | 3 |
 | DropdownComponent | 0 | 0 | 7 |
 | DurationValue | 0 | 6 | 0 |
@@ -40,7 +40,7 @@ Every type, function and value is converted to Go in `internal/obsidian/upstream
 | EditorSuggest | 0 | 0 | 5 |
 | Events | 0 | 5 | 0 |
 | ExtraButtonComponent | 0 | 0 | 5 |
-| FileManager | 2 | 5 | 1 |
+| FileManager | 3 | 4 | 1 |
 | FileSystemAdapter | 0 | 23 | 1 |
 | FileValue | 0 | 2 | 0 |
 | FileView | 0 | 0 | 11 |
@@ -95,10 +95,10 @@ Every type, function and value is converted to Go in `internal/obsidian/upstream
 | SliderComponent | 0 | 0 | 10 |
 | StringValue | 0 | 1 | 0 |
 | SuggestModal | 0 | 0 | 12 |
-| TAbstractFile | 2 | 2 | 0 |
+| TAbstractFile | 4 | 0 | 0 |
 | TExternalFile | 0 | 0 | 1 |
-| TFile | 2 | 1 | 0 |
-| TFolder | 0 | 2 | 0 |
+| TFile | 3 | 0 | 0 |
+| TFolder | 2 | 0 | 0 |
 | TagValue (planned) | 0 | 0 | 0 |
 | Tasks | 0 | 0 | 4 |
 | TextAreaComponent (needs-obsidian) | 0 | 0 | 0 |
@@ -108,7 +108,7 @@ Every type, function and value is converted to Go in `internal/obsidian/upstream
 | UrlValue (planned) | 0 | 0 | 0 |
 | Value | 0 | 7 | 1 |
 | ValueComponent | 0 | 0 | 3 |
-| Vault | 10 | 18 | 1 |
+| Vault | 25 | 3 | 1 |
 | View | 0 | 0 | 17 |
 | Workspace | 0 | 0 | 40 |
 | WorkspaceContainer | 0 | 0 | 2 |
@@ -354,9 +354,9 @@ Every type, function and value is converted to Go in `internal/obsidian/upstream
 
 | Member | Status |
 | --- | --- |
-| `call` | planned |
-| `cancel` | planned |
-| `run` | planned |
+| `call` | implemented |
+| `cancel` | implemented |
+| `run` | implemented |
 
 ## DisplayValueComponent
 
@@ -464,7 +464,7 @@ Every type, function and value is converted to Go in `internal/obsidian/upstream
 | `createNewNote` | planned |
 | `renameFile` | implemented |
 | `promptForDeletion` | needs-obsidian: needs a window |
-| `trashFile` | planned |
+| `trashFile` | implemented |
 | `generateMarkdownLink` | planned |
 | `processFrontMatter` | implemented |
 | `getAvailablePathForAttachment` | planned |
@@ -1005,10 +1005,10 @@ Every type, function and value is converted to Go in `internal/obsidian/upstream
 
 | Member | Status |
 | --- | --- |
-| `vault` | planned |
+| `vault` | implemented |
 | `path` | implemented |
 | `name` | implemented |
-| `parent` | planned |
+| `parent` | implemented |
 
 ## TExternalFile
 
@@ -1020,7 +1020,7 @@ Every type, function and value is converted to Go in `internal/obsidian/upstream
 
 | Member | Status |
 | --- | --- |
-| `stat` | planned |
+| `stat` | implemented |
 | `basename` | implemented |
 | `extension` | implemented |
 
@@ -1028,8 +1028,8 @@ Every type, function and value is converted to Go in `internal/obsidian/upstream
 
 | Member | Status |
 | --- | --- |
-| `children` | planned |
-| `isRoot` | planned |
+| `children` | implemented |
+| `isRoot` | implemented |
 
 ## Tasks
 
@@ -1094,31 +1094,31 @@ Every type, function and value is converted to Go in `internal/obsidian/upstream
 | `configDir` | planned |
 | `getName` | implemented |
 | `getFileByPath` | implemented |
-| `getFolderByPath` | planned |
+| `getFolderByPath` | implemented |
 | `getAbstractFileByPath` | implemented |
-| `getRoot` | planned |
+| `getRoot` | implemented |
 | `create` | implemented |
-| `createBinary` | planned |
-| `createFolder` | planned |
+| `createBinary` | implemented |
+| `createFolder` | implemented |
 | `read` | implemented |
-| `cachedRead` | planned |
+| `cachedRead` | implemented |
 | `readBinary` | implemented |
 | `getResourcePath` | needs-obsidian: returns a URL for Obsidian's own window |
-| `delete` | planned |
-| `trash` | planned |
-| `rename` | planned |
+| `delete` | implemented |
+| `trash` | implemented |
+| `rename` | implemented |
 | `modify` | implemented |
-| `modifyBinary` | planned |
-| `append` | planned |
-| `appendBinary` | planned |
+| `modifyBinary` | implemented |
+| `append` | implemented |
+| `appendBinary` | implemented |
 | `process` | implemented |
-| `copy` | planned |
-| `getAllLoadedFiles` | planned |
-| `getAllFolders` | planned |
+| `copy` | implemented |
+| `getAllLoadedFiles` | implemented |
+| `getAllFolders` | implemented |
 | `getMarkdownFiles` | implemented |
 | `getFiles` | implemented |
 | `on` | planned |
-| `static recurseChildren` | planned |
+| `static recurseChildren` | implemented |
 
 ## View
 
@@ -1283,21 +1283,21 @@ Every type, function and value is converted to Go in `internal/obsidian/upstream
 | Member | Status |
 | --- | --- |
 | `addIcon` | needs-obsidian: draws in a window |
-| `arrayBufferToBase64` | planned |
-| `arrayBufferToHex` | planned |
-| `base64ToArrayBuffer` | planned |
-| `debounce` | planned |
+| `arrayBufferToBase64` | implemented |
+| `arrayBufferToHex` | implemented |
+| `base64ToArrayBuffer` | implemented |
+| `debounce` | implemented |
 | `displayTooltip` | needs-obsidian: draws in a window |
 | `finishRenderMath` | needs-obsidian: loads a library into Obsidian's window |
-| `getAllTags` | planned |
+| `getAllTags` | implemented |
 | `getBlobArrayBuffer` | needs-obsidian: takes a browser Blob |
-| `getFrontMatterInfo` | planned |
+| `getFrontMatterInfo` | implemented |
 | `getIcon` | needs-obsidian: draws in a window |
 | `getIconIds` | needs-obsidian: draws in a window |
 | `getLanguage` | needs-obsidian: reads the app's language setting |
 | `getLinkpath` | implemented |
-| `hexToArrayBuffer` | planned |
-| `htmlToMarkdown` | planned: Go takes the HTML as a string |
+| `hexToArrayBuffer` | implemented |
+| `htmlToMarkdown` | implemented: Go takes the HTML as a string |
 | `iterateCacheRefs` | implemented |
 | `iterateRefs` | implemented |
 | `loadMathJax` | needs-obsidian: loads a library into Obsidian's window |
@@ -1306,28 +1306,28 @@ Every type, function and value is converted to Go in `internal/obsidian/upstream
 | `loadPixi` | needs-obsidian: loads a library into Obsidian's window |
 | `loadPrism` | needs-obsidian: loads a library into Obsidian's window |
 | `normalizePath` | implemented |
-| `parseFrontMatterAliases` | planned |
-| `parseFrontMatterEntry` | planned |
-| `parseFrontMatterStringArray` | planned |
-| `parseFrontMatterTags` | planned |
+| `parseFrontMatterAliases` | implemented |
+| `parseFrontMatterEntry` | implemented |
+| `parseFrontMatterStringArray` | implemented |
+| `parseFrontMatterTags` | implemented |
 | `parseLinktext` | implemented |
 | `parsePropertyId` | planned |
-| `parseYaml` | planned |
-| `prepareFuzzySearch` | planned |
-| `prepareSimpleSearch` | planned |
+| `parseYaml` | implemented |
+| `prepareFuzzySearch` | implemented: ignores case and Latin accents; scores are obx's own, not Obsidian's |
+| `prepareSimpleSearch` | implemented |
 | `removeIcon` | needs-obsidian: draws in a window |
 | `renderMatches` | needs-obsidian: draws in a window |
 | `renderMath` | needs-obsidian: loads a library into Obsidian's window |
 | `renderResults` | needs-obsidian: draws in a window |
 | `request` | needs-obsidian: needs the network, not the vault |
 | `requestUrl` | needs-obsidian: needs the network, not the vault |
-| `requireApiVersion` | planned |
+| `requireApiVersion` | implemented |
 | `resolveSubpath` | implemented |
 | `sanitizeHTMLToDom` | needs-obsidian: draws in a window |
 | `setIcon` | needs-obsidian: draws in a window |
 | `setTooltip` | needs-obsidian: draws in a window |
-| `sortSearchResults` | planned |
-| `stringifyYaml` | planned |
+| `sortSearchResults` | implemented |
+| `stringifyYaml` | implemented |
 | `stripHeading` | implemented |
 | `stripHeadingForLink` | implemented |
 
@@ -1336,7 +1336,7 @@ Every type, function and value is converted to Go in `internal/obsidian/upstream
 | Member | Status |
 | --- | --- |
 | `Platform` | needs-obsidian: describes the device the app runs on |
-| `apiVersion` | planned |
+| `apiVersion` | implemented |
 | `editorEditorField` | needs-obsidian: needs Obsidian's editor |
 | `editorInfoField` | needs-obsidian: needs Obsidian's editor |
 | `editorLivePreviewField` | needs-obsidian: needs Obsidian's editor |
@@ -1396,13 +1396,13 @@ A data type takes the strongest status of the members that use it.
 | `EditorTransaction` | needs-obsidian |
 | `EmbedCache` | implemented |
 | `EventRef` | planned |
-| `FileStats` | planned |
+| `FileStats` | implemented |
 | `FootnoteCache` | implemented |
 | `FootnoteRefCache` | implemented |
 | `FootnoteSubpathResult` | implemented |
 | `FormulaContext` | unused |
 | `FrontMatterCache` | implemented |
-| `FrontMatterInfo` | planned |
+| `FrontMatterInfo` | implemented |
 | `FrontmatterLinkCache` | implemented |
 | `FrontmatterValue` | unused |
 | `FuzzyMatch` | needs-obsidian |
@@ -1446,10 +1446,10 @@ A data type takes the strongest status of the members that use it.
 | `RequestUrlParam` | needs-obsidian |
 | `RequestUrlResponse` | needs-obsidian |
 | `RequestUrlResponsePromise` | needs-obsidian |
-| `SearchMatchPart` | planned |
-| `SearchMatches` | planned |
-| `SearchResult` | planned |
-| `SearchResultContainer` | planned |
+| `SearchMatchPart` | implemented |
+| `SearchMatches` | implemented |
+| `SearchResult` | implemented |
+| `SearchResultContainer` | implemented |
 | `SectionCache` | implemented |
 | `SettingColorControl` | needs-obsidian |
 | `SettingControl` | needs-obsidian |

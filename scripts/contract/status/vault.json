@@ -8,31 +8,43 @@
         "configDir": { "status": "planned" },
         "getName": { "status": "implemented" },
         "getFileByPath": { "status": "implemented" },
-        "getFolderByPath": { "status": "planned" },
+        "getFolderByPath": { "status": "implemented" },
         "getAbstractFileByPath": { "status": "implemented" },
-        "getRoot": { "status": "planned" },
+        "getRoot": { "status": "implemented" },
         "create": { "status": "implemented" },
-        "createBinary": { "status": "planned" },
-        "createFolder": { "status": "planned" },
+        "createBinary": { "status": "implemented" },
+        "createFolder": { "status": "implemented" },
         "read": { "status": "implemented" },
-        "cachedRead": { "status": "planned" },
+        "cachedRead": { "status": "implemented" },
         "readBinary": { "status": "implemented" },
         "getResourcePath": { "status": "needs-obsidian", "reason": "returns a URL for Obsidian's own window" },
-        "delete": { "status": "planned" },
-        "trash": { "status": "planned" },
-        "rename": { "status": "planned" },
+        "delete": { "status": "implemented" },
+        "trash": { "status": "implemented" },
+        "rename": { "status": "implemented" },
         "modify": { "status": "implemented" },
-        "modifyBinary": { "status": "planned" },
-        "append": { "status": "planned" },
-        "appendBinary": { "status": "planned" },
+        "modifyBinary": { "status": "implemented" },
+        "append": { "status": "implemented" },
+        "appendBinary": { "status": "implemented" },
         "process": { "status": "implemented" },
-        "copy": { "status": "planned" },
-        "getAllLoadedFiles": { "status": "planned" },
-        "getAllFolders": { "status": "planned" },
+        "copy": {
+          "status": "implemented",
+          "mapping": {
+            "ts": "copy<T extends TAbstractFile>(file: T, newPath: string): Promise<T>;",
+            "go": "func(*vault.Vault, obsidian.TAbstractFile, string) (obsidian.TAbstractFile, error)"
+          }
+        },
+        "getAllLoadedFiles": { "status": "implemented" },
+        "getAllFolders": { "status": "implemented" },
         "getMarkdownFiles": { "status": "implemented" },
         "getFiles": { "status": "implemented" },
         "on": { "status": "planned" },
-        "static recurseChildren": { "status": "planned" }
+        "static recurseChildren": {
+          "status": "implemented",
+          "mapping": {
+            "ts": "static recurseChildren(root: TFolder, cb: (file: TAbstractFile) => any): void;",
+            "go": "func(*obsidian.TFolder, func(obsidian.TAbstractFile))"
+          }
+        }
       }
     }
   }

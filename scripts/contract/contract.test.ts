@@ -152,7 +152,7 @@ describe('a Mapping', () => {
   })
 
   test('is required for a static', () => {
-    const statuses = statusDir('static', (f) => (vault(f)['static recurseChildren'].status = 'implemented'))
+    const statuses = statusDir('static', (f) => (vault(f)['static recurseChildren'] = { status: 'implemented' }))
     const gen = generate('static', dts, statuses)
     expect(gen.status).not.toBe(0)
     expect(gen.stderr).toContain('Vault.static recurseChildren: static; give it a mapping')
@@ -243,12 +243,13 @@ describe('coverage', () => {
   })
 
   test('leaves out plain fields', () => {
-    expect(contractCalls.filter((c) => /TFile|TFolder|TAbstractFile/.test(c))).toEqual([])
+    expect(contractCalls.filter((c) => /TFile|TFolder|TAbstractFile/.test(c))).toEqual(['obsidian.TFolder.IsRoot'])
   })
 
   test.each<[string, string, Mapping, string[]]>([
     ['a static', 'static recurseChildren', { ts: '', go: 'func()' }, ['vault.RecurseChildren']],
     ['a generic', 'read', { ts: '', go: 'func()', symbol: 'module.Debounce[string]' }, ['module.Debounce']],
+    ['a generic interface method', 'read', { ts: '', go: 'func()', symbol: 'module.Debouncer[int].Call' }, ['module.debouncer.Call']],
     ['overloads', 'on', { ts: '', go: 'interface {\n\tOnCreate(func(any))\n\tOnDelete(func(any))\n}', symbol: '(*vault.Vault)(nil)' }, ['vault.Vault.OnCreate', 'vault.Vault.OnDelete']],
   ])('finds what to call for %s Mapping', (_, key, mapping, want) => {
     const contract = loadContract(contractStatusDir)
