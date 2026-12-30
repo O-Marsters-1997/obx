@@ -6,8 +6,8 @@ Every type, function and value is converted to Go in `internal/obsidian/upstream
 
 | Status | Members |
 | --- | --- |
-| implemented | 21 |
-| planned | 158 |
+| implemented | 39 |
+| planned | 140 |
 | needs-obsidian | 551 |
 | total | 730 |
 
@@ -31,7 +31,7 @@ Every type, function and value is converted to Go in `internal/obsidian/upstream
 | ConfirmationModal | 0 | 0 | 5 |
 | DataAdapter | 0 | 18 | 1 |
 | DateValue | 0 | 5 | 0 |
-| Debouncer | 0 | 3 | 0 |
+| Debouncer | 3 | 0 | 0 |
 | DisplayValueComponent | 0 | 0 | 3 |
 | DropdownComponent | 0 | 0 | 7 |
 | DurationValue | 0 | 6 | 0 |
@@ -354,9 +354,9 @@ Every type, function and value is converted to Go in `internal/obsidian/upstream
 
 | Member | Status |
 | --- | --- |
-| `call` | planned |
-| `cancel` | planned |
-| `run` | planned |
+| `call` | implemented |
+| `cancel` | implemented |
+| `run` | implemented |
 
 ## DisplayValueComponent
 
@@ -1283,20 +1283,20 @@ Every type, function and value is converted to Go in `internal/obsidian/upstream
 | Member | Status |
 | --- | --- |
 | `addIcon` | needs-obsidian: draws in a window |
-| `arrayBufferToBase64` | planned |
-| `arrayBufferToHex` | planned |
-| `base64ToArrayBuffer` | planned |
-| `debounce` | planned |
+| `arrayBufferToBase64` | implemented |
+| `arrayBufferToHex` | implemented |
+| `base64ToArrayBuffer` | implemented |
+| `debounce` | implemented |
 | `displayTooltip` | needs-obsidian: draws in a window |
 | `finishRenderMath` | needs-obsidian: loads a library into Obsidian's window |
-| `getAllTags` | planned |
+| `getAllTags` | implemented |
 | `getBlobArrayBuffer` | needs-obsidian: takes a browser Blob |
-| `getFrontMatterInfo` | planned |
+| `getFrontMatterInfo` | implemented |
 | `getIcon` | needs-obsidian: draws in a window |
 | `getIconIds` | needs-obsidian: draws in a window |
 | `getLanguage` | needs-obsidian: reads the app's language setting |
 | `getLinkpath` | implemented |
-| `hexToArrayBuffer` | planned |
+| `hexToArrayBuffer` | implemented |
 | `htmlToMarkdown` | planned: Go takes the HTML as a string |
 | `iterateCacheRefs` | planned |
 | `iterateRefs` | planned |
@@ -1306,13 +1306,13 @@ Every type, function and value is converted to Go in `internal/obsidian/upstream
 | `loadPixi` | needs-obsidian: loads a library into Obsidian's window |
 | `loadPrism` | needs-obsidian: loads a library into Obsidian's window |
 | `normalizePath` | planned |
-| `parseFrontMatterAliases` | planned |
-| `parseFrontMatterEntry` | planned |
-| `parseFrontMatterStringArray` | planned |
-| `parseFrontMatterTags` | planned |
+| `parseFrontMatterAliases` | implemented |
+| `parseFrontMatterEntry` | implemented |
+| `parseFrontMatterStringArray` | implemented |
+| `parseFrontMatterTags` | implemented |
 | `parseLinktext` | planned |
 | `parsePropertyId` | planned |
-| `parseYaml` | planned |
+| `parseYaml` | implemented |
 | `prepareFuzzySearch` | planned |
 | `prepareSimpleSearch` | planned |
 | `removeIcon` | needs-obsidian: draws in a window |
@@ -1321,13 +1321,13 @@ Every type, function and value is converted to Go in `internal/obsidian/upstream
 | `renderResults` | needs-obsidian: draws in a window |
 | `request` | needs-obsidian: needs the network, not the vault |
 | `requestUrl` | needs-obsidian: needs the network, not the vault |
-| `requireApiVersion` | planned |
+| `requireApiVersion` | implemented |
 | `resolveSubpath` | planned |
 | `sanitizeHTMLToDom` | needs-obsidian: draws in a window |
 | `setIcon` | needs-obsidian: draws in a window |
 | `setTooltip` | needs-obsidian: draws in a window |
 | `sortSearchResults` | planned |
-| `stringifyYaml` | planned |
+| `stringifyYaml` | implemented |
 | `stripHeading` | planned |
 | `stripHeadingForLink` | planned |
 
@@ -1336,7 +1336,7 @@ Every type, function and value is converted to Go in `internal/obsidian/upstream
 | Member | Status |
 | --- | --- |
 | `Platform` | needs-obsidian: describes the device the app runs on |
-| `apiVersion` | planned |
+| `apiVersion` | implemented |
 | `editorEditorField` | needs-obsidian: needs Obsidian's editor |
 | `editorInfoField` | needs-obsidian: needs Obsidian's editor |
 | `editorLivePreviewField` | needs-obsidian: needs Obsidian's editor |
@@ -1402,7 +1402,7 @@ A data type takes the strongest status of the members that use it.
 | `FootnoteSubpathResult` | planned |
 | `FormulaContext` | unused |
 | `FrontMatterCache` | implemented |
-| `FrontMatterInfo` | planned |
+| `FrontMatterInfo` | implemented |
 | `FrontmatterLinkCache` | implemented |
 | `FrontmatterValue` | unused |
 | `FuzzyMatch` | needs-obsidian |

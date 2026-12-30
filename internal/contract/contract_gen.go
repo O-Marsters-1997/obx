@@ -6,6 +6,7 @@ import (
 	"github.com/O-Marsters-1997/obx/internal/module"
 	"github.com/O-Marsters-1997/obx/internal/obsidian"
 	"github.com/O-Marsters-1997/obx/internal/vault"
+	"time"
 )
 
 var _ obsidian.FileManager = (*vault.FileManager)(nil)
@@ -17,4 +18,22 @@ var _ = func(f *obsidian.TFile) string { return f.Name }
 var _ = func(f *obsidian.TFolder) string { return f.Name }
 var _ = func(f *obsidian.TFile) string { return f.Basename }
 var _ = func(f *obsidian.TFile) string { return f.Extension }
+var _ func(module.Debouncer[int], int) = module.Debouncer[int].Call
+var _ func(module.Debouncer[int]) = module.Debouncer[int].Cancel
+var _ func(module.Debouncer[int]) = module.Debouncer[int].Run
+var _ func(buffer []byte) string = module.ArrayBufferToBase64
+var _ func(data []byte) string = module.ArrayBufferToHex
+var _ func(base64 string) []byte = module.Base64ToArrayBuffer
+var _ func(func(int), time.Duration, bool) module.Debouncer[int] = module.Debounce[int]
+var _ func(cache obsidian.CachedMetadata) []string = module.GetAllTags
+var _ func(content string) obsidian.FrontMatterInfo = module.GetFrontMatterInfo
 var _ func(linktext string) string = module.GetLinkpath
+var _ func(hex string) []byte = module.HexToArrayBuffer
+var _ func(frontmatter any) []string = module.ParseFrontMatterAliases
+var _ func(any, module.KeyMatch) any = module.ParseFrontMatterEntry
+var _ func(any, module.KeyMatch) []string = module.ParseFrontMatterStringArray
+var _ func(frontmatter any) []string = module.ParseFrontMatterTags
+var _ func(yaml string) any = module.ParseYaml
+var _ func(version string) bool = module.RequireApiVersion
+var _ func(obj any) string = module.StringifyYaml
+var _ string = module.ApiVersion
