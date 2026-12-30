@@ -3,6 +3,7 @@ package vault
 import (
 	"errors"
 	"fmt"
+	"io"
 	"io/fs"
 	"maps"
 	"os"
@@ -52,12 +53,12 @@ func (v *Vault) ReadBinary(file *obsidian.TFile) ([]byte, error) {
 	return data, nil
 }
 
+func (v *Vault) CachedRead(file *obsidian.TFile) (string, error) { return v.Read(file) }
+
 func (v *Vault) Create(path string, data string, options *obsidian.DataWriteOptions) (*obsidian.TFile, error) {
-	if err := checkPath(path); err != nil {
+	path, err := v.index.checkNew(path)
+	if err != nil {
 		return nil, err
-	}
-	if _, err := v.index.root.Lstat(path); err == nil {
-		return nil, fmt.Errorf("create %s: %w", path, fs.ErrExist)
 	}
 	if err := v.index.write(path, data, options); err != nil {
 		return nil, err
@@ -66,6 +67,126 @@ func (v *Vault) Create(path string, data string, options *obsidian.DataWriteOpti
 		return nil, err
 	}
 	return v.index.files[path], nil
+}
+
+func (v *Vault) CreateBinary(path string, data []byte, options *obsidian.DataWriteOptions) (*obsidian.TFile, error) {
+	return v.Create(path, string(data), options)
+}
+
+func (v *Vault) CreateFolder(path string) (*obsidian.TFolder, error) {
+	path, err := v.index.checkNew(path)
+	if err != nil {
+		return nil, err
+	}
+	if err := v.index.root.MkdirAll(path, 0o755); err != nil {
+		return nil, fmt.Errorf("create folder: %w", err)
+	}
+	if err := v.index.scan(); err != nil {
+		return nil, err
+	}
+	return v.index.folders[path], nil
+}
+
+func (v *Vault) Copy(file obsidian.TAbstractFile, newPath string) (obsidian.TAbstractFile, error) {
+	from, source, err := v.index.existing(file)
+	if err != nil {
+		return nil, fmt.Errorf("copy: %w", err)
+	}
+	to, err := v.index.checkNew(newPath)
+	if err != nil {
+		return nil, fmt.Errorf("copy %s: %w", from, err)
+	}
+	for dir := path.Dir(to); dir != "."; dir = path.Dir(dir) {
+		if info, err := v.index.root.Lstat(dir); err == nil && os.SameFile(source, info) {
+			return nil, fmt.Errorf("copy %s to %s: a folder cannot be copied inside itself: %w", from, to, fs.ErrInvalid)
+		}
+	}
+	if err := v.index.root.MkdirAll(path.Dir(to), 0o755); err != nil {
+		return nil, fmt.Errorf("copy %s: %w", from, err)
+	}
+	if err := v.index.copyTree(from, to); err != nil {
+		if !errors.Is(err, fs.ErrExist) {
+			err = errors.Join(err, v.index.root.RemoveAll(to))
+		}
+		return nil, fmt.Errorf("copy %s to %s: %w", from, to, err)
+	}
+	if err := v.index.scan(); err != nil {
+		return nil, err
+	}
+	return v.GetAbstractFileByPath(to), nil
+}
+
+func (x *index) copyTree(from, to string) error {
+	return fs.WalkDir(x.root.FS(), from, func(p string, d fs.DirEntry, err error) error {
+		if err != nil || !d.IsDir() && !d.Type().IsRegular() {
+			return err
+		}
+		info, err := d.Info()
+		if err != nil {
+			return err
+		}
+		target := to + strings.TrimPrefix(p, from)
+		if d.IsDir() {
+			return x.root.Mkdir(target, info.Mode().Perm()|0o700)
+		}
+		return x.copyFile(p, target, info.Mode().Perm())
+	})
+}
+
+func (x *index) copyFile(from, to string, mode fs.FileMode) (err error) {
+	src, err := x.root.Open(from)
+	if err != nil {
+		return err
+	}
+	defer func() { err = closeAfter(src, err) }()
+	dst, err := x.root.OpenFile(to, os.O_WRONLY|os.O_CREATE|os.O_EXCL, mode)
+	if err != nil {
+		return err
+	}
+	defer func() { err = closeAfter(dst, err) }()
+	_, err = io.Copy(dst, src)
+	return err
+}
+
+func (x *index) existing(file obsidian.TAbstractFile) (string, fs.FileInfo, error) {
+	p := file.Abstract().Path
+	if p == "/" {
+		return "", nil, fmt.Errorf("the vault root: %w", fs.ErrInvalid)
+	}
+	if x.files[p] == nil && x.folders[p] == nil {
+		return "", nil, fmt.Errorf("%s is not in the vault: %w", p, fs.ErrNotExist)
+	}
+	info, err := x.root.Lstat(p)
+	return p, info, err
+}
+
+func (x *index) checkNew(p string) (string, error) {
+	if err := checkPath(p); err != nil {
+		return "", err
+	}
+	for dir := path.Dir(p); dir != "."; dir = path.Dir(dir) {
+		if info, err := x.root.Lstat(dir); err == nil && info.Mode()&fs.ModeSymlink != 0 {
+			return "", fmt.Errorf("create %s: %s is a symlink: %w", p, dir, fs.ErrInvalid)
+		}
+	}
+	p = path.Join(x.spelledOnDisk(path.Dir(p)), path.Base(p))
+	if _, err := x.root.Lstat(p); err == nil {
+		return "", fmt.Errorf("create %s: %w", p, fs.ErrExist)
+	}
+	return p, nil
+}
+
+func (v *Vault) Append(file *obsidian.TFile, data string, options *obsidian.DataWriteOptions) error {
+	_, err := v.Process(file, func(old string) string { return old + data }, options)
+	return err
+}
+
+func (v *Vault) AppendBinary(file *obsidian.TFile, data []byte, options *obsidian.DataWriteOptions) error {
+	return v.Append(file, string(data), options)
+}
+
+func (v *Vault) ModifyBinary(file *obsidian.TFile, data []byte, options *obsidian.DataWriteOptions) error {
+	return v.Modify(file, string(data), options)
 }
 
 func (v *Vault) Modify(file *obsidian.TFile, data string, options *obsidian.DataWriteOptions) error {
