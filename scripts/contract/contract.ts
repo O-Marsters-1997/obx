@@ -44,7 +44,7 @@ export function memberStatus(cls: ClassStatus | undefined, key: string): MemberS
   return cls?.status ? { status: cls.status, reason: cls.reason } : own(cls?.members, key)
 }
 
-function own<T>(record: Record<string, T> | undefined, key: string): T | undefined {
+export function own<T>(record: Record<string, T> | undefined, key: string): T | undefined {
   return record && Object.hasOwn(record, key) ? record[key] : undefined
 }
 
@@ -94,7 +94,7 @@ export function undecided(decls: Declarations, contract: Contract): Undecided[] 
   }
   for (const [name, { members }] of Object.entries(contract.classes)) {
     const known = new Set(upstream.classes.get(name)?.map((m) => m.key))
-    if (!decls.classes.has(name) && !upstream.classes.has(name)) removed(name)
+    if (!upstream.classes.has(name)) removed(name)
     else for (const key of Object.keys(members ?? {})) if (!known.has(key)) removed(`${name}.${key}`)
   }
   return out

@@ -28,14 +28,14 @@ function statusDir(name: string, edit: (files: Files) => void): string {
   return dir
 }
 
-function generate(name: string, source: string, status_?: string) {
+function generate(name: string, source: string, statuses?: string) {
   const dir = join(tmp, name)
   mkdirSync(dir)
   cpSync(join(upstream, 'package.json'), join(dir, 'package.json'))
   writeFileSync(join(dir, 'obsidian.d.ts'), source)
   const { status, stderr } = spawnSync(
     process.execPath,
-    [join(import.meta.dir, 'gen.ts'), join(dir, 'obsidian.d.ts'), dir, ...(status_ ? [status_] : [])],
+    [join(import.meta.dir, 'gen.ts'), join(dir, 'obsidian.d.ts'), dir, ...(statuses ? [statuses] : [])],
     { encoding: 'utf8' },
   )
   return { status, stderr, dir }

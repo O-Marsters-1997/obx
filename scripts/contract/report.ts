@@ -1,5 +1,5 @@
 import ts from 'typescript'
-import { type Member, memberStatus, typeNames, upstreamMembers } from './contract'
+import { memberStatus, own, typeNames, upstreamMembers } from './contract'
 import { type Declarations, isGlobalBlock } from './convert'
 import type { Contract, MemberStatus, Status } from './status'
 
@@ -13,12 +13,12 @@ export function report(decls: Declarations, contract: Contract, version: string)
   const standalone = (['functions', 'values'] as const).map((section) => ({
     title: section === 'functions' ? 'Functions' : 'Values',
     rows: [...upstream[section]].sort(byName)
-      .map(([name, node]) => ({ name, node, status: Object.hasOwn(contract[section], name) ? contract[section][name] : undefined })),
+      .map(([name, node]) => ({ name, node, status: own(contract[section], name) })),
   }))
 
   const members = [
     ...classes.flatMap(([name, list]) =>
-      list.map(({ key, nodes }: Member) => ({ nodes, status: memberStatus(contract.classes[name], key) }))),
+      list.map(({ key, nodes }) =>({ nodes, status: memberStatus(contract.classes[name], key) }))),
     ...standalone.flatMap(({ rows }) => rows.map(({ node, status }) => ({ nodes: [node], status }))),
   ]
   const count = (status: Status | undefined) => members.filter((m) => m.status?.status === status).length
