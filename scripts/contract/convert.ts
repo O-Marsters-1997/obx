@@ -208,7 +208,6 @@ export class Converter {
   }
 
   private tuple(node: ts.TupleTypeNode): string {
-    if (this.options.strict) throw unmapped(node)
     const parts = new Set(node.elements.map((e) => (ts.isRestTypeNode(e) ? '...' : this.type(e))))
     const [only] = parts
     if (parts.size === 1 && only !== '...') return `[${node.elements.length}]${only}`
@@ -236,8 +235,14 @@ export class Converter {
       this.referenced.add(ref)
       go = ref
     } else if (!this.options.strict && (this.decls.aliases.has(ref) || this.decls.enums.has(ref))) go = ref
+    else go = this.expandSequenceAlias(ref, name)
     if (!go) throw unmapped(node)
     return args.length ? this.lose(node, go) : go
+  }
+
+  private expandSequenceAlias(ref: string, name: string): string | undefined {
+    const type = this.decls.aliases.get(ref)?.type
+    return type && (ts.isArrayTypeNode(type) || ts.isTupleTypeNode(type)) ? this.type(type, name) : undefined
   }
 
   param(p: ts.ParameterDeclaration): { name: string; type: string } {
