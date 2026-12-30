@@ -6,8 +6,8 @@ Every type, function and value is converted to Go in `internal/obsidian/upstream
 
 | Status | Members |
 | --- | --- |
-| implemented | 51 |
-| planned | 128 |
+| implemented | 56 |
+| planned | 123 |
 | needs-obsidian | 551 |
 | total | 730 |
 
@@ -40,7 +40,7 @@ Every type, function and value is converted to Go in `internal/obsidian/upstream
 | EditorSuggest | 0 | 0 | 5 |
 | Events | 0 | 5 | 0 |
 | ExtraButtonComponent | 0 | 0 | 5 |
-| FileManager | 3 | 4 | 1 |
+| FileManager | 7 | 0 | 1 |
 | FileSystemAdapter | 0 | 23 | 1 |
 | FileValue | 0 | 2 | 0 |
 | FileView | 0 | 0 | 11 |
@@ -108,7 +108,7 @@ Every type, function and value is converted to Go in `internal/obsidian/upstream
 | UrlValue (planned) | 0 | 0 | 0 |
 | Value | 0 | 7 | 1 |
 | ValueComponent | 0 | 0 | 3 |
-| Vault | 25 | 3 | 1 |
+| Vault | 26 | 2 | 1 |
 | View | 0 | 0 | 17 |
 | Workspace | 0 | 0 | 40 |
 | WorkspaceContainer | 0 | 0 | 2 |
@@ -460,14 +460,14 @@ Every type, function and value is converted to Go in `internal/obsidian/upstream
 
 | Member | Status |
 | --- | --- |
-| `getNewFileParent` | planned |
-| `createNewNote` | planned |
+| `getNewFileParent` | implemented |
+| `createNewNote` | implemented |
 | `renameFile` | implemented |
 | `promptForDeletion` | needs-obsidian: needs a window |
 | `trashFile` | implemented |
-| `generateMarkdownLink` | planned |
+| `generateMarkdownLink` | implemented |
 | `processFrontMatter` | implemented |
-| `getAvailablePathForAttachment` | planned |
+| `getAvailablePathForAttachment` | implemented |
 
 ## FileSystemAdapter
 
@@ -1091,7 +1091,7 @@ Every type, function and value is converted to Go in `internal/obsidian/upstream
 | Member | Status |
 | --- | --- |
 | `adapter` | planned |
-| `configDir` | planned |
+| `configDir` | implemented |
 | `getName` | implemented |
 | `getFileByPath` | implemented |
 | `getFolderByPath` | implemented |
@@ -1430,7 +1430,7 @@ A data type takes the strongest status of the members that use it.
 | `MarkdownViewModeType` | needs-obsidian |
 | `MenuPositionDef` | needs-obsidian |
 | `Modifier` | needs-obsidian |
-| `NewNoteOptions` | planned |
+| `NewNoteOptions` | implemented |
 | `ObsidianProtocolData` | needs-obsidian |
 | `ObsidianProtocolHandler` | needs-obsidian |
 | `OpenViewState` | needs-obsidian |

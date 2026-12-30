@@ -3,9 +3,13 @@
 package obsidian
 
 type FileManager interface {
+	GetNewFileParent(sourcePath string, newFilePath *string) *TFolder
+	CreateNewNote(options *NewNoteOptions) (*TFile, error)
 	RenameFile(file TAbstractFile, newPath string) error
 	TrashFile(file TAbstractFile) (bool, error)
+	GenerateMarkdownLink(file *TFile, sourcePath string, subpath *string, alias *string) string
 	ProcessFrontMatter(file *TFile, fn func(any), options *DataWriteOptions) error
+	GetAvailablePathForAttachment(filename string, sourcePath *string) (string, error)
 }
 
 type MetadataCache interface {
@@ -72,6 +76,12 @@ type Reference struct {
 	Link        string
 	Original    string
 	DisplayText *string
+}
+
+type NewNoteOptions struct {
+	SourcePath *string
+	Parent     *TFolder
+	Name       *string
 }
 
 type DataWriteOptions struct {

@@ -55,7 +55,7 @@ func (v *Vault) Trash(file obsidian.TAbstractFile, system bool) error {
 	if err := v.index.root.MkdirAll(localTrash, 0o755); err != nil {
 		return fmt.Errorf("trash %s: %w", p, err)
 	}
-	to, err := v.index.freeInTrash(path.Base(p), info.IsDir())
+	to, err := v.index.freePath(path.Join(localTrash, path.Base(p)), info.IsDir())
 	if err != nil {
 		return fmt.Errorf("trash %s: %w", p, err)
 	}
@@ -84,12 +84,12 @@ func (x *index) systemTrash(p string) (bool, error) {
 	return true, x.scan()
 }
 
-func (x *index) freeInTrash(name string, isDir bool) (string, error) {
+func (x *index) freePath(want string, isDir bool) (string, error) {
 	ext := ""
 	if !isDir {
-		ext = path.Ext(name)
+		ext = path.Ext(want)
 	}
-	to := path.Join(localTrash, name)
+	to := want
 	for n := 1; ; n++ {
 		_, err := x.root.Lstat(to)
 		if errors.Is(err, fs.ErrNotExist) {
@@ -98,7 +98,7 @@ func (x *index) freeInTrash(name string, isDir bool) (string, error) {
 		if err != nil {
 			return "", err
 		}
-		to = path.Join(localTrash, fmt.Sprintf("%s %d%s", strings.TrimSuffix(name, ext), n, ext))
+		to = fmt.Sprintf("%s %d%s", strings.TrimSuffix(want, ext), n, ext)
 	}
 }
 

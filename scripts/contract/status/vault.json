@@ -5,7 +5,10 @@
       "kind": "service",
       "members": {
         "adapter": { "status": "planned" },
-        "configDir": { "status": "planned" },
+        "configDir": {
+          "status": "implemented",
+          "mapping": { "ts": "configDir: string;", "go": "func(*vault.Vault) string" }
+        },
         "getName": { "status": "implemented" },
         "getFileByPath": { "status": "implemented" },
         "getFolderByPath": { "status": "implemented" },
