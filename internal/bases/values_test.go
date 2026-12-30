@@ -18,9 +18,13 @@ func num(n float64) bases.Number { return bases.Number{Number: n} }
 
 func list(v ...obsidian.Value) bases.List { return bases.List{Values: v} }
 
+func tfile(path string) *obsidian.TFile {
+	return &obsidian.TFile{AbstractFile: obsidian.AbstractFile{Path: path}}
+}
+
 func TestValue_ToStringAndIsTruthy(t *testing.T) {
 	t.Parallel()
-	file := &obsidian.TFile{Path: "a/b.md"}
+	file := tfile("a/b.md")
 	tests := []struct {
 		name   string
 		value  obsidian.Value
@@ -101,8 +105,8 @@ func TestEquals(t *testing.T) {
 		{"list and string", list(num(1)), str("1"), false, false},
 		{"list and object", list(), bases.NewObject(nil), false, false},
 		{"parsed link", bases.Link{String: str("[[a]]")}, bases.ParseLink("[[a]]"), true, true},
-		{"file", bases.File{File: &obsidian.TFile{Path: "a"}}, bases.File{File: &obsidian.TFile{Path: "a"}}, true, true},
-		{"file and path", bases.File{File: &obsidian.TFile{Path: "a"}}, str("a"), false, true},
+		{"file", bases.File{File: tfile("a")}, bases.File{File: tfile("a")}, true, true},
+		{"file and path", bases.File{File: tfile("a")}, str("a"), false, true},
 		{"regexp", bases.RegExp{Pattern: regexp.MustCompile("a")}, bases.RegExp{Pattern: regexp.MustCompile("a")}, true, true},
 	}
 	for _, tt := range tests {
@@ -220,7 +224,7 @@ func TestObject(t *testing.T) {
 			{"float64", 2.5, "2.5"},
 			{"day", time.Date(2025, 1, 2, 0, 0, 0, 0, time.UTC), "2025-01-02"},
 			{"datetime", time.Date(2025, 1, 2, 3, 4, 5, 0, time.UTC), "2025-01-02T03:04:05"},
-			{"file", &obsidian.TFile{Path: "a.md"}, "a.md"},
+			{"file", tfile("a.md"), "a.md"},
 			{"regexp", regexp.MustCompile("a"), "/a/"},
 			{"anything else", int32(7), "7"},
 			{"nil value pointer", (*bases.Date)(nil), "null"},
