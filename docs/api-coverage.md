@@ -6,8 +6,8 @@ Every type, function and value is converted to Go in `internal/obsidian/upstream
 
 | Status | Members |
 | --- | --- |
-| implemented | 52 |
-| planned | 158 |
+| implemented | 61 |
+| planned | 149 |
 | needs-obsidian | 551 |
 | total | 761 |
 
@@ -74,7 +74,7 @@ Every type, function and value is converted to Go in `internal/obsidian/upstream
 | Menu | 0 | 0 | 12 |
 | MenuItem | 0 | 0 | 8 |
 | MenuSeparator (needs-obsidian) | 0 | 0 | 0 |
-| MetadataCache | 4 | 3 | 0 |
+| MetadataCache | 6 | 1 | 0 |
 | Modal | 0 | 0 | 15 |
 | MomentFormatComponent | 0 | 0 | 6 |
 | NotNullValue (planned) | 0 | 0 | 0 |
@@ -790,8 +790,8 @@ Every type, function and value is converted to Go in `internal/obsidian/upstream
 | `getFileCache` | implemented |
 | `getCache` | implemented |
 | `fileToLinktext` | implemented |
-| `resolvedLinks` | planned |
-| `unresolvedLinks` | planned |
+| `resolvedLinks` | implemented |
+| `unresolvedLinks` | implemented |
 | `on` | planned |
 
 ## Modal
@@ -1371,19 +1371,19 @@ Every type, function and value is converted to Go in `internal/obsidian/upstream
 | `getLinkpath` | implemented |
 | `hexToArrayBuffer` | planned |
 | `htmlToMarkdown` | planned: Go takes the HTML as a string |
-| `iterateCacheRefs` | planned |
-| `iterateRefs` | planned |
+| `iterateCacheRefs` | implemented |
+| `iterateRefs` | implemented |
 | `loadMathJax` | needs-obsidian: loads a library into Obsidian's window |
 | `loadMermaid` | needs-obsidian: loads a library into Obsidian's window |
 | `loadPdfJs` | needs-obsidian: loads a library into Obsidian's window |
 | `loadPixi` | needs-obsidian: loads a library into Obsidian's window |
 | `loadPrism` | needs-obsidian: loads a library into Obsidian's window |
-| `normalizePath` | planned |
+| `normalizePath` | implemented |
 | `parseFrontMatterAliases` | planned |
 | `parseFrontMatterEntry` | planned |
 | `parseFrontMatterStringArray` | planned |
 | `parseFrontMatterTags` | planned |
-| `parseLinktext` | planned |
+| `parseLinktext` | implemented |
 | `parsePropertyId` | planned |
 | `parseYaml` | planned |
 | `prepareFuzzySearch` | planned |
@@ -1395,14 +1395,14 @@ Every type, function and value is converted to Go in `internal/obsidian/upstream
 | `request` | needs-obsidian: needs the network, not the vault |
 | `requestUrl` | needs-obsidian: needs the network, not the vault |
 | `requireApiVersion` | planned |
-| `resolveSubpath` | planned |
+| `resolveSubpath` | implemented |
 | `sanitizeHTMLToDom` | needs-obsidian: draws in a window |
 | `setIcon` | needs-obsidian: draws in a window |
 | `setTooltip` | needs-obsidian: draws in a window |
 | `sortSearchResults` | planned |
 | `stringifyYaml` | planned |
-| `stripHeading` | planned |
-| `stripHeadingForLink` | planned |
+| `stripHeading` | implemented |
+| `stripHeadingForLink` | implemented |
 
 ## Values
 
@@ -1448,7 +1448,7 @@ A data type takes the strongest status of the members that use it.
 | `BasesViewFactory` | needs-obsidian |
 | `BasesViewRegistration` | needs-obsidian |
 | `BlockCache` | implemented |
-| `BlockSubpathResult` | planned |
+| `BlockSubpathResult` | implemented |
 | `CacheItem` | implemented |
 | `CachedMetadata` | implemented |
 | `CanvasColor` | implemented |
@@ -1476,7 +1476,7 @@ A data type takes the strongest status of the members that use it.
 | `FileStats` | planned |
 | `FootnoteCache` | implemented |
 | `FootnoteRefCache` | implemented |
-| `FootnoteSubpathResult` | planned |
+| `FootnoteSubpathResult` | implemented |
 | `FormulaContext` | unused |
 | `FrontMatterCache` | implemented |
 | `FrontMatterInfo` | planned |
@@ -1485,7 +1485,7 @@ A data type takes the strongest status of the members that use it.
 | `FuzzyMatch` | needs-obsidian |
 | `HSL` | needs-obsidian |
 | `HeadingCache` | implemented |
-| `HeadingSubpathResult` | planned |
+| `HeadingSubpathResult` | implemented |
 | `HexString` | needs-obsidian |
 | `Hotkey` | needs-obsidian |
 | `HoverLinkSource` | needs-obsidian |
@@ -1556,7 +1556,7 @@ A data type takes the strongest status of the members that use it.
 | `Side` | needs-obsidian |
 | `SplitDirection` | needs-obsidian |
 | `Stat` | planned |
-| `SubpathResult` | planned |
+| `SubpathResult` | implemented |
 | `TagCache` | implemented |
 | `TooltipOptions` | needs-obsidian |
 | `TooltipPlacement` | needs-obsidian |
