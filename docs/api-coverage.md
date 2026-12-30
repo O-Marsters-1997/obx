@@ -573,7 +573,7 @@ Every type, function and value is converted to Go in `internal/obsidian/upstream
 
 | Member | Status |
 | --- | --- |
-| `static parseFromString` | implemented: Go reads the vault, not the app |
+| `static parseFromString` | implemented: takes no app or source path: the link is kept as written, not resolved |
 
 ## ListValue
 

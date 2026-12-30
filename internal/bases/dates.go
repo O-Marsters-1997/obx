@@ -55,7 +55,7 @@ func dateOnly(t time.Time) time.Time {
 }
 
 func asDate(v obsidian.Value) (Date, bool) {
-	switch v := v.(type) {
+	switch v := plain(v).(type) {
 	case Date:
 		return v, true
 	case RelativeDate:
@@ -111,19 +111,17 @@ func (d Date) Relative() string {
 }
 
 func (d Date) Equals(other obsidian.Value) bool {
-	o, ok := other.(Date)
+	o, ok := plain(other).(Date)
 	return ok && d.sameAs(o)
 }
 
-func (d Date) LooseEquals(other obsidian.Value) bool {
+func (d Date) LooseEquals(other obsidian.Value) bool { return LooseEquals(d, other) }
+
+func (d Date) sameInstant(other obsidian.Value) bool {
 	if o, ok := asDate(other); ok {
 		return d.Time.Equal(o.Time)
 	}
-	s, ok := other.(String)
-	if !ok {
-		return false
-	}
-	parsed := ParseDate(s.Text)
+	parsed := ParseDate(other.ToString())
 	return parsed != nil && d.Time.Equal(parsed.Time)
 }
 
@@ -132,7 +130,7 @@ func (d Date) sameAs(o Date) bool { return d.HasTime == o.HasTime && d.Time.Equa
 func (r RelativeDate) ToString() string { return r.Relative() }
 
 func (r RelativeDate) Equals(other obsidian.Value) bool {
-	o, ok := other.(RelativeDate)
+	o, ok := plain(other).(RelativeDate)
 	return ok && r.sameAs(o.Date)
 }
 
@@ -165,7 +163,8 @@ func ParseDuration(input string) *Duration {
 			clock += n * float64(unit)
 		}
 	}
-	if clock >= math.MaxInt64 {
+	days := 7*calendar[2] + calendar[3]
+	if clock >= math.MaxInt64 || days > math.MaxInt32 {
 		return nil
 	}
 	sign := 1
@@ -175,8 +174,8 @@ func ParseDuration(input string) *Duration {
 	return &Duration{
 		years:  sign * calendar[0],
 		months: sign * calendar[1],
-		days:   sign * (7*calendar[2] + calendar[3]),
-		clock:  time.Duration(sign) * time.Duration(clock),
+		days:   sign * days,
+		clock:  time.Duration(sign) * time.Duration(math.Round(clock)),
 	}
 }
 
@@ -244,15 +243,18 @@ func (d Duration) ToString() string {
 
 func (d Duration) IsTruthy() bool { return d.GetMilliseconds() != 0 }
 
-func (d Duration) Equals(other obsidian.Value) bool { return other == d }
+func (d Duration) Equals(other obsidian.Value) bool { return plain(other) == d }
 
-func (d Duration) LooseEquals(other obsidian.Value) bool {
-	switch o := other.(type) {
-	case Duration:
-		return d.GetMilliseconds() == o.GetMilliseconds()
-	case String:
-		parsed := ParseDuration(o.Text)
-		return parsed != nil && d.GetMilliseconds() == parsed.GetMilliseconds()
+func (d Duration) LooseEquals(other obsidian.Value) bool { return LooseEquals(d, other) }
+
+func (d Duration) sameLength(other obsidian.Value) bool {
+	o, ok := other.(Duration)
+	if !ok {
+		parsed := ParseDuration(other.ToString())
+		if parsed == nil {
+			return false
+		}
+		o = *parsed
 	}
-	return false
+	return d.GetMilliseconds() == o.GetMilliseconds()
 }

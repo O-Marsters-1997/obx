@@ -98,6 +98,9 @@ func TestEquals(t *testing.T) {
 		{"object of mixed types", object(1), object("1"), false, true},
 		{"object with another key", object(1), bases.NewObject(map[string]any{"j": 1}), false, false},
 		{"object and string", object(1), str("{k: 1}"), false, false},
+		{"list and string", list(num(1)), str("1"), false, false},
+		{"list and object", list(), bases.NewObject(nil), false, false},
+		{"parsed link", bases.Link{String: str("[[a]]")}, bases.ParseLink("[[a]]"), true, true},
 		{"file", bases.File{File: &obsidian.TFile{Path: "a"}}, bases.File{File: &obsidian.TFile{Path: "a"}}, true, true},
 		{"file and path", bases.File{File: &obsidian.TFile{Path: "a"}}, str("a"), false, true},
 		{"regexp", bases.RegExp{Pattern: regexp.MustCompile("a")}, bases.RegExp{Pattern: regexp.MustCompile("a")}, true, true},
@@ -108,10 +111,20 @@ func TestEquals(t *testing.T) {
 			if got := bases.Equals(tt.a, tt.b); got != tt.equal {
 				t.Errorf("Equals(%v, %v) = %v, want %v", tt.a, tt.b, got, tt.equal)
 			}
-			if got := bases.LooseEquals(tt.a, tt.b); got != tt.loose {
-				t.Errorf("LooseEquals(%v, %v) = %v, want %v", tt.a, tt.b, got, tt.loose)
+			for _, pair := range [][2]obsidian.Value{{tt.a, tt.b}, {tt.b, tt.a}} {
+				if got := bases.LooseEquals(pair[0], pair[1]); got != tt.loose {
+					t.Errorf("LooseEquals(%v, %v) = %v, want %v", pair[0], pair[1], got, tt.loose)
+				}
 			}
 		})
+	}
+}
+
+func TestNull_LooseEquals(t *testing.T) {
+	t.Parallel()
+	null := bases.Null{}
+	if !null.LooseEquals(bases.Null{}) || null.LooseEquals(str("null")) {
+		t.Error("Null.LooseEquals() must match Null and nothing else")
 	}
 }
 
@@ -127,10 +140,22 @@ func TestList(t *testing.T) {
 	})
 	t.Run("get", func(t *testing.T) {
 		t.Parallel()
-		for index, want := range map[int]obsidian.Value{-1: bases.Null{}, 0: num(1), 2: bases.Null{}} {
-			if diff := cmp.Diff(want, l.Get(index)); diff != "" {
-				t.Errorf("Get(%d) mismatch (-want +got):\n%s", index, diff)
-			}
+		tests := []struct {
+			name  string
+			index int
+			want  obsidian.Value
+		}{
+			{"negative", -1, bases.Null{}},
+			{"first", 0, num(1)},
+			{"past the end", 2, bases.Null{}},
+		}
+		for _, tt := range tests {
+			t.Run(tt.name, func(t *testing.T) {
+				t.Parallel()
+				if diff := cmp.Diff(tt.want, l.Get(tt.index)); diff != "" {
+					t.Errorf("Get(%d) mismatch (-want +got):\n%s", tt.index, diff)
+				}
+			})
 		}
 	})
 	t.Run("concat leaves both lists alone", func(t *testing.T) {
@@ -150,16 +175,22 @@ func TestObject(t *testing.T) {
 
 	t.Run("get wraps the entry", func(t *testing.T) {
 		t.Parallel()
-		tests := map[string]obsidian.Value{
-			"text":    str("a"),
-			"number":  num(2),
-			"value":   bases.Tag{String: str("#t")},
-			"missing": bases.Null{},
+		tests := []struct {
+			key  string
+			want obsidian.Value
+		}{
+			{"text", str("a")},
+			{"number", num(2)},
+			{"value", bases.Tag{String: str("#t")}},
+			{"missing", bases.Null{}},
 		}
-		for key, want := range tests {
-			if diff := cmp.Diff(want, o.Get(key)); diff != "" {
-				t.Errorf("Get(%q) mismatch (-want +got):\n%s", key, diff)
-			}
+		for _, tt := range tests {
+			t.Run(tt.key, func(t *testing.T) {
+				t.Parallel()
+				if diff := cmp.Diff(tt.want, o.Get(tt.key)); diff != "" {
+					t.Errorf("Get(%q) mismatch (-want +got):\n%s", tt.key, diff)
+				}
+			})
 		}
 		if got := o.Get("nested").ToString(); got != "{x: false}" {
 			t.Errorf("Get(nested) = %q, want {x: false}", got)
@@ -182,16 +213,30 @@ func TestObject(t *testing.T) {
 			{"anything else", int32(7), "7"},
 		}
 		for _, tt := range tests {
-			got := bases.NewObject(map[string]any{"k": tt.entry}).Get("k").ToString()
-			if got != tt.want {
-				t.Errorf("%s: Get().ToString() = %q, want %q", tt.name, got, tt.want)
-			}
+			t.Run(tt.name, func(t *testing.T) {
+				t.Parallel()
+				got := bases.NewObject(map[string]any{"k": tt.entry}).Get("k").ToString()
+				if got != tt.want {
+					t.Errorf("Get(k).ToString() of %v = %q, want %q", tt.entry, got, tt.want)
+				}
+			})
 		}
 	})
 	t.Run("is empty", func(t *testing.T) {
 		t.Parallel()
 		if o.IsEmpty() || !bases.NewObject(nil).IsEmpty() {
 			t.Error("IsEmpty() is true for a filled object or false for an empty one")
+		}
+	})
+}
+
+func FuzzParseLink(f *testing.F) {
+	for _, seed := range []string{"[[a]]", "[[a|b]]", "[[", "---\n[[a]]"} {
+		f.Add(seed)
+	}
+	f.Fuzz(func(t *testing.T, input string) {
+		if got := bases.ParseLink(input); got != nil && got.ToString() != input {
+			t.Errorf("ParseLink(%q).ToString() = %q, want the input", input, got.ToString())
 		}
 	})
 }

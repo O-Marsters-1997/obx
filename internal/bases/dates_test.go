@@ -68,13 +68,13 @@ func TestDate(t *testing.T) {
 		t.Parallel()
 		d := date(t, "2025-12-31T23:59")
 		if got := d.ToString(); got != "2025-12-31T23:59:00" {
-			t.Errorf("ToString() = %q", got)
+			t.Errorf("ToString() = %q, want 2025-12-31T23:59:00", got)
 		}
 		if got := d.DateOnly().ToString(); got != "2025-12-31" {
-			t.Errorf("DateOnly().ToString() = %q", got)
+			t.Errorf("DateOnly().ToString() = %q, want 2025-12-31", got)
 		}
 		if !d.IsTruthy() {
-			t.Error("IsTruthy() = false")
+			t.Error("IsTruthy() = false, want true")
 		}
 	})
 	t.Run("compares", func(t *testing.T) {
@@ -96,14 +96,21 @@ func TestDate(t *testing.T) {
 			{"string on the left", str("2025-12-31T00:00"), d, false, true},
 			{"other text", d, str("soon"), false, false},
 			{"number", d, num(1), false, false},
+			{"link", d, bases.Link{String: str("2025-12-31")}, false, true},
+			{"parsed pointer", d, bases.ParseDate("2025-12-31"), true, true},
 		}
 		for _, tt := range tests {
-			if got := tt.a.Equals(tt.b); got != tt.equal {
-				t.Errorf("%s: Equals() = %v, want %v", tt.name, got, tt.equal)
-			}
-			if got := tt.a.LooseEquals(tt.b); got != tt.loose {
-				t.Errorf("%s: LooseEquals() = %v, want %v", tt.name, got, tt.loose)
-			}
+			t.Run(tt.name, func(t *testing.T) {
+				t.Parallel()
+				if got := tt.a.Equals(tt.b); got != tt.equal {
+					t.Errorf("Equals(%v) = %v, want %v", tt.b, got, tt.equal)
+				}
+				for _, pair := range [][2]obsidian.Value{{tt.a, tt.b}, {tt.b, tt.a}} {
+					if got := pair[0].LooseEquals(pair[1]); got != tt.loose {
+						t.Errorf("%v.LooseEquals(%v) = %v, want %v", pair[0], pair[1], got, tt.loose)
+					}
+				}
+			})
 		}
 	})
 	t.Run("describes itself relative to now", func(t *testing.T) {
@@ -126,13 +133,16 @@ func TestDate(t *testing.T) {
 			{1100 * 24 * time.Hour, "3 years ago"},
 		}
 		for _, tt := range tests {
-			d := bases.Date{Time: time.Now().Add(-tt.ago), HasTime: true}
-			if got := d.Relative(); got != tt.want {
-				t.Errorf("Relative() after %v = %q, want %q", tt.ago, got, tt.want)
-			}
-			if got := (bases.RelativeDate{Date: d}).ToString(); got != tt.want {
-				t.Errorf("RelativeDate.ToString() after %v = %q, want %q", tt.ago, got, tt.want)
-			}
+			t.Run(tt.want, func(t *testing.T) {
+				t.Parallel()
+				d := bases.Date{Time: time.Now().Add(-tt.ago), HasTime: true}
+				if got := d.Relative(); got != tt.want {
+					t.Errorf("Relative() after %v = %q, want %q", tt.ago, got, tt.want)
+				}
+				if got := (bases.RelativeDate{Date: d}).ToString(); got != tt.want {
+					t.Errorf("RelativeDate.ToString() after %v = %q, want %q", tt.ago, got, tt.want)
+				}
+			})
 		}
 	})
 }
@@ -163,7 +173,7 @@ func TestParseDuration(t *testing.T) {
 					tt.input, got.ToString(), got.GetMilliseconds(), tt.text, tt.milliseconds)
 			}
 			if got.IsTruthy() != (tt.milliseconds != 0) {
-				t.Errorf("IsTruthy() = %v", got.IsTruthy())
+				t.Errorf("IsTruthy() = %v, want %v", got.IsTruthy(), tt.milliseconds != 0)
 			}
 		})
 	}
@@ -180,13 +190,46 @@ func TestParseDuration(t *testing.T) {
 
 func TestDurationFromMilliseconds(t *testing.T) {
 	t.Parallel()
-	for milliseconds, want := range map[float64]string{
-		90_000: "PT1M30S", -1000: "-PT1S", 0: "PT0S", 1e300: "PT2562047H47M16.854775807S",
-	} {
-		if got := bases.DurationFromMilliseconds(milliseconds).ToString(); got != want {
-			t.Errorf("DurationFromMilliseconds(%v) = %q, want %q", milliseconds, got, want)
-		}
+	tests := []struct {
+		name         string
+		milliseconds float64
+		want         string
+	}{
+		{"seconds", 90_000, "PT1M30S"},
+		{"negative", -1000, "-PT1S"},
+		{"zero", 0, "PT0S"},
+		{"capped", 1e300, "PT2562047H47M16.854775807S"},
 	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			if got := bases.DurationFromMilliseconds(tt.milliseconds).ToString(); got != tt.want {
+				t.Errorf("DurationFromMilliseconds(%v) = %q, want %q", tt.milliseconds, got, tt.want)
+			}
+		})
+	}
+}
+
+func FuzzParseDate(f *testing.F) {
+	for _, seed := range []string{"2025-12-31", "2025-12-31T23:59:59Z-07", "nope"} {
+		f.Add(seed)
+	}
+	f.Fuzz(func(t *testing.T, input string) {
+		if d := bases.ParseDate(input); d != nil && d.ToString() == "" {
+			t.Errorf("ParseDate(%q).ToString() is empty", input)
+		}
+	})
+}
+
+func FuzzParseDuration(f *testing.F) {
+	for _, seed := range []string{"P1Y2M3W4DT5H6M7.8S", "-PT0.1S", "P"} {
+		f.Add(seed)
+	}
+	f.Fuzz(func(t *testing.T, input string) {
+		if d := bases.ParseDuration(input); d != nil && d.ToString() == "" {
+			t.Errorf("ParseDuration(%q).ToString() is empty", input)
+		}
+	})
 }
 
 func TestDuration_AddToDate(t *testing.T) {
@@ -228,6 +271,8 @@ func TestDuration_Equals(t *testing.T) {
 		{"string", str("PT24H"), false, true},
 		{"other text", str("a day"), false, false},
 		{"number", num(86_400_000), false, false},
+		{"parsed pointer", bases.ParseDuration("P1D"), true, true},
+		{"nil pointer", (*bases.Duration)(nil), false, false},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

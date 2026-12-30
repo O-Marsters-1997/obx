@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"maps"
 	"math"
+	"reflect"
 	"regexp"
 	"slices"
 	"strconv"
@@ -41,6 +42,7 @@ type (
 )
 
 func Equals(a, b obsidian.Value) bool {
+	a, b = plain(a), plain(b)
 	if a == nil || b == nil {
 		return a == b
 	}
@@ -48,59 +50,89 @@ func Equals(a, b obsidian.Value) bool {
 }
 
 func LooseEquals(a, b obsidian.Value) bool {
+	a, b = plain(a), plain(b)
 	if a == nil || b == nil {
 		return a == b
 	}
-	return a.LooseEquals(b)
+	if precedence(b) > precedence(a) {
+		a, b = b, a
+	}
+	switch a := a.(type) {
+	case Null:
+		return a.Equals(b)
+	case List:
+		return a.same(b, LooseEquals)
+	case Object:
+		return a.same(b, LooseEquals)
+	case Date:
+		return a.sameInstant(b)
+	case RelativeDate:
+		return a.sameInstant(b)
+	case Duration:
+		return a.sameLength(b)
+	}
+	return a.ToString() == b.ToString()
+}
+
+func precedence(v obsidian.Value) int {
+	switch v.(type) {
+	case Null:
+		return 4
+	case List, Object:
+		return 3
+	case Date, RelativeDate:
+		return 2
+	case Duration:
+		return 1
+	}
+	return 0
+}
+
+func plain(v obsidian.Value) obsidian.Value {
+	pointer := reflect.ValueOf(v)
+	if pointer.Kind() != reflect.Pointer {
+		return v
+	}
+	if pointer.IsNil() {
+		return nil
+	}
+	return plain(pointer.Elem().Interface().(obsidian.Value))
 }
 
 func orNull(v obsidian.Value) obsidian.Value {
-	if v == nil {
-		return Null{}
+	if v := plain(v); v != nil {
+		return v
 	}
-	return v
-}
-
-func sameText(a, b obsidian.Value) bool {
-	if _, null := orNull(b).(Null); null {
-		return false
-	}
-	return a.ToString() == b.ToString()
+	return Null{}
 }
 
 func (n Null) ToString() string { return "null" }
 
 func (n Null) IsTruthy() bool { return false }
 
-func (n Null) Equals(other obsidian.Value) bool { return other == n }
+func (n Null) Equals(other obsidian.Value) bool { return plain(other) == n }
 
-func (n Null) LooseEquals(other obsidian.Value) bool { return n.Equals(other) }
+func (n Null) LooseEquals(other obsidian.Value) bool { return LooseEquals(n, other) }
 
 func (s String) ToString() string { return s.Text }
 
 func (s String) IsTruthy() bool { return s.Text != "" }
 
-func (s String) Equals(other obsidian.Value) bool { return other == s }
+func (s String) Equals(other obsidian.Value) bool { return plain(other) == s }
 
-func (s String) LooseEquals(other obsidian.Value) bool {
-	switch other.(type) {
-	case Date, RelativeDate, Duration:
-		return other.LooseEquals(s)
-	}
-	return sameText(s, other)
-}
+func (s String) LooseEquals(other obsidian.Value) bool { return LooseEquals(s, other) }
 
-func (l Link) Equals(other obsidian.Value) bool { return other == l }
+func (l Link) Equals(other obsidian.Value) bool { return plain(other) == l }
 
-func (t Tag) Equals(other obsidian.Value) bool { return other == t }
+func (t Tag) Equals(other obsidian.Value) bool { return plain(other) == t }
 
-func (u URL) Equals(other obsidian.Value) bool { return other == u }
+func (u URL) Equals(other obsidian.Value) bool { return plain(other) == u }
 
-func (h HTML) Equals(other obsidian.Value) bool { return other == h }
+func (h HTML) Equals(other obsidian.Value) bool { return plain(other) == h }
 
-func (i Icon) Equals(other obsidian.Value) bool { return other == i }
+func (i Icon) Equals(other obsidian.Value) bool { return plain(other) == i }
 
-func (i Image) Equals(other obsidian.Value) bool { return other == i }
+func (i Image) Equals(other obsidian.Value) bool { return plain(other) == i }
 
 func ParseLink(input string) *Link {
 	links := note.Parse(input).Cache.Links
@@ -122,17 +154,17 @@ func (n Number) ToString() string {
 
 func (n Number) IsTruthy() bool { return n.Number != 0 && !math.IsNaN(n.Number) }
 
-func (n Number) Equals(other obsidian.Value) bool { return other == n }
+func (n Number) Equals(other obsidian.Value) bool { return plain(other) == n }
 
-func (n Number) LooseEquals(other obsidian.Value) bool { return sameText(n, other) }
+func (n Number) LooseEquals(other obsidian.Value) bool { return LooseEquals(n, other) }
 
 func (b Boolean) ToString() string { return strconv.FormatBool(b.Bool) }
 
 func (b Boolean) IsTruthy() bool { return b.Bool }
 
-func (b Boolean) Equals(other obsidian.Value) bool { return other == b }
+func (b Boolean) Equals(other obsidian.Value) bool { return plain(other) == b }
 
-func (b Boolean) LooseEquals(other obsidian.Value) bool { return sameText(b, other) }
+func (b Boolean) LooseEquals(other obsidian.Value) bool { return LooseEquals(b, other) }
 
 func (l List) ToString() string {
 	parts := make([]string, len(l.Values))
@@ -146,10 +178,10 @@ func (l List) IsTruthy() bool { return len(l.Values) > 0 }
 
 func (l List) Equals(other obsidian.Value) bool { return l.same(other, Equals) }
 
-func (l List) LooseEquals(other obsidian.Value) bool { return l.same(other, LooseEquals) }
+func (l List) LooseEquals(other obsidian.Value) bool { return LooseEquals(l, other) }
 
 func (l List) same(other obsidian.Value, equal func(a, b obsidian.Value) bool) bool {
-	o, ok := other.(List)
+	o, ok := plain(other).(List)
 	return ok && slices.EqualFunc(l.Values, o.Values, func(a, b obsidian.Value) bool {
 		return equal(orNull(a), orNull(b))
 	})
@@ -188,10 +220,10 @@ func (o Object) ToString() string {
 
 func (o Object) Equals(other obsidian.Value) bool { return o.same(other, Equals) }
 
-func (o Object) LooseEquals(other obsidian.Value) bool { return o.same(other, LooseEquals) }
+func (o Object) LooseEquals(other obsidian.Value) bool { return LooseEquals(o, other) }
 
 func (o Object) same(other obsidian.Value, equal func(a, b obsidian.Value) bool) bool {
-	p, ok := other.(Object)
+	p, ok := plain(other).(Object)
 	if !ok || len(o.entries) != len(p.entries) {
 		return false
 	}
@@ -250,11 +282,11 @@ func (f File) ToString() string {
 func (f File) IsTruthy() bool { return f.File != nil }
 
 func (f File) Equals(other obsidian.Value) bool {
-	o, ok := other.(File)
+	o, ok := plain(other).(File)
 	return ok && f.ToString() == o.ToString()
 }
 
-func (f File) LooseEquals(other obsidian.Value) bool { return sameText(f, other) }
+func (f File) LooseEquals(other obsidian.Value) bool { return LooseEquals(f, other) }
 
 func (r RegExp) ToString() string {
 	if r.Pattern == nil {
@@ -266,8 +298,8 @@ func (r RegExp) ToString() string {
 func (r RegExp) IsTruthy() bool { return r.Pattern != nil }
 
 func (r RegExp) Equals(other obsidian.Value) bool {
-	o, ok := other.(RegExp)
+	o, ok := plain(other).(RegExp)
 	return ok && r.ToString() == o.ToString()
 }
 
-func (r RegExp) LooseEquals(other obsidian.Value) bool { return sameText(r, other) }
+func (r RegExp) LooseEquals(other obsidian.Value) bool { return LooseEquals(r, other) }

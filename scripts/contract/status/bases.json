@@ -97,7 +97,7 @@
       "members": {
         "static parseFromString": {
           "status": "implemented",
-          "windowTypeReason": "Go reads the vault, not the app",
+          "windowTypeReason": "takes no app or source path: the link is kept as written, not resolved",
           "mapping": {
             "ts": "static parseFromString(app: App, input: string, sourcePath: string): LinkValue | null;",
             "go": "func(input string) *bases.Link",
