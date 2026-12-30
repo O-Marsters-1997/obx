@@ -1,0 +1,22 @@
+{
+  "classes": {
+    "Debouncer": {
+      "members": {
+        "call": { "status": "planned" },
+        "cancel": { "status": "planned" },
+        "run": { "status": "planned" }
+      }
+    }
+  },
+  "functions": {
+    "arrayBufferToBase64": { "status": "planned" },
+    "arrayBufferToHex": { "status": "planned" },
+    "base64ToArrayBuffer": { "status": "planned" },
+    "hexToArrayBuffer": { "status": "planned" },
+    "requireApiVersion": { "status": "planned" },
+    "debounce": { "status": "planned" }
+  },
+  "values": {
+    "apiVersion": { "status": "planned" }
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "classes": {
+    "Vault": {
+      "goType": "vault.Vault",
+      "kind": "service",
+      "members": {
+        "adapter": { "status": "planned" },
+        "configDir": { "status": "planned" },
+        "getName": { "status": "implemented" },
+        "getFileByPath": { "status": "implemented" },
+        "getFolderByPath": { "status": "planned" },
+        "getAbstractFileByPath": { "status": "implemented" },
+        "getRoot": { "status": "planned" },
+        "create": { "status": "implemented" },
+        "createBinary": { "status": "planned" },
+        "createFolder": { "status": "planned" },
+        "read": { "status": "implemented" },
+        "cachedRead": { "status": "planned" },
+        "readBinary": { "status": "implemented" },
+        "getResourcePath": { "status": "needs-obsidian", "reason": "returns a URL for Obsidian's own window" },
+        "delete": { "status": "planned" },
+        "trash": { "status": "planned" },
+        "rename": { "status": "planned" },
+        "modify": { "status": "implemented" },
+        "modifyBinary": { "status": "planned" },
+        "append": { "status": "planned" },
+        "appendBinary": { "status": "planned" },
+        "process": { "status": "implemented" },
+        "copy": { "status": "planned" },
+        "getAllLoadedFiles": { "status": "planned" },
+        "getAllFolders": { "status": "planned" },
+        "getMarkdownFiles": { "status": "implemented" },
+        "getFiles": { "status": "implemented" },
+        "on": { "status": "planned" },
+        "static recurseChildren": { "status": "planned" }
+      }
+    }
+  }
+}

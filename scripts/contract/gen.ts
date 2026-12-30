@@ -1,9 +1,10 @@
 import { execFileSync } from 'node:child_process'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
-import { contractGo, repo } from './contract'
+import { contractGo, repo, statusDir, undecided } from './contract'
 import { load } from './convert'
 import { report } from './report'
+import { loadContract } from './status'
 import { upstreamGo } from './upstream'
 
 const dts = resolve(process.argv[2] ?? join(repo, 'node_modules/obsidian/obsidian.d.ts'))
@@ -11,7 +12,8 @@ const out = resolve(process.argv[3] ?? repo)
 const { version } = JSON.parse(readFileSync(join(dirname(dts), 'package.json'), 'utf8'))
 
 const decls = load(dts)
-const contract = contractGo(decls)
+const statuses = loadContract(resolve(process.argv[4] ?? statusDir))
+const contract = contractGo(decls, statuses)
 const upstream = upstreamGo(decls)
 const errors = [...new Set([...contract.errors, ...upstream.errors])]
 if (errors.length) {
@@ -28,9 +30,15 @@ const goFile = (pkg: string, body: string) =>
 const files = {
   'internal/obsidian/api_gen.go': goFile('obsidian', contract.go),
   'internal/obsidian/upstream/upstream_gen.go': goFile('upstream', upstream.go),
-  'docs/api-coverage.md': report(decls, version),
+  'docs/api-coverage.md': report(decls, statuses, version),
 }
 for (const [name, content] of Object.entries(files)) {
   mkdirSync(dirname(join(out, name)), { recursive: true })
   writeFileSync(join(out, name), content)
+}
+
+const open = undecided(decls, statuses)
+if (open.length) {
+  console.error(open.map((u) => `${u.member}: ${u.problem}${u.ts && `\n    ${u.ts}`}`).join('\n'))
+  process.exit(1)
 }

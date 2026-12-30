@@ -1,0 +1,110 @@
+{
+  "classes": {
+    "Value": {
+      "members": {
+        "toString": { "status": "planned" },
+        "isTruthy": { "status": "planned" },
+        "equals": { "status": "planned" },
+        "looseEquals": { "status": "planned" },
+        "renderTo": { "status": "needs-obsidian", "reason": "draws into an HTML element" },
+        "static type": { "status": "planned" },
+        "static equals": { "status": "planned" },
+        "static looseEquals": { "status": "planned" }
+      }
+    },
+    "NotNullValue": { "status": "planned" },
+    "NullValue": {
+      "members": {
+        "toString": { "status": "planned" },
+        "isTruthy": { "status": "planned" },
+        "static value": { "status": "planned" }
+      }
+    },
+    "PrimitiveValue": {
+      "members": {
+        "toString": { "status": "planned" },
+        "isTruthy": { "status": "planned" }
+      }
+    },
+    "BooleanValue": {
+      "members": {
+        "static type": { "status": "planned" }
+      }
+    },
+    "NumberValue": {
+      "members": {
+        "static type": { "status": "planned" }
+      }
+    },
+    "StringValue": {
+      "members": {
+        "static type": { "status": "planned" }
+      }
+    },
+    "HTMLValue": { "status": "planned" },
+    "IconValue": { "status": "planned" },
+    "ImageValue": { "status": "planned" },
+    "LinkValue": {
+      "members": {
+        "static parseFromString": { "status": "planned", "windowTypeReason": "Go reads the vault, not the app" }
+      }
+    },
+    "TagValue": { "status": "planned" },
+    "UrlValue": { "status": "planned" },
+    "DateValue": {
+      "members": {
+        "toString": { "status": "planned" },
+        "dateOnly": { "status": "planned" },
+        "relative": { "status": "planned" },
+        "isTruthy": { "status": "planned" },
+        "static parseFromString": { "status": "planned" }
+      }
+    },
+    "RelativeDateValue": { "status": "planned" },
+    "DurationValue": {
+      "members": {
+        "toString": { "status": "planned" },
+        "isTruthy": { "status": "planned" },
+        "addToDate": { "status": "planned" },
+        "getMilliseconds": { "status": "planned" },
+        "static parseFromString": { "status": "planned" },
+        "static fromMilliseconds": { "status": "planned" }
+      }
+    },
+    "ListValue": {
+      "members": {
+        "toString": { "status": "planned" },
+        "isTruthy": { "status": "planned" },
+        "includes": { "status": "planned" },
+        "length": { "status": "planned" },
+        "get": { "status": "planned" },
+        "concat": { "status": "planned" },
+        "static type": { "status": "planned" }
+      }
+    },
+    "ObjectValue": {
+      "members": {
+        "toString": { "status": "planned" },
+        "isTruthy": { "status": "planned" },
+        "isEmpty": { "status": "planned" },
+        "get": { "status": "planned" },
+        "static type": { "status": "planned" }
+      }
+    },
+    "FileValue": {
+      "members": {
+        "toString": { "status": "planned" },
+        "isTruthy": { "status": "planned" }
+      }
+    },
+    "RegExpValue": {
+      "members": {
+        "toString": { "status": "planned" },
+        "isTruthy": { "status": "planned" }
+      }
+    }
+  },
+  "functions": {
+    "parsePropertyId": { "status": "planned" }
+  }
+}

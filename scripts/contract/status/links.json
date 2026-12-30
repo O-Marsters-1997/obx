@@ -1,0 +1,12 @@
+{
+  "functions": {
+    "getLinkpath": { "status": "planned" },
+    "parseLinktext": { "status": "planned" },
+    "normalizePath": { "status": "planned" },
+    "stripHeading": { "status": "planned" },
+    "stripHeadingForLink": { "status": "planned" },
+    "iterateRefs": { "status": "planned" },
+    "iterateCacheRefs": { "status": "planned" },
+    "resolveSubpath": { "status": "planned" }
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "classes": {
+    "Events": {
+      "members": {
+        "on": { "status": "planned" },
+        "off": { "status": "planned" },
+        "offref": { "status": "planned" },
+        "trigger": { "status": "planned" },
+        "tryTrigger": { "status": "planned" }
+      }
+    },
+    "Component": {
+      "members": {
+        "load": { "status": "planned" },
+        "onload": { "status": "planned" },
+        "unload": { "status": "planned" },
+        "onunload": { "status": "planned" },
+        "addChild": { "status": "planned" },
+        "removeChild": { "status": "planned" },
+        "register": { "status": "planned" },
+        "registerEvent": { "status": "planned" },
+        "registerDomEvent": { "status": "needs-obsidian", "reason": "listens to events of a window" },
+        "registerInterval": { "status": "needs-obsidian", "reason": "holds a timer of a window" }
+      }
+    }
+  }
+}

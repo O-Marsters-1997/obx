@@ -1,6 +1,6 @@
 import { afterAll, describe, expect, test } from 'bun:test'
 import { spawnSync } from 'node:child_process'
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { repo } from './contract'
@@ -16,14 +16,26 @@ function replaceOnce(text: string, from: string, to: string): string {
   return text.replace(from, () => to)
 }
 
-function generate(name: string, source: string) {
+type Files = Record<string, any>
+
+function statusDir(name: string, edit: (files: Files) => void): string {
+  const dir = join(tmp, `${name}-status`)
+  mkdirSync(dir)
+  const from = join(import.meta.dir, 'status')
+  const files: Files = Object.fromEntries(readdirSync(from).map((f) => [f, JSON.parse(readFileSync(join(from, f), 'utf8'))]))
+  edit(files)
+  for (const [file, content] of Object.entries(files)) writeFileSync(join(dir, file), JSON.stringify(content))
+  return dir
+}
+
+function generate(name: string, source: string, statuses?: string) {
   const dir = join(tmp, name)
   mkdirSync(dir)
   cpSync(join(upstream, 'package.json'), join(dir, 'package.json'))
   writeFileSync(join(dir, 'obsidian.d.ts'), source)
   const { status, stderr } = spawnSync(
     process.execPath,
-    [join(import.meta.dir, 'gen.ts'), join(dir, 'obsidian.d.ts'), dir],
+    [join(import.meta.dir, 'gen.ts'), join(dir, 'obsidian.d.ts'), dir, ...(statuses ? [statuses] : [])],
     { encoding: 'utf8' },
   )
   return { status, stderr, dir }
@@ -65,7 +77,7 @@ describe('snapshot of the pinned obsidian package', () => {
 
   test('a new upstream class changes the snapshot', () => {
     const changed = generate('class', `${dts}\nexport class Added {\n    hello(): string;\n}\n`)
-    expect(changed.stderr).toBe('')
+    expect(changed.stderr).toContain('Added.hello: no-status')
     expect(readFileSync(join(changed.dir, 'internal/obsidian/upstream/upstream_gen.go'), 'utf8')).toContain('type Added interface {\n\tHello() string\n}')
   })
 })
@@ -92,15 +104,63 @@ describe('go build fails when', () => {
 
 describe('the generator fails on', () => {
   test.each([
-    ['a new method', 'export class Vault extends Events {', 'export class Vault extends Events {\n    query(q: string): TFile[];', 'Vault.query: new upstream'],
-    ['a removed method', 'getFileCache(file: TFile): CachedMetadata | null;', '', 'MetadataCache.getFileCache: removed upstream'],
     ['a contract type with no rule', 'getMarkdownFiles(): TFile[];', 'getMarkdownFiles(): Set<TFile>;', 'Vault.getMarkdownFiles: no Go mapping for'],
     ['an out-of-scope type with no rule', 'export function getLanguage(): string;', 'export function getLanguage(): Set<string>;', 'getLanguage: no Go mapping for'],
-  ])('%s', (name, from, to, message) => {
+  ])('%s, writing nothing', (name, from, to, message) => {
     const gen = generate(name.replaceAll(' ', '-'), replaceOnce(dts, from, to))
     expect(gen.status).not.toBe(0)
     expect(gen.stderr).toContain(message)
     expect(existsSync(join(gen.dir, 'internal'))).toBe(false)
+  })
+
+  const written = (dir: string) => ['internal/obsidian/api_gen.go', 'internal/obsidian/upstream/upstream_gen.go', 'docs/api-coverage.md']
+    .every((file) => existsSync(join(dir, file)))
+
+  test.each([
+    ['a new method', 'export class Vault extends Events {', 'export class Vault extends Events {\n    query(q: string): TFile[];', 'Vault.query: no-status'],
+    ['a removed method', 'getFileCache(file: TFile): CachedMetadata | null;', '', 'MetadataCache.getFileCache: removed-upstream'],
+    ['a new function', 'export function getLanguage(): string;', 'export function getLanguage(): string;\nexport function added(): string;', 'added: no-status'],
+  ])('%s, after writing its files', (name, from, to, message) => {
+    const gen = generate(name.replaceAll(' ', '-'), replaceOnce(dts, from, to))
+    expect(gen.status).not.toBe(0)
+    expect(gen.stderr).toContain(message)
+    expect(written(gen.dir)).toBe(true)
+  })
+
+  test.each<[string, (files: Files) => void, string]>([
+    ['a member with its status removed', (f) => delete f['vault.json'].classes.Vault.members.getName, 'Vault.getName: no-status'],
+    ['a member named like an object property with its status removed', (f) => delete f['bases.json'].classes.Value.members.toString, 'Value.toString: no-status'],
+    ['a member that needs Obsidian without a reason', (f) => delete f['needs-obsidian.json'].classes.Modal.reason, 'Modal.open: no-reason'],
+    ['a planned member using a window type without a reason', (f) => delete f['search.json'].functions.htmlToMarkdown.windowTypeReason, 'htmlToMarkdown: window-type'],
+  ])('%s, after writing its files', (name, edit, message) => {
+    const gen = generate(name.replaceAll(' ', '-'), dts, statusDir(name.replaceAll(' ', '-'), edit))
+    expect(gen.status).not.toBe(0)
+    expect(gen.stderr).toContain(message)
+    expect(written(gen.dir)).toBe(true)
+  })
+
+  test.each<[string, (files: Files) => void, string]>([
+    ['a name in two status files', (f) => (f['links.json'].classes = { Vault: { status: 'planned' } }), 'Vault: in two status files'],
+    ['a class with both status and members', (f) => (f['vault.json'].classes.Vault.status = 'planned'), 'Vault: has both status and members'],
+    ['an implemented class with no goType', (f) => delete f['vault.json'].classes.Vault.goType, 'Vault: implemented without goType'],
+  ])('%s', (name, edit, message) => {
+    const gen = generate(name.replaceAll(' ', '-'), dts, statusDir(name.replaceAll(' ', '-'), edit))
+    expect(gen.status).not.toBe(0)
+    expect(gen.stderr).toContain(message)
+  })
+})
+
+describe('the coverage page', () => {
+  const page = readFileSync(join(repo, 'docs/api-coverage.md'), 'utf8')
+
+  test.each([
+    ['a method', '| `read` | implemented |'],
+    ['a static method', '| `static mkdir` | planned |'],
+    ['a function', '| `getLinkpath` | planned |'],
+    ['a data type used by an implemented member', '| `CachedMetadata` | implemented |'],
+    ['a data type used only by members that need Obsidian', '| `EditorPosition` | needs-obsidian |'],
+  ])('lists %s with its status', (_, row) => {
+    expect(page).toContain(row)
   })
 })
 
@@ -116,6 +176,6 @@ describe('coverage', () => {
     expect(untested(all)).toEqual([])
     all.set('Vault.Read', 0)
     all.delete('FileManager.RenameFile')
-    expect(untested(all)).toEqual(['Vault.Read', 'FileManager.RenameFile'])
+    expect(untested(all)).toEqual(['FileManager.RenameFile', 'Vault.Read'])
   })
 })

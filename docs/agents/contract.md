@@ -6,20 +6,24 @@ The scripts in `scripts/contract` read `obsidian.d.ts` from the pinned `obsidian
 | --- | --- |
 | `bun run gen` | Writes the three generated files below |
 | `bun run test` | Checks that those files are current, that every exported type converts, and that upstream changes fail where they should |
-| `bun run coverage` | Runs the Go tests and fails if any method under `implement` is never called |
+| `bun run coverage` | Runs the Go tests and fails if any implemented method is never called |
 | `bun run typecheck` | Type-checks the scripts |
 
 | Generated file | What it holds |
 | --- | --- |
 | `internal/obsidian/api_gen.go` | The strict contract that `internal/vault` must satisfy |
 | `internal/obsidian/upstream/upstream_gen.go` | A snapshot of every type, function and value Obsidian exports, as Go |
-| `docs/api-coverage.md` | What is implemented, skipped or out of scope |
+| `docs/api-coverage.md` | Every Member with its status, and totals |
 
 - Never edit a generated file. After raising the `obsidian` version, run `bun run gen` and read the diff.
-- `scripts/contract/contract.json` lists every member of `Vault`, `MetadataCache` and `FileManager` under `implement` or `skip`, with a reason for each skip.
+- `scripts/contract/status/*.json` gives every Member a status: `implemented`, `planned` or `needs-obsidian`. The types are in `status.ts`.
+- `status/version.json` holds the accepted `obsidian` version. A class lives whole in one file; a name in two files is an error. Static members are keyed `static mkdir`.
+- `needs-obsidian` needs a `reason`. A `planned` or `implemented` Member that uses a Window type needs a `windowTypeReason`.
+- A Member with no status or a missing reason, or a status for a Member that is gone, does not stop the generator: it writes every file, then fails and lists them.
+- Data types are never listed. The coverage page gives each the strongest status of the Members that use it.
 - A type with no Go mapping must stop the generator. Add a rule in `convert.ts`; never guess.
 - In the snapshot only, a type Go cannot express becomes `any` or a wider type, with the original in a `// TypeScript:` comment. The contract never does this.
-- To try another version, run `bun scripts/contract/gen.ts path/to/obsidian.d.ts output-folder`. Its `package.json` must sit beside it.
+- To try another version, run `bun scripts/contract/gen.ts path/to/obsidian.d.ts output-folder`. Its `package.json` must sit beside it. A third argument replaces the `status` folder.
 - Operations Obsidian has no public call for are methods on `vault.App`, never part of the contract.
 
 ## Rules

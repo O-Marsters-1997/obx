@@ -1,0 +1,12 @@
+{
+  "functions": {
+    "getAllTags": { "status": "planned" },
+    "getFrontMatterInfo": { "status": "planned" },
+    "parseFrontMatterAliases": { "status": "planned" },
+    "parseFrontMatterTags": { "status": "planned" },
+    "parseFrontMatterEntry": { "status": "planned" },
+    "parseFrontMatterStringArray": { "status": "planned" },
+    "parseYaml": { "status": "planned" },
+    "stringifyYaml": { "status": "planned" }
+  }
+}
