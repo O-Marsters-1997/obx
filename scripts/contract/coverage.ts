@@ -3,10 +3,10 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { calls, implemented, repo, statusDir } from './contract'
-import { load } from './convert'
+import { loadPackage } from './convert'
 import { loadContract } from './status'
 
-const decls = load(join(repo, 'node_modules/obsidian/obsidian.d.ts'))
+const decls = loadPackage(join(repo, 'node_modules/obsidian'))
 const contract = loadContract(statusDir)
 
 export const contractCalls = [...new Set(implemented(decls, contract).flatMap((item) => calls(item, contract)))].sort()

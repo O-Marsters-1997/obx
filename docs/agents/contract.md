@@ -1,6 +1,6 @@
 # Obsidian contract
 
-The scripts in `scripts/contract` read `obsidian.d.ts` from the pinned `obsidian` package. Scripts are TypeScript, live under `scripts/`, and run with bun. Run `bun install` once.
+The scripts in `scripts/contract` read `obsidian.d.ts` and `canvas.d.ts` from the pinned `obsidian` package. Scripts are TypeScript, live under `scripts/`, and run with bun. Run `bun install` once.
 
 | Command | What it does |
 | --- | --- |
@@ -27,7 +27,7 @@ An upgrade is in progress while the `obsidian` version in `package.json` differs
 - `status/version.json` holds the accepted `obsidian` version. A class lives whole in one file; a name in two files is an error. Static members are keyed `static mkdir`.
 - `needs-obsidian` needs a `reason`. A `planned` or `implemented` Member that uses a Window type needs a `windowTypeReason`.
 - A Member with no status or a missing reason, or a status for a Member that is gone, does not stop the generator: it writes every file, then fails and lists them.
-- Data types are never listed. The coverage page gives each the strongest status of the Members that use it.
+- Data types are never listed, except the interfaces in `canvas.d.ts`, whose fields are Members (`status/canvas.json`). The coverage page gives every other data type the strongest status of the Members that use it.
 - A type with no Go mapping must stop the generator. Add a rule in `convert.ts`; never guess.
 - In the snapshot only, a type Go cannot express becomes `any` or a wider type, with the original in a `// TypeScript:` comment. The contract never does this.
 - To try another version, run `bun scripts/contract/gen.ts path/to/obsidian.d.ts output-folder`. Its `package.json` must sit beside it. A third argument replaces the `status` folder.
