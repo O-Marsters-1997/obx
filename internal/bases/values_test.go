@@ -122,9 +122,21 @@ func TestEquals(t *testing.T) {
 
 func TestNull_LooseEquals(t *testing.T) {
 	t.Parallel()
-	null := bases.Null{}
-	if !null.LooseEquals(bases.Null{}) || null.LooseEquals(str("null")) {
-		t.Error("Null.LooseEquals() must match Null and nothing else")
+	tests := []struct {
+		name  string
+		other obsidian.Value
+		want  bool
+	}{
+		{"null", bases.Null{}, true},
+		{"the word null", str("null"), false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			if got := (bases.Null{}).LooseEquals(tt.other); got != tt.want {
+				t.Errorf("Null.LooseEquals(%v) = %v, want %v", tt.other, got, tt.want)
+			}
+		})
 	}
 }
 
@@ -211,6 +223,7 @@ func TestObject(t *testing.T) {
 			{"file", &obsidian.TFile{Path: "a.md"}, "a.md"},
 			{"regexp", regexp.MustCompile("a"), "/a/"},
 			{"anything else", int32(7), "7"},
+			{"nil value pointer", (*bases.Date)(nil), "null"},
 		}
 		for _, tt := range tests {
 			t.Run(tt.name, func(t *testing.T) {

@@ -240,7 +240,7 @@ func wrap(v any) obsidian.Value {
 	case nil:
 		return Null{}
 	case obsidian.Value:
-		return v
+		return orNull(v)
 	case string:
 		return String{v}
 	case bool:
