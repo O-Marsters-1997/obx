@@ -31,7 +31,7 @@ export async function download(version: string, into: string): Promise<string> {
   return into
 }
 
-function format({ from, to, entries }: Upgrade): string {
+export function format({ from, to, entries }: Upgrade): string {
   const indent = (label: string, text: string | undefined) =>
     text ? [`    ${label}: ${text.split('\n').join('\n      ')}`] : []
   const groups = (Object.keys(TITLES) as Group[]).flatMap((group) => {
