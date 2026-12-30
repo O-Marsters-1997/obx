@@ -128,6 +128,46 @@ describe('compare', () => {
     ])
   })
 
+  test.each([
+    ['a field of a data type', 'export interface O {\n a?: string; }', 'export interface O {\n /** @deprecated */ a?: string; }', 'O'],
+    ['a class', 'export class C { }', '/** @deprecated */\nexport class C { }', 'C'],
+    [
+      'a second overload',
+      'export class C {\n /** @deprecated */ f(): void;\n f(a: string): void; }',
+      'export class C {\n /** @deprecated */ f(): void;\n /** @deprecated */ f(a: string): void; }',
+      'C.f',
+    ],
+  ])('reports the deprecation of %s', (_, old, next, subject) => {
+    const found = compare(pkg('1.0.0', old), pkg('1.1.0', next), contract, root)
+    expect(found.entries).toMatchObject([{ change: 'deprecated', subject }])
+  })
+
+  test('compares canvas types', () => {
+    const [old, next] = [pkg('1.0.0', ''), pkg('1.1.0', '')]
+    write(old, { 'canvas.d.ts': 'export interface Node { x: number; }' })
+    write(next, { 'canvas.d.ts': 'export interface Node { x: string; }' })
+    expect(compare(old, next, contract, root).entries).toMatchObject([{ change: 'changed', subject: 'Node' }])
+  })
+
+  test('a removed type breaks even when it is a service, and a field says which file declares it', () => {
+    const fields: Contract = {
+      ...contract,
+      classes: {
+        ...contract.classes,
+        TFile: { goType: 'vault.TFile', kind: 'data', members: { path: { status: 'implemented' } } },
+      },
+    }
+    const dts = 'export class Vault { }\nexport class TFile {\n vault: Vault;\n path: string; }'
+    const gone = compare(pkg('1.0.0', dts), pkg('1.1.0', 'export class TFile {\n vault: Vault;\n path: number; }'), {
+      ...fields,
+      classes: { ...fields.classes, TFile: { ...fields.classes.TFile, members: { path: { status: 'implemented' }, vault: { status: 'implemented' } } } },
+    }, write(join(tmp, 'fields'), { 'internal/vault/files.go': 'package vault\n\ntype TFile struct {\n}\n' }))
+    expect(gone.entries).toMatchObject([
+      { group: 'breaks', subject: 'TFile.path', implementedAt: 'internal/vault/files.go:TFile.Path' },
+      { group: 'breaks', change: 'removed', subject: 'Vault' },
+    ])
+  })
+
   test('a removed implemented member breaks', () => {
     const gone = compare(pkg('1.0.0', before), pkg('1.1.0', before.replace('read(file: TFile): Promise<string>;', '')), contract, root)
     expect(gone.entries).toMatchObject([{ group: 'breaks', change: 'removed', subject: 'Vault.read' }])
