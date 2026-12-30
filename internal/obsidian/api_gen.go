@@ -4,6 +4,7 @@ package obsidian
 
 type FileManager interface {
 	RenameFile(file TAbstractFile, newPath string) error
+	TrashFile(file TAbstractFile) (bool, error)
 	ProcessFrontMatter(file *TFile, fn func(any), options *DataWriteOptions) error
 }
 
@@ -21,10 +22,18 @@ type Vault interface {
 	GetAbstractFileByPath(path string) TAbstractFile
 	GetRoot() *TFolder
 	Create(path string, data string, options *DataWriteOptions) (*TFile, error)
+	CreateBinary(path string, data []byte, options *DataWriteOptions) (*TFile, error)
+	CreateFolder(path string) (*TFolder, error)
 	Read(file *TFile) (string, error)
+	CachedRead(file *TFile) (string, error)
 	ReadBinary(file *TFile) ([]byte, error)
+	Delete(file TAbstractFile, force *bool) error
+	Trash(file TAbstractFile, system bool) error
 	Rename(file TAbstractFile, newPath string) error
 	Modify(file *TFile, data string, options *DataWriteOptions) error
+	ModifyBinary(file *TFile, data []byte, options *DataWriteOptions) error
+	Append(file *TFile, data string, options *DataWriteOptions) error
+	AppendBinary(file *TFile, data []byte, options *DataWriteOptions) error
 	Process(file *TFile, fn func(string) string, options *DataWriteOptions) (string, error)
 	GetAllLoadedFiles() []TAbstractFile
 	GetAllFolders(includeRoot *bool) []*TFolder
