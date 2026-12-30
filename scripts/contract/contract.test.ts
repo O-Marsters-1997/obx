@@ -164,7 +164,7 @@ describe('a Mapping', () => {
   })
 
   test('is required for a static', () => {
-    const statuses = statusDir('static', (f) => (vault(f)['static recurseChildren'].status = 'implemented'))
+    const statuses = statusDir('static', (f) => (vault(f)['static recurseChildren'] = { status: 'implemented' }))
     const gen = generate('static', dts, statuses)
     expect(gen.status).not.toBe(0)
     expect(gen.stderr).toContain('Vault.static recurseChildren: static; give it a mapping')
@@ -257,7 +257,7 @@ describe('coverage', () => {
   })
 
   test('leaves out plain fields', () => {
-    expect(contractCalls.filter((c) => /TFile|TFolder|TAbstractFile/.test(c))).toEqual([])
+    expect(contractCalls.filter((c) => /TFile|TFolder|TAbstractFile/.test(c))).toEqual(['obsidian.TFolder.IsRoot'])
   })
 
   test.each<[string, string, Mapping, string[]]>([

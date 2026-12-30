@@ -3,8 +3,6 @@
 package contract
 
 import (
-	"encoding/json"
-	"github.com/O-Marsters-1997/obx/internal/canvas"
 	"github.com/O-Marsters-1997/obx/internal/module"
 	"github.com/O-Marsters-1997/obx/internal/obsidian"
 	"github.com/O-Marsters-1997/obx/internal/vault"
@@ -15,43 +13,19 @@ var _ obsidian.MetadataCache = (*vault.MetadataCache)(nil)
 var _ obsidian.Vault = (*vault.Vault)(nil)
 var _ func(*vault.MetadataCache) map[string]map[string]int = (*vault.MetadataCache).ResolvedLinks
 var _ func(*vault.MetadataCache) map[string]map[string]int = (*vault.MetadataCache).UnresolvedLinks
+var _ obsidian.Vault = new(obsidian.TFile).Vault
 var _ = func(f *obsidian.TFile) string { return f.Path }
 var _ = func(f *obsidian.TFolder) string { return f.Path }
 var _ = func(f *obsidian.TFile) string { return f.Name }
 var _ = func(f *obsidian.TFolder) string { return f.Name }
+var _ = func(f *obsidian.TFile) *obsidian.TFolder { return f.Parent }
+var _ = func(f *obsidian.TFolder) *obsidian.TFolder { return f.Parent }
+var _ = func(f *obsidian.TFile) obsidian.FileStats { return f.Stat }
 var _ = func(f *obsidian.TFile) string { return f.Basename }
 var _ = func(f *obsidian.TFile) string { return f.Extension }
-var _ []canvas.Node = canvas.Canvas{}.Nodes
-var _ []canvas.Edge = canvas.Canvas{}.Edges
-var _ map[string]json.RawMessage = canvas.Canvas{}.Extra
-var _ string = canvas.Node{}.ID
-var _ = func(f *canvas.Node) float64 { return f.X }
-var _ = func(f *canvas.Node) float64 { return f.Y }
-var _ = func(f *canvas.Node) float64 { return f.Width }
-var _ = func(f *canvas.Node) float64 { return f.Height }
-var _ *string = canvas.Node{}.Color
-var _ map[string]json.RawMessage = canvas.Node{}.Extra
-var _ canvas.NodeType = canvas.Node{}.Type
-var _ *string = canvas.Node{}.File
-var _ = func(f *canvas.Node) *string { return f.Subpath }
-var _ canvas.NodeType = canvas.Node{}.Type
-var _ *string = canvas.Node{}.Text
-var _ canvas.NodeType = canvas.Node{}.Type
-var _ *string = canvas.Node{}.URL
-var _ canvas.NodeType = canvas.Node{}.Type
-var _ = func(f *canvas.Node) *string { return f.Label }
-var _ = func(f *canvas.Node) *string { return f.Background }
-var _ *string = canvas.Node{}.BackgroundStyle
-var _ string = canvas.Edge{}.ID
-var _ = func(f *canvas.Edge) string { return f.FromNode }
-var _ *string = canvas.Edge{}.FromSide
-var _ *string = canvas.Edge{}.FromEnd
-var _ = func(f *canvas.Edge) string { return f.ToNode }
-var _ *string = canvas.Edge{}.ToSide
-var _ *string = canvas.Edge{}.ToEnd
-var _ *string = canvas.Edge{}.Color
-var _ = func(f *canvas.Edge) *string { return f.Label }
-var _ map[string]json.RawMessage = canvas.Edge{}.Extra
+var _ = func(f *obsidian.TFolder) []obsidian.TAbstractFile { return f.Children }
+var _ func(*obsidian.TFolder) bool = (*obsidian.TFolder).IsRoot
+var _ func(*obsidian.TFolder, func(obsidian.TAbstractFile)) = vault.RecurseChildren
 var _ func(linktext string) string = module.GetLinkpath
 var _ func(cache *obsidian.CachedMetadata, cb func(obsidian.ReferenceCache) bool) bool = module.IterateCacheRefs
 var _ func(refs []obsidian.Reference, cb func(obsidian.Reference) bool) bool = module.IterateRefs

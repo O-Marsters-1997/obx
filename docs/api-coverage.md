@@ -6,10 +6,10 @@ Every type, function and value is converted to Go in `internal/obsidian/upstream
 
 | Status | Members |
 | --- | --- |
-| implemented | 61 |
-| planned | 149 |
+| implemented | 41 |
+| planned | 138 |
 | needs-obsidian | 551 |
-| total | 761 |
+| total | 730 |
 
 | Class | Implemented | Planned | Needs Obsidian |
 | --- | --- | --- | --- |
@@ -24,13 +24,6 @@ Every type, function and value is converted to Go in `internal/obsidian/upstream
 | BasesViewConfig | 0 | 0 | 8 |
 | BooleanValue | 0 | 1 | 0 |
 | ButtonComponent | 0 | 0 | 12 |
-| CanvasData | 3 | 0 | 0 |
-| CanvasEdgeData | 10 | 0 | 0 |
-| CanvasFileData | 3 | 0 | 0 |
-| CanvasGroupData | 4 | 0 | 0 |
-| CanvasLinkData | 2 | 0 | 0 |
-| CanvasNodeData | 7 | 0 | 0 |
-| CanvasTextData | 2 | 0 | 0 |
 | CapacitorAdapter | 0 | 0 | 20 |
 | ColorComponent | 0 | 0 | 8 |
 | Component | 0 | 8 | 2 |
@@ -102,10 +95,10 @@ Every type, function and value is converted to Go in `internal/obsidian/upstream
 | SliderComponent | 0 | 0 | 10 |
 | StringValue | 0 | 1 | 0 |
 | SuggestModal | 0 | 0 | 12 |
-| TAbstractFile | 2 | 2 | 0 |
+| TAbstractFile | 4 | 0 | 0 |
 | TExternalFile | 0 | 0 | 1 |
-| TFile | 2 | 1 | 0 |
-| TFolder | 0 | 2 | 0 |
+| TFile | 3 | 0 | 0 |
+| TFolder | 2 | 0 | 0 |
 | TagValue (planned) | 0 | 0 | 0 |
 | Tasks | 0 | 0 | 4 |
 | TextAreaComponent (needs-obsidian) | 0 | 0 | 0 |
@@ -115,7 +108,7 @@ Every type, function and value is converted to Go in `internal/obsidian/upstream
 | UrlValue (planned) | 0 | 0 | 0 |
 | Value | 0 | 7 | 1 |
 | ValueComponent | 0 | 0 | 3 |
-| Vault | 10 | 18 | 1 |
+| Vault | 16 | 12 | 1 |
 | View | 0 | 0 | 17 |
 | Workspace | 0 | 0 | 40 |
 | WorkspaceContainer | 0 | 0 | 2 |
@@ -250,72 +243,6 @@ Every type, function and value is converted to Go in `internal/obsidian/upstream
 | `setIcon` | needs-obsidian: needs a window |
 | `setClass` | needs-obsidian: needs a window |
 | `onClick` | needs-obsidian: needs a window |
-
-## CanvasData
-
-| Member | Status |
-| --- | --- |
-| `nodes` | implemented |
-| `edges` | implemented |
-| `index` | implemented |
-
-## CanvasEdgeData
-
-| Member | Status |
-| --- | --- |
-| `id` | implemented |
-| `fromNode` | implemented |
-| `fromSide` | implemented |
-| `fromEnd` | implemented |
-| `toNode` | implemented |
-| `toSide` | implemented |
-| `toEnd` | implemented |
-| `color` | implemented |
-| `label` | implemented |
-| `index` | implemented |
-
-## CanvasFileData
-
-| Member | Status |
-| --- | --- |
-| `type` | implemented |
-| `file` | implemented |
-| `subpath` | implemented |
-
-## CanvasGroupData
-
-| Member | Status |
-| --- | --- |
-| `type` | implemented |
-| `label` | implemented |
-| `background` | implemented |
-| `backgroundStyle` | implemented |
-
-## CanvasLinkData
-
-| Member | Status |
-| --- | --- |
-| `type` | implemented |
-| `url` | implemented |
-
-## CanvasNodeData
-
-| Member | Status |
-| --- | --- |
-| `id` | implemented |
-| `x` | implemented |
-| `y` | implemented |
-| `width` | implemented |
-| `height` | implemented |
-| `color` | implemented |
-| `index` | implemented |
-
-## CanvasTextData
-
-| Member | Status |
-| --- | --- |
-| `type` | implemented |
-| `text` | implemented |
 
 ## CapacitorAdapter
 
@@ -1078,10 +1005,10 @@ Every type, function and value is converted to Go in `internal/obsidian/upstream
 
 | Member | Status |
 | --- | --- |
-| `vault` | planned |
+| `vault` | implemented |
 | `path` | implemented |
 | `name` | implemented |
-| `parent` | planned |
+| `parent` | implemented |
 
 ## TExternalFile
 
@@ -1093,7 +1020,7 @@ Every type, function and value is converted to Go in `internal/obsidian/upstream
 
 | Member | Status |
 | --- | --- |
-| `stat` | planned |
+| `stat` | implemented |
 | `basename` | implemented |
 | `extension` | implemented |
 
@@ -1101,8 +1028,8 @@ Every type, function and value is converted to Go in `internal/obsidian/upstream
 
 | Member | Status |
 | --- | --- |
-| `children` | planned |
-| `isRoot` | planned |
+| `children` | implemented |
+| `isRoot` | implemented |
 
 ## Tasks
 
@@ -1167,9 +1094,9 @@ Every type, function and value is converted to Go in `internal/obsidian/upstream
 | `configDir` | planned |
 | `getName` | implemented |
 | `getFileByPath` | implemented |
-| `getFolderByPath` | planned |
+| `getFolderByPath` | implemented |
 | `getAbstractFileByPath` | implemented |
-| `getRoot` | planned |
+| `getRoot` | implemented |
 | `create` | implemented |
 | `createBinary` | planned |
 | `createFolder` | planned |
@@ -1179,19 +1106,19 @@ Every type, function and value is converted to Go in `internal/obsidian/upstream
 | `getResourcePath` | needs-obsidian: returns a URL for Obsidian's own window |
 | `delete` | planned |
 | `trash` | planned |
-| `rename` | planned |
+| `rename` | implemented |
 | `modify` | implemented |
 | `modifyBinary` | planned |
 | `append` | planned |
 | `appendBinary` | planned |
 | `process` | implemented |
 | `copy` | planned |
-| `getAllLoadedFiles` | planned |
-| `getAllFolders` | planned |
+| `getAllLoadedFiles` | implemented |
+| `getAllFolders` | implemented |
 | `getMarkdownFiles` | implemented |
 | `getFiles` | implemented |
 | `on` | planned |
-| `static recurseChildren` | planned |
+| `static recurseChildren` | implemented |
 
 ## View
 
@@ -1423,8 +1350,6 @@ A data type takes the strongest status of the members that use it.
 
 | Type | Status |
 | --- | --- |
-| `AllCanvasNodeData` | implemented |
-| `BackgroundStyle` | implemented |
 | `BasesAllOptions` | needs-obsidian |
 | `BasesConfigFile` | unused |
 | `BasesConfigFileFilter` | unused |
@@ -1451,7 +1376,6 @@ A data type takes the strongest status of the members that use it.
 | `BlockSubpathResult` | implemented |
 | `CacheItem` | implemented |
 | `CachedMetadata` | implemented |
-| `CanvasColor` | implemented |
 | `CliData` | needs-obsidian |
 | `CliFlag` | needs-obsidian |
 | `CliFlags` | needs-obsidian |
@@ -1459,7 +1383,6 @@ A data type takes the strongest status of the members that use it.
 | `Command` | needs-obsidian |
 | `Constructor` | needs-obsidian |
 | `DataWriteOptions` | implemented |
-| `EdgeEnd` | implemented |
 | `EditorChange` | needs-obsidian |
 | `EditorCommandName` | needs-obsidian |
 | `EditorPosition` | needs-obsidian |
@@ -1473,7 +1396,7 @@ A data type takes the strongest status of the members that use it.
 | `EditorTransaction` | needs-obsidian |
 | `EmbedCache` | implemented |
 | `EventRef` | planned |
-| `FileStats` | planned |
+| `FileStats` | implemented |
 | `FootnoteCache` | implemented |
 | `FootnoteRefCache` | implemented |
 | `FootnoteSubpathResult` | implemented |
@@ -1508,7 +1431,6 @@ A data type takes the strongest status of the members that use it.
 | `MenuPositionDef` | needs-obsidian |
 | `Modifier` | needs-obsidian |
 | `NewNoteOptions` | planned |
-| `NodeSide` | implemented |
 | `ObsidianProtocolData` | needs-obsidian |
 | `ObsidianProtocolHandler` | needs-obsidian |
 | `OpenViewState` | needs-obsidian |

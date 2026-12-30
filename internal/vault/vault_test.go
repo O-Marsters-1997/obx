@@ -3,6 +3,7 @@ package vault_test
 import (
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -434,7 +435,8 @@ func TestVault_Reads(t *testing.T) {
 	if diff := cmp.Diff([]byte("\x89PNG\x00"), data); diff != "" {
 		t.Errorf("ReadBinary(pic.png) (-want +got):\n%s", diff)
 	}
-	if _, err := app.Vault.Read(&obsidian.TFile{Path: "gone.md"}); !errors.Is(err, fs.ErrNotExist) {
+	gone := &obsidian.TFile{AbstractFile: obsidian.AbstractFile{Path: "gone.md"}}
+	if _, err := app.Vault.Read(gone); !errors.Is(err, fs.ErrNotExist) {
 		t.Errorf("Read(gone.md) = %v, want %v", err, fs.ErrNotExist)
 	}
 }
@@ -442,18 +444,21 @@ func TestVault_Reads(t *testing.T) {
 func TestVault_GetAbstractFileByPath(t *testing.T) {
 	app, _ := openFiles(t, map[string]string{"a/One.md": ""})
 	tests := []struct {
-		name, path string
-		want       obsidian.TAbstractFile
+		name, path, want string
 	}{
-		{"file", "a/One.md", &obsidian.TFile{Path: "a/One.md", Name: "One.md", Basename: "One", Extension: "md"}},
-		{"folder", "a", &obsidian.TFolder{Path: "a", Name: "a"}},
-		{"root", "/", &obsidian.TFolder{Path: "/"}},
-		{"missing", "b", nil},
+		{"file", "a/One.md", "*obsidian.TFile"},
+		{"folder", "a", "*obsidian.TFolder"},
+		{"root", "/", "*obsidian.TFolder"},
+		{"missing", "b", "<nil>"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			if diff := cmp.Diff(tt.want, app.Vault.GetAbstractFileByPath(tt.path)); diff != "" {
-				t.Errorf("GetAbstractFileByPath(%q) (-want +got):\n%s", tt.path, diff)
+			got := app.Vault.GetAbstractFileByPath(tt.path)
+			if kind := fmt.Sprintf("%T", got); kind != tt.want {
+				t.Fatalf("GetAbstractFileByPath(%q) is %s, want %s", tt.path, kind, tt.want)
+			}
+			if got != nil && got.Abstract().Path != tt.path {
+				t.Errorf("GetAbstractFileByPath(%q).Path = %q", tt.path, got.Abstract().Path)
 			}
 		})
 	}

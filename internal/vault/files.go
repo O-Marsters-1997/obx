@@ -7,6 +7,7 @@ import (
 	"maps"
 	"os"
 	"path"
+	"path/filepath"
 	"slices"
 	"strings"
 	"time"
@@ -96,8 +97,10 @@ func (x *index) edit(file *obsidian.TFile, fn func(string) (string, error), opti
 
 func (x *index) write(p, data string, options *obsidian.DataWriteOptions) (err error) {
 	mode := fs.FileMode(0o644)
+	var created time.Time
 	if info, err := x.root.Stat(p); err == nil {
 		mode = info.Mode().Perm()
+		created = birthTime(filepath.Join(x.root.Name(), p), info)
 	}
 	tmp := path.Join(path.Dir(p), fmt.Sprintf(".obx-%d-%s", os.Getpid(), path.Base(p)))
 	f, err := x.root.OpenFile(tmp, os.O_WRONLY|os.O_CREATE|os.O_EXCL, mode)
@@ -121,11 +124,17 @@ func (x *index) write(p, data string, options *obsidian.DataWriteOptions) (err e
 	if err := f.Close(); err != nil {
 		return err
 	}
+	mtime := time.Now()
 	if options != nil && options.Mtime != nil {
-		mtime := time.UnixMilli(*options.Mtime)
-		if err := x.root.Chtimes(tmp, mtime, mtime); err != nil {
+		mtime = time.UnixMilli(*options.Mtime)
+	}
+	if !created.IsZero() {
+		if err := x.root.Chtimes(tmp, created, created); err != nil {
 			return err
 		}
+	}
+	if err := x.root.Chtimes(tmp, mtime, mtime); err != nil {
+		return err
 	}
 	return x.root.Rename(tmp, p)
 }
