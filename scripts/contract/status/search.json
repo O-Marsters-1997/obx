@@ -1,7 +1,7 @@
 {
   "functions": {
     "prepareSimpleSearch": { "status": "implemented" },
-    "prepareFuzzySearch": { "status": "implemented", "reason": "matches and accent handling follow Obsidian; scores are obx's own" },
+    "prepareFuzzySearch": { "status": "implemented", "reason": "ignores case and Latin accents; scores are obx's own, not Obsidian's" },
     "sortSearchResults": { "status": "implemented" },
     "htmlToMarkdown": {
       "status": "implemented",

@@ -1,6 +1,7 @@
 package module_test
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/google/go-cmp/cmp"
@@ -33,6 +34,13 @@ func TestHtmlToMarkdown(t *testing.T) {
 		{"stray content in a list", "<ul><div>a</div><li>b</li></ul>", "a\n- b"},
 		{"plain text", "just text", "just text"},
 		{"empty", "", ""},
+		{"blocks inside a link stay apart", `<a href="u"><div>a</div><div>b</div></a>`, "[a  b](u)"},
+		{"tildes and entities escaped", "<p>~~~</p><p>&amp;copy; &amp; co</p>", "\\~\\~\\~\n\n\\&copy; & co"},
+		{"heading ending in a hash", "<h1>C #</h1>", "# C \\#"},
+		{"blank lines inside emphasis", "<em>a<br><br>b</em>", "*a\nb*"},
+		{"pipe line outside a table", "<p>|a|</p>", "\\|a|"},
+		{"list directly under an ordered list", "<ol><li>a</li><ul><li>b</li></ul></ol>", "1. a\n   - b"},
+		{"too deep to parse", strings.Repeat("<div>", 600), strings.Repeat("<div>", 600)},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

@@ -37,6 +37,7 @@ var sharedSearchCases = []searchCase{
 	{"offsets are UTF-16", "ab", "😀 ab", [][2]float64{{3, 5}}},
 	{"empty query", "  ", "abc", [][2]float64{}},
 	{"no match", "xyz", "abc", nil},
+	{"vowel signs are not accents", "कु", "के", nil},
 }
 
 func TestPrepareSimpleSearch(t *testing.T) {

@@ -80,7 +80,7 @@ func fold(s string) folded {
 	offset := 0
 	for _, r := range s {
 		end := offset + utf16.RuneLen(r)
-		if unicode.Is(unicode.Mn, r) {
+		if unicode.Is(combiningAccents, r) {
 			if len(f.spans) > 0 {
 				f.spans[len(f.spans)-1][1] = end
 			}
@@ -120,25 +120,33 @@ func index(text, word []rune) int {
 	return -1
 }
 
+var combiningAccents = &unicode.RangeTable{R16: []unicode.Range16{{Lo: 0x0300, Hi: 0x036f, Stride: 1}}}
+
 var accented = map[rune]string{
 	'a': "àáâãäåāăąǎȁȃạảấầẩẫậắằẳẵặ",
+	'b': "ḃḅḇ",
 	'c': "çćĉċč",
-	'd': "ďḍ",
+	'd': "ďḋḍ",
 	'e': "èéêëēĕėęěȅȇẹẻẽếềểễệ",
+	'f': "ḟ",
 	'g': "ĝğġģǧ",
-	'h': "ĥḥ",
+	'h': "ĥḣḥ",
 	'i': "ìíîïĩīĭįǐȉȋỉị",
 	'j': "ĵ",
-	'k': "ķǩ",
+	'k': "ķǩḳ",
 	'l': "ĺļľḷ",
-	'n': "ñńņňǹṇ",
+	'm': "ḿṁṃ",
+	'n': "ñńņňǹṅṇṉ",
 	'o': "òóôõöōŏőơǒȍȏọỏốồổỗộớờởỡợ",
-	'r': "ŕŗřȑȓṛ",
-	's': "śŝşšșṣ",
-	't': "ţťțṭ",
-	'u': "ùúûüũūŭůűųưǔȕȗụủứừửữự",
-	'w': "ŵẁẃẅ",
-	'y': "ýÿŷỳỵỷỹ",
+	'p': "ṕṗ",
+	'r': "ŕŗřȑȓṙṛ",
+	's': "śŝşšșṡṣ",
+	't': "ţťțṫṭ",
+	'u': "ùúûüũūŭůűųưǔǖǘǚǜȕȗụủứừửữự",
+	'v': "ṽṿ",
+	'w': "ŵẁẃẅẇ",
+	'x': "ẋẍ",
+	'y': "ýÿŷẏỳỵỷỹ",
 	'z': "źżžẓ",
 }
 

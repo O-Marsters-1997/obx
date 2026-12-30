@@ -15,14 +15,16 @@ var (
 	backticks  = regexp.MustCompile("`+")
 	listMarker = regexp.MustCompile(`^(- |\d+\. )`)
 	numbered   = regexp.MustCompile(`^(\d+)([.)])( |$)`)
-	leading    = regexp.MustCompile(`^[#>+=-]`)
-	escaper    = strings.NewReplacer(`\`, `\\`, "`", "\\`", `*`, `\*`, `_`, `\_`, `[`, `\[`, `]`, `\]`, `<`, `\<`)
+	leading    = regexp.MustCompile(`^[#>+=|-]`)
+	entity     = regexp.MustCompile(`&(#?\w+;)`)
+	blankLines = regexp.MustCompile(`\n{2,}`)
+	escaper    = strings.NewReplacer(`\`, `\\`, "`", "\\`", `*`, `\*`, `_`, `\_`, `~`, `\~`,
+		`[`, `\[`, `]`, `\]`, `<`, `\<`)
 )
 
 func HtmlToMarkdown(source string) string {
 	doc, err := html.Parse(strings.NewReader(source))
 	if err != nil {
-		// Markdown allows raw HTML, so input the parser refuses loses nothing.
 		return source
 	}
 	return strings.Join(blocks(doc), "\n\n")
@@ -68,6 +70,9 @@ func block(n *html.Node) []string {
 	switch n.DataAtom {
 	case atom.H1, atom.H2, atom.H3, atom.H4, atom.H5, atom.H6:
 		if title := strings.Join(strings.Fields(children(n)), " "); title != "" {
+			if body, ok := strings.CutSuffix(title, "#"); ok {
+				title = body + `\#`
+			}
 			text = strings.Repeat("#", int(n.Data[1]-'0')) + " " + title
 		}
 	case atom.Ul, atom.Ol:
@@ -99,17 +104,18 @@ func list(n *html.Node) string {
 		number = 1
 	}
 	var items []string
+	marker := "- "
 	for c := range n.ChildNodes() {
 		switch c.DataAtom {
 		case atom.Li:
-			marker := "- "
 			if n.DataAtom == atom.Ol {
 				marker = strconv.Itoa(number) + ". "
 				number++
 			}
 			items = append(items, item(marker, c))
 		case atom.Ul, atom.Ol:
-			items = append(items, "  "+indent("  ", list(c)))
+			pad := strings.Repeat(" ", len(marker))
+			items = append(items, pad+indent(pad, list(c)))
 		default:
 			if text := paragraph(inline(c)); text != "" {
 				items = append(items, text)
@@ -229,13 +235,13 @@ func children(n *html.Node) string {
 func inline(n *html.Node) string {
 	switch n.Type {
 	case html.TextNode:
-		return escaper.Replace(spaces.ReplaceAllString(n.Data, " "))
+		return entity.ReplaceAllString(escaper.Replace(spaces.ReplaceAllString(n.Data, " ")), `\&$1`)
 	case html.CommentNode, html.DoctypeNode:
 		return ""
 	default:
 	}
 	switch n.DataAtom {
-	case atom.Head, atom.Script, atom.Style, atom.Template, atom.Noscript:
+	case atom.Head, atom.Script, atom.Style, atom.Template, atom.Noscript, atom.Iframe, atom.Svg:
 		return ""
 	case atom.Br:
 		return "\n"
@@ -257,6 +263,9 @@ func inline(n *html.Node) string {
 		}
 	default:
 	}
+	if isBlock(n) {
+		return " " + children(n) + " "
+	}
 	return children(n)
 }
 
@@ -266,7 +275,7 @@ func wrap(text, opening, closing string) string {
 		return text
 	}
 	before, after, _ := strings.Cut(text, inner)
-	return before + opening + inner + closing + after
+	return before + opening + blankLines.ReplaceAllString(inner, "\n") + closing + after
 }
 
 func codeSpan(code string) string {

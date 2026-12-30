@@ -216,12 +216,12 @@ export class Converter {
       this.referenced.add(ref)
       go = ref
     } else if (!this.options.strict && (this.decls.aliases.has(ref) || this.decls.enums.has(ref))) go = ref
-    else go = this.listAlias(ref, name)
+    else go = this.expandSequenceAlias(ref, name)
     if (!go) throw unmapped(node)
     return args.length ? this.lose(node, go) : go
   }
 
-  private listAlias(ref: string, name: string): string | undefined {
+  private expandSequenceAlias(ref: string, name: string): string | undefined {
     const type = this.decls.aliases.get(ref)?.type
     return type && (ts.isArrayTypeNode(type) || ts.isTupleTypeNode(type)) ? this.type(type, name) : undefined
   }

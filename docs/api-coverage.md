@@ -1313,7 +1313,7 @@ Every type, function and value is converted to Go in `internal/obsidian/upstream
 | `parseLinktext` | planned |
 | `parsePropertyId` | planned |
 | `parseYaml` | planned |
-| `prepareFuzzySearch` | implemented: matches and accent handling follow Obsidian; scores are obx's own |
+| `prepareFuzzySearch` | implemented: ignores case and Latin accents; scores are obx's own, not Obsidian's |
 | `prepareSimpleSearch` | implemented |
 | `removeIcon` | needs-obsidian: draws in a window |
 | `renderMatches` | needs-obsidian: draws in a window |
