@@ -57,7 +57,7 @@ describe('snapshot of the pinned obsidian package', () => {
     expect(status).toBe(0)
   })
 
-  for (const file of ['internal/obsidian/api_gen.go', 'internal/contract/contract_gen.go','internal/obsidian/upstream/upstream_gen.go', 'docs/api-coverage.md']) {
+  for (const file of ['internal/obsidian/api_gen.go', 'internal/contract/contract_gen.go', 'internal/obsidian/upstream/upstream_gen.go', 'docs/api-coverage.md']) {
     test(`${file} is up to date`, () => {
       expect(readFileSync(join(repo, file), 'utf8') === readFileSync(join(dir, file), 'utf8')).toBe(true)
     })
@@ -118,7 +118,8 @@ describe('go build fails when', () => {
 
 describe('a Mapping', () => {
   const vault = (f: Files) => f['vault.json'].classes.Vault.members
-  const mapped = (ts: string, go: string, symbol?: string) => ({ status: 'implemented', mapping: { ts, go, symbol } })
+  const mapped = (upstreamTs: string, go: string, symbol?: string) =>
+    ({ status: 'implemented', mapping: { ts: upstreamTs, go, symbol } })
 
   test('replaces the converted method with its own check', () => {
     const statuses = statusDir('mapped', (f) => {
@@ -159,7 +160,7 @@ describe('the generator fails on', () => {
     expect(existsSync(join(gen.dir, 'internal'))).toBe(false)
   })
 
-  const written = (dir: string) => ['internal/obsidian/api_gen.go', 'internal/contract/contract_gen.go','internal/obsidian/upstream/upstream_gen.go', 'docs/api-coverage.md']
+  const written = (dir: string) => ['internal/obsidian/api_gen.go', 'internal/contract/contract_gen.go', 'internal/obsidian/upstream/upstream_gen.go', 'docs/api-coverage.md']
     .every((file) => existsSync(join(dir, file)))
 
   test.each([

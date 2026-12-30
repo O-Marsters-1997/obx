@@ -69,7 +69,8 @@ export function implemented(decls: Declarations, contract: Contract): Implemente
 
 const isStaticKey = (key: string) => key.startsWith('static ')
 
-const isProperty = (node: ts.Node) => ts.isPropertyDeclaration(node) || ts.isPropertySignature(node)
+const isProperty = (node: ts.Node): node is ts.PropertyDeclaration | ts.PropertySignature =>
+  ts.isPropertyDeclaration(node) || ts.isPropertySignature(node)
 
 export function goSymbol({ owner, key, mapping }: Implemented, contract: Contract): string {
   if (mapping?.symbol) return mapping.symbol
@@ -218,7 +219,7 @@ export function contractGo(decls: Declarations, contract: Contract): { go: strin
       return `var _ ${qualify(`func${signature}`)} = ${symbol}`
     }
     const goType = contract.classes[owner!]!.goType!
-    if (ts.isPropertyDeclaration(node) || ts.isPropertySignature(node)) {
+    if (isProperty(node)) {
       const type = convert.type(node.type, key)
       const go = node.questionToken ? convert.optional(type) : type
       return `var _ = func(v *${goType}) ${qualify(go)} { return v.${exported(key)} }`
