@@ -4,8 +4,11 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, 
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import ts from 'typescript'
+import pkg from '../../package.json'
+import { format } from './check'
 import { calls, repo, statusDir as contractStatusDir } from './contract'
 import { contractCalls, parseCoverage, untested } from './coverage'
+import { remaining } from './finish'
 import { loadContract, type Mapping } from './status'
 
 const upstream = join(repo, 'node_modules/obsidian')
@@ -48,6 +51,13 @@ function buildWith(name: string, replaced: string, replacement: string) {
   writeFileSync(overlay, JSON.stringify({ Replace: { [join(repo, replaced)]: replacement } }))
   return spawnSync('go', ['build', '-overlay', overlay, './...'], { cwd: repo, encoding: 'utf8' })
 }
+
+test('the pinned obsidian version has been accepted', () => {
+  const upgrade = remaining()
+  const left = upgrade ? `\n${format(upgrade)}` : ''
+  expect(pkg.devDependencies.obsidian, `finish the upgrade with \`bun run upgrade:status\`${left}`)
+    .toBe(loadContract(contractStatusDir).obsidian)
+})
 
 describe('snapshot of the pinned obsidian package', () => {
   const { status, stderr, dir } = generate('pinned', dts)
