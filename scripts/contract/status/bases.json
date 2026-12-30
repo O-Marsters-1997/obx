@@ -1,110 +1,236 @@
 {
   "classes": {
     "Value": {
+      "goType": "bases.Null",
+      "kind": "data",
       "members": {
-        "toString": { "status": "planned" },
-        "isTruthy": { "status": "planned" },
-        "equals": { "status": "planned" },
-        "looseEquals": { "status": "planned" },
+        "toString": { "status": "implemented" },
+        "isTruthy": { "status": "implemented" },
+        "equals": {
+          "status": "implemented",
+          "mapping": { "ts": "equals(other: this): boolean;", "go": "func(*bases.Null, obsidian.Value) bool" }
+        },
+        "looseEquals": {
+          "status": "implemented",
+          "mapping": { "ts": "looseEquals(other: Value): boolean;", "go": "func(*bases.Null, obsidian.Value) bool" }
+        },
         "renderTo": { "status": "needs-obsidian", "reason": "draws into an HTML element" },
-        "static type": { "status": "planned" },
-        "static equals": { "status": "planned" },
-        "static looseEquals": { "status": "planned" }
+        "static type": {
+          "status": "implemented",
+          "mapping": { "ts": "static type: string;", "go": "string", "symbol": "bases.ValueType" }
+        },
+        "static equals": {
+          "status": "implemented",
+          "mapping": {
+            "ts": "static equals(a: Value | null, b: Value | null): boolean;",
+            "go": "func(a, b obsidian.Value) bool",
+            "symbol": "bases.Equals"
+          }
+        },
+        "static looseEquals": {
+          "status": "implemented",
+          "mapping": {
+            "ts": "static looseEquals(a: Value | null, b: Value | null): boolean;",
+            "go": "func(a, b obsidian.Value) bool",
+            "symbol": "bases.LooseEquals"
+          }
+        }
       }
     },
-    "NotNullValue": { "status": "planned" },
+    "NotNullValue": { "status": "implemented", "goType": "bases.String", "kind": "data" },
     "NullValue": {
+      "goType": "bases.Null",
+      "kind": "data",
       "members": {
-        "toString": { "status": "planned" },
-        "isTruthy": { "status": "planned" },
-        "static value": { "status": "planned" }
+        "toString": { "status": "implemented" },
+        "isTruthy": { "status": "implemented" },
+        "static value": {
+          "status": "implemented",
+          "mapping": { "ts": "static value: NullValue;", "go": "bases.Null", "symbol": "bases.Null{}" }
+        }
       }
     },
     "PrimitiveValue": {
+      "goType": "bases.String",
+      "kind": "data",
       "members": {
-        "toString": { "status": "planned" },
-        "isTruthy": { "status": "planned" }
+        "toString": { "status": "implemented" },
+        "isTruthy": { "status": "implemented" }
       }
     },
     "BooleanValue": {
+      "goType": "bases.Boolean",
+      "kind": "data",
       "members": {
-        "static type": { "status": "planned" }
+        "static type": {
+          "status": "implemented",
+          "mapping": { "ts": "static type: string;", "go": "string", "symbol": "bases.BooleanType" }
+        }
       }
     },
     "NumberValue": {
+      "goType": "bases.Number",
+      "kind": "data",
       "members": {
-        "static type": { "status": "planned" }
+        "static type": {
+          "status": "implemented",
+          "mapping": { "ts": "static type: string;", "go": "string", "symbol": "bases.NumberType" }
+        }
       }
     },
     "StringValue": {
+      "goType": "bases.String",
+      "kind": "data",
       "members": {
-        "static type": { "status": "planned" }
+        "static type": {
+          "status": "implemented",
+          "mapping": { "ts": "static type: string;", "go": "string", "symbol": "bases.StringType" }
+        }
       }
     },
-    "HTMLValue": { "status": "planned" },
-    "IconValue": { "status": "planned" },
-    "ImageValue": { "status": "planned" },
+    "HTMLValue": { "status": "implemented", "goType": "bases.HTML", "kind": "data" },
+    "IconValue": { "status": "implemented", "goType": "bases.Icon", "kind": "data" },
+    "ImageValue": { "status": "implemented", "goType": "bases.Image", "kind": "data" },
     "LinkValue": {
+      "goType": "bases.Link",
+      "kind": "data",
       "members": {
-        "static parseFromString": { "status": "planned", "windowTypeReason": "Go reads the vault, not the app" }
+        "static parseFromString": {
+          "status": "implemented",
+          "windowTypeReason": "Go reads the vault, not the app",
+          "mapping": {
+            "ts": "static parseFromString(app: App, input: string, sourcePath: string): LinkValue | null;",
+            "go": "func(input string) *bases.Link",
+            "symbol": "bases.ParseLink"
+          }
+        }
       }
     },
-    "TagValue": { "status": "planned" },
-    "UrlValue": { "status": "planned" },
+    "TagValue": { "status": "implemented", "goType": "bases.Tag", "kind": "data" },
+    "UrlValue": { "status": "implemented", "goType": "bases.URL", "kind": "data" },
     "DateValue": {
+      "goType": "bases.Date",
+      "kind": "data",
       "members": {
-        "toString": { "status": "planned" },
-        "dateOnly": { "status": "planned" },
-        "relative": { "status": "planned" },
-        "isTruthy": { "status": "planned" },
-        "static parseFromString": { "status": "planned" }
+        "toString": { "status": "implemented" },
+        "dateOnly": {
+          "status": "implemented",
+          "mapping": { "ts": "dateOnly(): DateValue;", "go": "func(*bases.Date) bases.Date" }
+        },
+        "relative": { "status": "implemented" },
+        "isTruthy": { "status": "implemented" },
+        "static parseFromString": {
+          "status": "implemented",
+          "mapping": {
+            "ts": "static parseFromString(input: string): DateValue | null;",
+            "go": "func(input string) *bases.Date",
+            "symbol": "bases.ParseDate"
+          }
+        }
       }
     },
-    "RelativeDateValue": { "status": "planned" },
+    "RelativeDateValue": { "status": "implemented", "goType": "bases.RelativeDate", "kind": "data" },
     "DurationValue": {
+      "goType": "bases.Duration",
+      "kind": "data",
       "members": {
-        "toString": { "status": "planned" },
-        "isTruthy": { "status": "planned" },
-        "addToDate": { "status": "planned" },
-        "getMilliseconds": { "status": "planned" },
-        "static parseFromString": { "status": "planned" },
-        "static fromMilliseconds": { "status": "planned" }
+        "toString": { "status": "implemented" },
+        "isTruthy": { "status": "implemented" },
+        "addToDate": {
+          "status": "implemented",
+          "mapping": {
+            "ts": "addToDate(value: DateValue, subtract?: boolean): DateValue;",
+            "go": "func(*bases.Duration, bases.Date, bool) bases.Date"
+          }
+        },
+        "getMilliseconds": { "status": "implemented" },
+        "static parseFromString": {
+          "status": "implemented",
+          "mapping": {
+            "ts": "static parseFromString(input: string): DurationValue | null;",
+            "go": "func(input string) *bases.Duration",
+            "symbol": "bases.ParseDuration"
+          }
+        },
+        "static fromMilliseconds": {
+          "status": "implemented",
+          "mapping": {
+            "ts": "static fromMilliseconds(milliseconds: number): DurationValue;",
+            "go": "func(milliseconds float64) bases.Duration",
+            "symbol": "bases.DurationFromMilliseconds"
+          }
+        }
       }
     },
     "ListValue": {
+      "goType": "bases.List",
+      "kind": "data",
       "members": {
-        "toString": { "status": "planned" },
-        "isTruthy": { "status": "planned" },
-        "includes": { "status": "planned" },
-        "length": { "status": "planned" },
-        "get": { "status": "planned" },
-        "concat": { "status": "planned" },
-        "static type": { "status": "planned" }
+        "toString": { "status": "implemented" },
+        "isTruthy": { "status": "implemented" },
+        "includes": {
+          "status": "implemented",
+          "mapping": { "ts": "includes(value: Value): boolean;", "go": "func(*bases.List, obsidian.Value) bool" }
+        },
+        "length": {
+          "status": "implemented",
+          "mapping": { "ts": "length(): number;", "go": "func(*bases.List) int" }
+        },
+        "get": {
+          "status": "implemented",
+          "mapping": { "ts": "get(index: number): Value;", "go": "func(*bases.List, int) obsidian.Value" }
+        },
+        "concat": {
+          "status": "implemented",
+          "mapping": { "ts": "concat(other: ListValue): ListValue;", "go": "func(*bases.List, bases.List) bases.List" }
+        },
+        "static type": {
+          "status": "implemented",
+          "mapping": { "ts": "static type: string;", "go": "string", "symbol": "bases.ListType" }
+        }
       }
     },
     "ObjectValue": {
+      "goType": "bases.Object",
+      "kind": "data",
       "members": {
-        "toString": { "status": "planned" },
-        "isTruthy": { "status": "planned" },
-        "isEmpty": { "status": "planned" },
-        "get": { "status": "planned" },
-        "static type": { "status": "planned" }
+        "toString": { "status": "implemented" },
+        "isTruthy": { "status": "implemented" },
+        "isEmpty": { "status": "implemented" },
+        "get": {
+          "status": "implemented",
+          "mapping": { "ts": "get(key: string): Value | null;", "go": "func(*bases.Object, string) obsidian.Value" }
+        },
+        "static type": {
+          "status": "implemented",
+          "mapping": { "ts": "static type: string;", "go": "string", "symbol": "bases.ObjectType" }
+        }
       }
     },
     "FileValue": {
+      "goType": "bases.File",
+      "kind": "data",
       "members": {
-        "toString": { "status": "planned" },
-        "isTruthy": { "status": "planned" }
+        "toString": { "status": "implemented" },
+        "isTruthy": { "status": "implemented" }
       }
     },
     "RegExpValue": {
+      "goType": "bases.RegExp",
+      "kind": "data",
       "members": {
-        "toString": { "status": "planned" },
-        "isTruthy": { "status": "planned" }
+        "toString": { "status": "implemented" },
+        "isTruthy": { "status": "implemented" }
       }
     }
   },
   "functions": {
-    "parsePropertyId": { "status": "planned" }
+    "parsePropertyId": {
+      "status": "implemented",
+      "mapping": {
+        "ts": "export function parsePropertyId(propertyId: BasesPropertyId): BasesProperty;",
+        "go": "func(id string) module.BasesProperty"
+      }
+    }
   }
 }

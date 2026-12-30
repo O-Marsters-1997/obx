@@ -3,6 +3,7 @@
 package contract
 
 import (
+	"github.com/O-Marsters-1997/obx/internal/bases"
 	"github.com/O-Marsters-1997/obx/internal/module"
 	"github.com/O-Marsters-1997/obx/internal/obsidian"
 	"github.com/O-Marsters-1997/obx/internal/vault"
@@ -11,10 +12,54 @@ import (
 var _ obsidian.FileManager = (*vault.FileManager)(nil)
 var _ obsidian.MetadataCache = (*vault.MetadataCache)(nil)
 var _ obsidian.Vault = (*vault.Vault)(nil)
+var _ string = bases.BooleanType
+var _ func(*bases.Date) string = (*bases.Date).ToString
+var _ func(*bases.Date) bases.Date = (*bases.Date).DateOnly
+var _ func(*bases.Date) string = (*bases.Date).Relative
+var _ func(*bases.Date) bool = (*bases.Date).IsTruthy
+var _ func(input string) *bases.Date = bases.ParseDate
+var _ func(*bases.Duration) string = (*bases.Duration).ToString
+var _ func(*bases.Duration) bool = (*bases.Duration).IsTruthy
+var _ func(*bases.Duration, bases.Date, bool) bases.Date = (*bases.Duration).AddToDate
+var _ func(*bases.Duration) float64 = (*bases.Duration).GetMilliseconds
+var _ func(input string) *bases.Duration = bases.ParseDuration
+var _ func(milliseconds float64) bases.Duration = bases.DurationFromMilliseconds
+var _ func(*bases.File) string = (*bases.File).ToString
+var _ func(*bases.File) bool = (*bases.File).IsTruthy
+var _ func(input string) *bases.Link = bases.ParseLink
+var _ func(*bases.List) string = (*bases.List).ToString
+var _ func(*bases.List) bool = (*bases.List).IsTruthy
+var _ func(*bases.List, obsidian.Value) bool = (*bases.List).Includes
+var _ func(*bases.List) int = (*bases.List).Length
+var _ func(*bases.List, int) obsidian.Value = (*bases.List).Get
+var _ func(*bases.List, bases.List) bases.List = (*bases.List).Concat
+var _ string = bases.ListType
+var _ func(*bases.Null) string = (*bases.Null).ToString
+var _ func(*bases.Null) bool = (*bases.Null).IsTruthy
+var _ bases.Null = bases.Null{}
+var _ string = bases.NumberType
+var _ func(*bases.Object) string = (*bases.Object).ToString
+var _ func(*bases.Object) bool = (*bases.Object).IsTruthy
+var _ func(*bases.Object) bool = (*bases.Object).IsEmpty
+var _ func(*bases.Object, string) obsidian.Value = (*bases.Object).Get
+var _ string = bases.ObjectType
+var _ func(*bases.String) string = (*bases.String).ToString
+var _ func(*bases.String) bool = (*bases.String).IsTruthy
+var _ func(*bases.RegExp) string = (*bases.RegExp).ToString
+var _ func(*bases.RegExp) bool = (*bases.RegExp).IsTruthy
+var _ string = bases.StringType
 var _ = func(f *obsidian.TFile) string { return f.Path }
 var _ = func(f *obsidian.TFolder) string { return f.Path }
 var _ = func(f *obsidian.TFile) string { return f.Name }
 var _ = func(f *obsidian.TFolder) string { return f.Name }
 var _ = func(f *obsidian.TFile) string { return f.Basename }
 var _ = func(f *obsidian.TFile) string { return f.Extension }
+var _ func(*bases.Null) string = (*bases.Null).ToString
+var _ func(*bases.Null) bool = (*bases.Null).IsTruthy
+var _ func(*bases.Null, obsidian.Value) bool = (*bases.Null).Equals
+var _ func(*bases.Null, obsidian.Value) bool = (*bases.Null).LooseEquals
+var _ string = bases.ValueType
+var _ func(a, b obsidian.Value) bool = bases.Equals
+var _ func(a, b obsidian.Value) bool = bases.LooseEquals
 var _ func(linktext string) string = module.GetLinkpath
+var _ func(id string) module.BasesProperty = module.ParsePropertyId
