@@ -6,8 +6,8 @@ Every type, function and value is converted to Go in `internal/obsidian/upstream
 
 | Status | Members |
 | --- | --- |
-| implemented | 104 |
-| planned | 106 |
+| implemented | 148 |
+| planned | 62 |
 | needs-obsidian | 551 |
 | total | 761 |
 
@@ -22,7 +22,7 @@ Every type, function and value is converted to Go in `internal/obsidian/upstream
 | BasesQueryResult | 0 | 0 | 4 |
 | BasesView | 0 | 0 | 7 |
 | BasesViewConfig | 0 | 0 | 8 |
-| BooleanValue | 0 | 1 | 0 |
+| BooleanValue | 1 | 0 | 0 |
 | ButtonComponent | 0 | 0 | 12 |
 | CanvasData | 3 | 0 | 0 |
 | CanvasEdgeData | 10 | 0 | 0 |
@@ -37,11 +37,11 @@ Every type, function and value is converted to Go in `internal/obsidian/upstream
 | ConfirmationButton | 0 | 0 | 4 |
 | ConfirmationModal | 0 | 0 | 5 |
 | DataAdapter | 0 | 18 | 1 |
-| DateValue | 0 | 5 | 0 |
+| DateValue | 5 | 0 | 0 |
 | Debouncer | 3 | 0 | 0 |
 | DisplayValueComponent | 0 | 0 | 3 |
 | DropdownComponent | 0 | 0 | 7 |
-| DurationValue | 0 | 6 | 0 |
+| DurationValue | 6 | 0 | 0 |
 | EditableFileView (needs-obsidian) | 0 | 0 | 0 |
 | Editor | 0 | 0 | 32 |
 | EditorSuggest | 0 | 0 | 5 |
@@ -49,19 +49,19 @@ Every type, function and value is converted to Go in `internal/obsidian/upstream
 | ExtraButtonComponent | 0 | 0 | 5 |
 | FileManager | 3 | 4 | 1 |
 | FileSystemAdapter | 0 | 23 | 1 |
-| FileValue | 0 | 2 | 0 |
+| FileValue | 2 | 0 | 0 |
 | FileView | 0 | 0 | 11 |
 | FuzzySuggestModal | 0 | 0 | 6 |
-| HTMLValue (planned) | 0 | 0 | 0 |
+| HTMLValue (implemented) | 0 | 0 | 0 |
 | HistoryHandler | 0 | 0 | 2 |
 | HoverPopover | 0 | 0 | 2 |
 | ISuggestOwner | 0 | 0 | 2 |
-| IconValue (planned) | 0 | 0 | 0 |
-| ImageValue (planned) | 0 | 0 | 0 |
+| IconValue (implemented) | 0 | 0 | 0 |
+| ImageValue (implemented) | 0 | 0 | 0 |
 | ItemView | 0 | 0 | 2 |
 | Keymap | 0 | 0 | 4 |
-| LinkValue | 0 | 1 | 0 |
-| ListValue | 0 | 7 | 0 |
+| LinkValue | 1 | 0 | 0 |
+| ListValue | 7 | 0 | 0 |
 | MarkdownEditView | 0 | 0 | 9 |
 | MarkdownPostProcessor | 0 | 0 | 2 |
 | MarkdownPostProcessorContext | 0 | 0 | 5 |
@@ -77,19 +77,19 @@ Every type, function and value is converted to Go in `internal/obsidian/upstream
 | MetadataCache | 6 | 1 | 0 |
 | Modal | 0 | 0 | 15 |
 | MomentFormatComponent | 0 | 0 | 6 |
-| NotNullValue (planned) | 0 | 0 | 0 |
+| NotNullValue (implemented) | 0 | 0 | 0 |
 | Notice | 0 | 0 | 5 |
-| NullValue | 0 | 3 | 0 |
-| NumberValue | 0 | 1 | 0 |
-| ObjectValue | 0 | 5 | 0 |
+| NullValue | 3 | 0 | 0 |
+| NumberValue | 1 | 0 | 0 |
+| ObjectValue | 5 | 0 | 0 |
 | Plugin | 0 | 0 | 24 |
 | PluginSettingTab | 0 | 0 | 3 |
 | PopoverSuggest | 0 | 0 | 7 |
-| PrimitiveValue | 0 | 2 | 0 |
+| PrimitiveValue | 2 | 0 | 0 |
 | ProgressBarComponent | 0 | 0 | 2 |
 | QueryController (needs-obsidian) | 0 | 0 | 0 |
-| RegExpValue | 0 | 2 | 0 |
-| RelativeDateValue (planned) | 0 | 0 | 0 |
+| RegExpValue | 2 | 0 | 0 |
+| RelativeDateValue (implemented) | 0 | 0 | 0 |
 | RenderContext | 0 | 0 | 1 |
 | Scope | 0 | 0 | 2 |
 | SearchComponent | 0 | 0 | 2 |
@@ -100,20 +100,20 @@ Every type, function and value is converted to Go in `internal/obsidian/upstream
 | SettingPage | 0 | 0 | 6 |
 | SettingTab | 0 | 0 | 11 |
 | SliderComponent | 0 | 0 | 10 |
-| StringValue | 0 | 1 | 0 |
+| StringValue | 1 | 0 | 0 |
 | SuggestModal | 0 | 0 | 12 |
 | TAbstractFile | 4 | 0 | 0 |
 | TExternalFile | 0 | 0 | 1 |
 | TFile | 3 | 0 | 0 |
 | TFolder | 2 | 0 | 0 |
-| TagValue (planned) | 0 | 0 | 0 |
+| TagValue (implemented) | 0 | 0 | 0 |
 | Tasks | 0 | 0 | 4 |
 | TextAreaComponent (needs-obsidian) | 0 | 0 | 0 |
 | TextComponent (needs-obsidian) | 0 | 0 | 0 |
 | TextFileView | 0 | 0 | 8 |
 | ToggleComponent | 0 | 0 | 7 |
-| UrlValue (planned) | 0 | 0 | 0 |
-| Value | 0 | 7 | 1 |
+| UrlValue (implemented) | 0 | 0 | 0 |
+| Value | 7 | 0 | 1 |
 | ValueComponent | 0 | 0 | 3 |
 | Vault | 25 | 3 | 1 |
 | View | 0 | 0 | 17 |
@@ -232,7 +232,7 @@ Every type, function and value is converted to Go in `internal/obsidian/upstream
 
 | Member | Status |
 | --- | --- |
-| `static type` | planned |
+| `static type` | implemented |
 
 ## ButtonComponent
 
@@ -417,11 +417,11 @@ Every type, function and value is converted to Go in `internal/obsidian/upstream
 
 | Member | Status |
 | --- | --- |
-| `toString` | planned |
-| `dateOnly` | planned |
-| `relative` | planned |
-| `isTruthy` | planned |
-| `static parseFromString` | planned |
+| `toString` | implemented |
+| `dateOnly` | implemented |
+| `relative` | implemented |
+| `isTruthy` | implemented |
+| `static parseFromString` | implemented |
 
 ## Debouncer
 
@@ -455,12 +455,12 @@ Every type, function and value is converted to Go in `internal/obsidian/upstream
 
 | Member | Status |
 | --- | --- |
-| `toString` | planned |
-| `isTruthy` | planned |
-| `addToDate` | planned |
-| `getMilliseconds` | planned |
-| `static parseFromString` | planned |
-| `static fromMilliseconds` | planned |
+| `toString` | implemented |
+| `isTruthy` | implemented |
+| `addToDate` | implemented |
+| `getMilliseconds` | implemented |
+| `static parseFromString` | implemented |
+| `static fromMilliseconds` | implemented |
 
 ## Editor
 
@@ -575,8 +575,8 @@ Every type, function and value is converted to Go in `internal/obsidian/upstream
 
 | Member | Status |
 | --- | --- |
-| `toString` | planned |
-| `isTruthy` | planned |
+| `toString` | implemented |
+| `isTruthy` | implemented |
 
 ## FileView
 
@@ -646,19 +646,19 @@ Every type, function and value is converted to Go in `internal/obsidian/upstream
 
 | Member | Status |
 | --- | --- |
-| `static parseFromString` | planned: Go reads the vault, not the app |
+| `static parseFromString` | implemented: takes no app or source path: the link is kept as written, not resolved |
 
 ## ListValue
 
 | Member | Status |
 | --- | --- |
-| `toString` | planned |
-| `isTruthy` | planned |
-| `includes` | planned |
-| `length` | planned |
-| `get` | planned |
-| `concat` | planned |
-| `static type` | planned |
+| `toString` | implemented |
+| `isTruthy` | implemented |
+| `includes` | implemented |
+| `length` | implemented |
+| `get` | implemented |
+| `concat` | implemented |
+| `static type` | implemented |
 
 ## MarkdownEditView
 
@@ -839,25 +839,25 @@ Every type, function and value is converted to Go in `internal/obsidian/upstream
 
 | Member | Status |
 | --- | --- |
-| `toString` | planned |
-| `isTruthy` | planned |
-| `static value` | planned |
+| `toString` | implemented |
+| `isTruthy` | implemented |
+| `static value` | implemented |
 
 ## NumberValue
 
 | Member | Status |
 | --- | --- |
-| `static type` | planned |
+| `static type` | implemented |
 
 ## ObjectValue
 
 | Member | Status |
 | --- | --- |
-| `toString` | planned |
-| `isTruthy` | planned |
-| `isEmpty` | planned |
-| `get` | planned |
-| `static type` | planned |
+| `toString` | implemented |
+| `isTruthy` | implemented |
+| `isEmpty` | implemented |
+| `get` | implemented |
+| `static type` | implemented |
 
 ## Plugin
 
@@ -912,8 +912,8 @@ Every type, function and value is converted to Go in `internal/obsidian/upstream
 
 | Member | Status |
 | --- | --- |
-| `toString` | planned |
-| `isTruthy` | planned |
+| `toString` | implemented |
+| `isTruthy` | implemented |
 
 ## ProgressBarComponent
 
@@ -926,8 +926,8 @@ Every type, function and value is converted to Go in `internal/obsidian/upstream
 
 | Member | Status |
 | --- | --- |
-| `toString` | planned |
-| `isTruthy` | planned |
+| `toString` | implemented |
+| `isTruthy` | implemented |
 
 ## RenderContext
 
@@ -1055,7 +1055,7 @@ Every type, function and value is converted to Go in `internal/obsidian/upstream
 
 | Member | Status |
 | --- | --- |
-| `static type` | planned |
+| `static type` | implemented |
 
 ## SuggestModal
 
@@ -1142,14 +1142,14 @@ Every type, function and value is converted to Go in `internal/obsidian/upstream
 
 | Member | Status |
 | --- | --- |
-| `toString` | planned |
-| `isTruthy` | planned |
-| `equals` | planned |
-| `looseEquals` | planned |
+| `toString` | implemented |
+| `isTruthy` | implemented |
+| `equals` | implemented |
+| `looseEquals` | implemented |
 | `renderTo` | needs-obsidian: draws into an HTML element |
-| `static type` | planned |
-| `static equals` | planned |
-| `static looseEquals` | planned |
+| `static type` | implemented |
+| `static equals` | implemented |
+| `static looseEquals` | implemented |
 
 ## ValueComponent
 
@@ -1384,7 +1384,7 @@ Every type, function and value is converted to Go in `internal/obsidian/upstream
 | `parseFrontMatterStringArray` | implemented |
 | `parseFrontMatterTags` | implemented |
 | `parseLinktext` | implemented |
-| `parsePropertyId` | planned |
+| `parsePropertyId` | implemented |
 | `parseYaml` | implemented |
 | `prepareFuzzySearch` | implemented: ignores case and Latin accents; scores are obx's own, not Obsidian's |
 | `prepareSimpleSearch` | implemented |
@@ -1437,10 +1437,10 @@ A data type takes the strongest status of the members that use it.
 | `BasesOption` | needs-obsidian |
 | `BasesOptionGroup` | needs-obsidian |
 | `BasesOptions` | needs-obsidian |
-| `BasesProperty` | planned |
-| `BasesPropertyId` | planned |
+| `BasesProperty` | implemented |
+| `BasesPropertyId` | implemented |
 | `BasesPropertyOption` | needs-obsidian |
-| `BasesPropertyType` | planned |
+| `BasesPropertyType` | implemented |
 | `BasesSliderOption` | needs-obsidian |
 | `BasesSortConfig` | needs-obsidian |
 | `BasesTextOption` | needs-obsidian |
