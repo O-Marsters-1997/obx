@@ -1,6 +1,7 @@
 package vault
 
 import (
+	"cmp"
 	"fmt"
 	"io/fs"
 	"maps"
@@ -33,11 +34,12 @@ func Open(dir string) (*App, error) {
 		return nil, fmt.Errorf("open vault: %w", err)
 	}
 	x := &index{root: root, name: filepath.Base(abs)}
+	x.vault = &Vault{x}
 	if err := x.scan(); err != nil {
 		return nil, closeAfter(root, err)
 	}
 	return &App{
-		Vault:         &Vault{x},
+		Vault:         x.vault,
 		MetadataCache: &MetadataCache{x},
 		FileManager:   &FileManager{x},
 		index:         x,
@@ -51,15 +53,20 @@ func (a *App) Close() error {
 type index struct {
 	root    *os.Root
 	name    string
+	vault   *Vault
 	files   map[string]*obsidian.TFile
 	folders map[string]*obsidian.TFolder
 	notes   map[string]*note.Note
 	links   links.Resolver
 }
 
+type entry struct {
+	path string
+	info fs.FileInfo
+}
+
 func (x *index) scan() error {
-	files := map[string]*obsidian.TFile{}
-	folders := map[string]*obsidian.TFolder{"/": {Path: "/"}}
+	var entries []entry
 	notes := map[string]*note.Note{}
 	err := fs.WalkDir(x.root.FS(), ".", func(p string, d fs.DirEntry, err error) error {
 		if err != nil {
@@ -74,15 +81,15 @@ func (x *index) scan() error {
 			}
 			return nil
 		}
-		if d.IsDir() {
-			folders[p] = &obsidian.TFolder{Path: p, Name: d.Name()}
+		if !d.IsDir() && !d.Type().IsRegular() {
 			return nil
 		}
-		if !d.Type().IsRegular() {
-			return nil
+		info, err := d.Info()
+		if err != nil {
+			return err
 		}
-		files[p] = newFile(p)
-		if !links.IsMarkdown(p) {
+		entries = append(entries, entry{p, info})
+		if d.IsDir() || !links.IsMarkdown(p) {
 			return nil
 		}
 		data, err := x.root.ReadFile(p)
@@ -95,9 +102,48 @@ func (x *index) scan() error {
 	if err != nil {
 		return fmt.Errorf("scan vault: %w", err)
 	}
-	x.files, x.folders, x.notes = files, folders, notes
-	x.links = links.NewResolver(maps.Keys(files))
+	x.load(entries)
+	x.notes = notes
+	x.links = links.NewResolver(maps.Keys(x.files))
 	return nil
+}
+
+func (x *index) load(entries []entry) {
+	root := cmp.Or(x.folders["/"], &obsidian.TFolder{})
+	root.AbstractFile, root.Children = obsidian.AbstractFile{Vault: x.vault, Path: "/"}, nil
+	files := map[string]*obsidian.TFile{}
+	folders := map[string]*obsidian.TFolder{"/": root}
+	for _, e := range entries {
+		parent := root
+		if dir := path.Dir(e.path); dir != "." {
+			parent = folders[dir]
+		}
+		base := obsidian.AbstractFile{Vault: x.vault, Path: e.path, Name: e.info.Name(), Parent: parent}
+		if e.info.IsDir() {
+			f := cmp.Or(x.folders[e.path], &obsidian.TFolder{})
+			f.AbstractFile, f.Children = base, nil
+			folders[e.path] = f
+			parent.Children = append(parent.Children, f)
+			continue
+		}
+		f := cmp.Or(x.files[e.path], &obsidian.TFile{})
+		f.AbstractFile = base
+		setNameParts(f)
+		f.Stat = obsidian.FileStats{
+			Ctime: birthTime(filepath.Join(x.root.Name(), e.path), e.info).UnixMilli(),
+			Mtime: e.info.ModTime().UnixMilli(),
+			Size:  e.info.Size(),
+		}
+		files[e.path] = f
+		parent.Children = append(parent.Children, f)
+	}
+	x.files, x.folders = files, folders
+}
+
+func setNameParts(f *obsidian.TFile) {
+	f.Name = path.Base(f.Path)
+	ext := path.Ext(f.Name)
+	f.Basename, f.Extension = strings.TrimSuffix(f.Name, ext), strings.TrimPrefix(ext, ".")
 }
 
 func (x *index) notePaths() []string {
@@ -110,15 +156,4 @@ func (x *index) filesAt(paths []string) []*obsidian.TFile {
 		out = append(out, x.files[p])
 	}
 	return out
-}
-
-func newFile(p string) *obsidian.TFile {
-	name := path.Base(p)
-	ext := path.Ext(name)
-	return &obsidian.TFile{
-		Path:      p,
-		Name:      name,
-		Basename:  strings.TrimSuffix(name, ext),
-		Extension: strings.TrimPrefix(ext, "."),
-	}
 }

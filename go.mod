@@ -8,9 +8,7 @@ require (
 	github.com/urfave/cli/v3 v3.17.1
 	github.com/yuin/goldmark v1.8.8
 	go.yaml.in/yaml/v3 v3.0.6
+	golang.org/x/sys v0.26.0
 )
 
-require (
-	golang.org/x/sys v0.26.0 // indirect
-	golang.org/x/tools v0.26.0 // indirect
-)
+require golang.org/x/tools v0.26.0 // indirect

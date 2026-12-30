@@ -11,10 +11,17 @@ import (
 var _ obsidian.FileManager = (*vault.FileManager)(nil)
 var _ obsidian.MetadataCache = (*vault.MetadataCache)(nil)
 var _ obsidian.Vault = (*vault.Vault)(nil)
+var _ obsidian.Vault = new(obsidian.TFile).Vault
 var _ = func(f *obsidian.TFile) string { return f.Path }
 var _ = func(f *obsidian.TFolder) string { return f.Path }
 var _ = func(f *obsidian.TFile) string { return f.Name }
 var _ = func(f *obsidian.TFolder) string { return f.Name }
+var _ = func(f *obsidian.TFile) *obsidian.TFolder { return f.Parent }
+var _ = func(f *obsidian.TFolder) *obsidian.TFolder { return f.Parent }
+var _ = func(f *obsidian.TFile) obsidian.FileStats { return f.Stat }
 var _ = func(f *obsidian.TFile) string { return f.Basename }
 var _ = func(f *obsidian.TFile) string { return f.Extension }
+var _ = func(f *obsidian.TFolder) []obsidian.TAbstractFile { return f.Children }
+var _ func(*obsidian.TFolder) bool = (*obsidian.TFolder).IsRoot
+var _ func(*obsidian.TFolder, func(obsidian.TAbstractFile)) = vault.RecurseChildren
 var _ func(linktext string) string = module.GetLinkpath
