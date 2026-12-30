@@ -8,6 +8,9 @@ The scripts in `scripts/contract` read `obsidian.d.ts` from the pinned `obsidian
 | `bun run test` | Checks that those files are current, that every exported type converts, and that upstream changes fail where they should |
 | `bun run coverage` | Runs the Go tests and fails if any implemented method is never called |
 | `bun run typecheck` | Type-checks the scripts |
+| `bun run upgrade:check [version]` | Reports what changed from the accepted version to `version` (default latest). Downloads both packages outside the repo and writes nothing in it |
+
+The report has three groups. `Breaks obx` is an implemented Member, or a type one uses, that was removed or changed (a new overload of it counts), with where it is implemented. `Update to match` is everything else that was added, removed, changed or deprecated. `Read this` is the changelog entries in between. It compares `obsidian.d.ts`, `canvas.d.ts` and `CHANGELOG.md`, not `publish.d.ts`. `bun run test` downloads 1.14.4 and 1.16.0, so it needs the network.
 
 | Generated file | What it holds |
 | --- | --- |
