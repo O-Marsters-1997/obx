@@ -3,6 +3,8 @@
 package contract
 
 import (
+	"encoding/json"
+	"github.com/O-Marsters-1997/obx/internal/canvas"
 	"github.com/O-Marsters-1997/obx/internal/module"
 	"github.com/O-Marsters-1997/obx/internal/obsidian"
 	"github.com/O-Marsters-1997/obx/internal/vault"
@@ -31,6 +33,37 @@ var _ func(*obsidian.TFolder, func(obsidian.TAbstractFile)) = vault.RecurseChild
 var _ func(module.Debouncer[int], int) = module.Debouncer[int].Call
 var _ func(module.Debouncer[int]) = module.Debouncer[int].Cancel
 var _ func(module.Debouncer[int]) = module.Debouncer[int].Run
+var _ []canvas.Node = canvas.Canvas{}.Nodes
+var _ []canvas.Edge = canvas.Canvas{}.Edges
+var _ map[string]json.RawMessage = canvas.Canvas{}.Extra
+var _ string = canvas.Node{}.ID
+var _ = func(f *canvas.Node) float64 { return f.X }
+var _ = func(f *canvas.Node) float64 { return f.Y }
+var _ = func(f *canvas.Node) float64 { return f.Width }
+var _ = func(f *canvas.Node) float64 { return f.Height }
+var _ *string = canvas.Node{}.Color
+var _ map[string]json.RawMessage = canvas.Node{}.Extra
+var _ canvas.NodeType = canvas.Node{}.Type
+var _ *string = canvas.Node{}.File
+var _ = func(f *canvas.Node) *string { return f.Subpath }
+var _ canvas.NodeType = canvas.Node{}.Type
+var _ *string = canvas.Node{}.Text
+var _ canvas.NodeType = canvas.Node{}.Type
+var _ *string = canvas.Node{}.URL
+var _ canvas.NodeType = canvas.Node{}.Type
+var _ = func(f *canvas.Node) *string { return f.Label }
+var _ = func(f *canvas.Node) *string { return f.Background }
+var _ *string = canvas.Node{}.BackgroundStyle
+var _ string = canvas.Edge{}.ID
+var _ = func(f *canvas.Edge) string { return f.FromNode }
+var _ *string = canvas.Edge{}.FromSide
+var _ *string = canvas.Edge{}.FromEnd
+var _ = func(f *canvas.Edge) string { return f.ToNode }
+var _ *string = canvas.Edge{}.ToSide
+var _ *string = canvas.Edge{}.ToEnd
+var _ *string = canvas.Edge{}.Color
+var _ = func(f *canvas.Edge) *string { return f.Label }
+var _ map[string]json.RawMessage = canvas.Edge{}.Extra
 var _ func(buffer []byte) string = module.ArrayBufferToBase64
 var _ func(data []byte) string = module.ArrayBufferToHex
 var _ func(base64 string) []byte = module.Base64ToArrayBuffer
