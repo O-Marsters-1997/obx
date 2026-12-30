@@ -19,7 +19,12 @@ const mockVault = "testdata/vault"
 
 func open(t *testing.T, dir string) *vault.App {
 	t.Helper()
-	app, err := vault.Open(dir)
+	return openWithTrash(t, dir, &fakeTrash{})
+}
+
+func openWithTrash(t *testing.T, dir string, trash vault.SystemTrash) *vault.App {
+	t.Helper()
+	app, err := vault.Open(dir, &vault.Options{SystemTrash: trash})
 	if err != nil {
 		t.Fatalf("Open(%q): %v", dir, err)
 	}
@@ -42,6 +47,12 @@ func openCopy(t *testing.T) (*vault.App, string) {
 
 func openFiles(t *testing.T, files map[string]string) (*vault.App, string) {
 	t.Helper()
+	dir := writeFiles(t, files)
+	return open(t, dir), dir
+}
+
+func writeFiles(t *testing.T, files map[string]string) string {
+	t.Helper()
 	dir := t.TempDir()
 	for name, content := range files {
 		p := filepath.Join(dir, name)
@@ -52,7 +63,7 @@ func openFiles(t *testing.T, files map[string]string) (*vault.App, string) {
 			t.Fatal(err)
 		}
 	}
-	return open(t, dir), dir
+	return dir
 }
 
 func snapshot(t *testing.T, dir string) map[string]string {

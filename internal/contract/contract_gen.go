@@ -26,6 +26,7 @@ var _ = func(f *obsidian.TFile) string { return f.Basename }
 var _ = func(f *obsidian.TFile) string { return f.Extension }
 var _ = func(f *obsidian.TFolder) []obsidian.TAbstractFile { return f.Children }
 var _ func(*obsidian.TFolder) bool = (*obsidian.TFolder).IsRoot
+var _ func(*vault.Vault, obsidian.TAbstractFile, string) (obsidian.TAbstractFile, error) = (*vault.Vault).Copy
 var _ func(*obsidian.TFolder, func(obsidian.TAbstractFile)) = vault.RecurseChildren
 var _ func(module.Debouncer[int], int) = module.Debouncer[int].Call
 var _ func(module.Debouncer[int]) = module.Debouncer[int].Cancel
