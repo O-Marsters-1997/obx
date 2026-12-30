@@ -29,7 +29,9 @@ func TestHtmlToMarkdown(t *testing.T) {
 		{"rule", "<p>a</p><hr><p>b</p>", "a\n\n---\n\nb"},
 		{"text that looks like Markdown", "<p># a *b* [c]</p><p>1. d</p>", "\\# a \\*b\\* \\[c\\]\n\n1\\. d"},
 		{"scripts and comments dropped", "<style>p{}</style><!-- c --><script>x()</script><p>a</p>", "a"},
-		{"plain text", "just text", "just text"},
+		{"paragraphs inside an inline wrapper", "<b><p>a</p><p>b</p></b>", "a\n\nb"},
+		{"stray content in a list", "<ul><div>a</div><li>b</li></ul>", "a\n- b"},
+		{"plain text","just text", "just text"},
 		{"empty", "", ""},
 	}
 	for _, tt := range tests {

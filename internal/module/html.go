@@ -56,8 +56,11 @@ func isBlock(n *html.Node) bool {
 		atom.H5, atom.H6, atom.Header, atom.Hr, atom.Html, atom.Li, atom.Main, atom.Nav, atom.Ol, atom.P, atom.Pre,
 		atom.Section, atom.Summary, atom.Table, atom.Ul:
 		return true
+	case atom.A:
+		return false
+	default:
+		return slices.ContainsFunc(slices.Collect(n.ChildNodes()), isBlock)
 	}
-	return false
 }
 
 func block(n *html.Node) []string {
@@ -107,6 +110,10 @@ func list(n *html.Node) string {
 			items = append(items, item(marker, c))
 		case atom.Ul, atom.Ol:
 			items = append(items, "  "+indent("  ", list(c)))
+		default:
+			if text := paragraph(inline(c)); text != "" {
+				items = append(items, text)
+			}
 		}
 	}
 	return strings.Join(items, "\n")
@@ -126,7 +133,6 @@ func item(marker string, n *html.Node) string {
 	return strings.TrimRight(marker+indent(strings.Repeat(" ", len(marker)), body.String()), " ")
 }
 
-// indent pads every line after the first that is not empty.
 func indent(pad, text string) string {
 	lines := strings.Split(text, "\n")
 	for i := 1; i < len(lines); i++ {
@@ -226,6 +232,7 @@ func inline(n *html.Node) string {
 		return escaper.Replace(spaces.ReplaceAllString(n.Data, " "))
 	case html.CommentNode, html.DoctypeNode:
 		return ""
+	default:
 	}
 	switch n.DataAtom {
 	case atom.Head, atom.Script, atom.Style, atom.Template, atom.Noscript:
@@ -248,6 +255,7 @@ func inline(n *html.Node) string {
 		if src := attr(n, "src"); src != "" {
 			return "![" + escaper.Replace(attr(n, "alt")) + "](" + destination(src) + ")"
 		}
+	default:
 	}
 	return children(n)
 }
