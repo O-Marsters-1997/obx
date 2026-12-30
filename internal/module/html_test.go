@@ -38,7 +38,9 @@ func TestHtmlToMarkdown(t *testing.T) {
 		{"tildes and entities escaped", "<p>~~~</p><p>&amp;copy; &amp; co</p>", "\\~\\~\\~\n\n\\&copy; & co"},
 		{"heading ending in a hash", "<h1>C #</h1>", "# C \\#"},
 		{"blank lines inside emphasis", "<em>a<br><br>b</em>", "*a\nb*"},
-		{"pipe line outside a table", "<p>|a|</p>", "\\|a|"},
+		{"spaced blank lines inside emphasis", "<em>a<br>\n<br>b</em>", "*a\nb*"},
+		{"leading pipe in a cell escaped once", "<table><tr><th>|a</th></tr></table>", "| \\|a |\n| --- |"},
+		{"pipe line outside a table","<p>|a|</p>", "\\|a|"},
 		{"list directly under an ordered list", "<ol><li>a</li><ul><li>b</li></ul></ol>", "1. a\n   - b"},
 		{"too deep to parse", strings.Repeat("<div>", 600), strings.Repeat("<div>", 600)},
 	}

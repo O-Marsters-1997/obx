@@ -17,9 +17,10 @@ var (
 	numbered   = regexp.MustCompile(`^(\d+)([.)])( |$)`)
 	leading    = regexp.MustCompile(`^[#>+=|-]`)
 	entity     = regexp.MustCompile(`&(#?\w+;)`)
-	blankLines = regexp.MustCompile(`\n{2,}`)
+	blankLines = regexp.MustCompile(`\n[ \n]*\n`)
 	escaper    = strings.NewReplacer(`\`, `\\`, "`", "\\`", `*`, `\*`, `_`, `\_`, `~`, `\~`,
 		`[`, `\[`, `]`, `\]`, `<`, `\<`)
+	cellPipes = strings.NewReplacer(`\\`, `\\`, `\|`, `\|`, `|`, `\|`)
 )
 
 func HtmlToMarkdown(source string) string {
@@ -187,7 +188,7 @@ func table(n *html.Node) []string {
 				for cell := range c.ChildNodes() {
 					if cell.DataAtom == atom.Td || cell.DataAtom == atom.Th {
 						text := strings.Join(strings.Fields(strings.Join(blocks(cell), " ")), " ")
-						row = append(row, strings.ReplaceAll(text, "|", `\|`))
+						row = append(row, cellPipes.Replace(text))
 					}
 				}
 				rows = append(rows, row)
