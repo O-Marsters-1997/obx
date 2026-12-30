@@ -64,21 +64,41 @@ func TestParse(t *testing.T) {
 		}
 	})
 
-	for name, data := range map[string]string{
-		"not JSON":         `{`,
-		"not an object":    `[]`,
-		"nodes not a list": `{"nodes":{}}`,
-		"node not object":  `{"nodes":[1]}`,
-		"field type":       `{"nodes":[{"x":"left"}]}`,
-		"edge field type":  `{"edges":[{"id":1}]}`,
-	} {
-		t.Run(name, func(t *testing.T) {
+	rejected := []struct{ name, data string }{
+		{"not JSON", `{`},
+		{"not an object", `[]`},
+		{"nodes not a list", `{"nodes":{}}`},
+		{"node not an object", `{"nodes":[1]}`},
+		{"null node", `{"nodes":[null]}`},
+		{"field of the wrong type", `{"nodes":[{"id":"a","type":"text","x":"left"}]}`},
+		{"edge field of the wrong type", `{"edges":[{"id":1}]}`},
+		{"node without a type", `{"nodes":[{"id":"a","x":0,"y":0,"width":1,"height":1}]}`},
+		{"node with a null position", `{"nodes":[{"id":"a","type":"text","x":null,"y":0,"width":1,"height":1}]}`},
+		{"edge without its ends", `{"edges":[{"id":"e"}]}`},
+	}
+	for _, tt := range rejected {
+		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
-			if _, err := canvas.Parse([]byte(data)); err == nil {
-				t.Errorf("Parse(%q) succeeded, want error", data)
+			if _, err := canvas.Parse([]byte(tt.data)); err == nil {
+				t.Errorf("Parse(%q) succeeded, want error", tt.data)
 			}
 		})
 	}
+}
+
+func FuzzParse(f *testing.F) {
+	f.Add([]byte(board))
+	f.Add([]byte(`{"nodes":null,"edges":[],"a":{"b":null}}`))
+	f.Fuzz(func(t *testing.T, data []byte) {
+		c, err := canvas.Parse(data)
+		if err != nil {
+			return
+		}
+		first := encode(t, c)
+		if second := encode(t, parse(t, first)); second != first {
+			t.Errorf("Encode(Parse(%q)) = %q, want it unchanged", first, second)
+		}
+	})
 }
 
 func TestCanvas_Encode(t *testing.T) {
@@ -101,15 +121,16 @@ func TestCanvas_Encode(t *testing.T) {
 		}
 	})
 
-	for name, data := range map[string]string{
-		"empty object": `{}`,
-		"empty lists":  "{\n\t\"nodes\":[],\n\t\"edges\":[]\n}",
-		"null lists":   "{\n\t\"edges\":null,\n\t\"nodes\":null\n}",
-	} {
-		t.Run(name, func(t *testing.T) {
+	unchanged := []struct{ name, data string }{
+		{"empty object", `{}`},
+		{"empty lists", "{\n\t\"nodes\":[],\n\t\"edges\":[]\n}"},
+		{"null lists", "{\n\t\"edges\":null,\n\t\"nodes\":null\n}"},
+	}
+	for _, tt := range unchanged {
+		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
-			if got := encode(t, parse(t, data)); got != data {
-				t.Errorf("Encode() = %q, want %q", got, data)
+			if got := encode(t, parse(t, tt.data)); got != tt.data {
+				t.Errorf("Encode() = %q, want %q", got, tt.data)
 			}
 		})
 	}

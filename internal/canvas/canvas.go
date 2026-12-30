@@ -1,4 +1,3 @@
-// Package canvas reads and writes Obsidian's .canvas files.
 package canvas
 
 import (
@@ -10,17 +9,14 @@ import (
 	"strings"
 )
 
-// Canvas is the content of a .canvas file.
 type Canvas struct {
 	Nodes []Node
 	Edges []Edge
 	Extra map[string]json.RawMessage
 }
 
-// NodeType says which of the type-specific fields of a Node apply.
 type NodeType string
 
-// The node types Obsidian has.
 const (
 	NodeFile  NodeType = "file"
 	NodeText  NodeType = "text"
@@ -43,7 +39,6 @@ type Node struct {
 	Extra               map[string]json.RawMessage
 }
 
-// Edge joins two nodes.
 type Edge struct {
 	ID               string
 	FromNode, ToNode string
@@ -53,7 +48,6 @@ type Edge struct {
 	Extra            map[string]json.RawMessage
 }
 
-// Parse reads the content of a .canvas file. Empty content is an empty canvas.
 func Parse(data []byte) (*Canvas, error) {
 	c := &Canvas{}
 	if len(bytes.TrimSpace(data)) == 0 {
@@ -74,8 +68,6 @@ func Parse(data []byte) (*Canvas, error) {
 	return c, nil
 }
 
-// Encode writes the canvas with one node or edge to a line, so that changing one
-// changes only its line.
 func (c *Canvas) Encode() ([]byte, error) {
 	var members []string
 	nodes, err := encodeList("nodes", c.Nodes, (*Node).fields, func(n *Node) map[string]json.RawMessage { return n.Extra })
@@ -146,7 +138,9 @@ func parseNode(obj map[string]json.RawMessage) (Node, error) {
 	if err := decode(obj, []field{{key: "type", ptr: &n.Type}}); err != nil {
 		return n, err
 	}
-	fields := slices.DeleteFunc(n.fields(), func(f field) bool { return f.only != "" && f.only != n.Type })
+	fields := slices.DeleteFunc(n.fields(), func(f field) bool {
+		return f.key == "type" || (f.only != "" && f.only != n.Type)
+	})
 	err := decode(obj, fields)
 	n.Extra = rest(obj)
 	return n, err
@@ -159,11 +153,13 @@ func parseEdge(obj map[string]json.RawMessage) (Edge, error) {
 	return e, err
 }
 
-// decode moves the fields it finds out of obj. A null stays in obj so it is written back.
 func decode(obj map[string]json.RawMessage, fields []field) error {
 	for _, f := range fields {
 		raw, ok := obj[f.key]
 		if !ok || string(raw) == "null" {
+			if _, optional := f.ptr.(**string); !optional {
+				return fmt.Errorf("field %q is required", f.key)
+			}
 			continue
 		}
 		if err := json.Unmarshal(raw, f.ptr); err != nil {
@@ -223,7 +219,6 @@ func encodeList[T any](
 	return `"` + key + `":[` + strings.Join(lines, ",") + "\n\t]", nil
 }
 
-// encodeMembers writes the set fields, then the extra keys in order, as "key":value.
 func encodeMembers(fields []field, extra map[string]json.RawMessage, written map[string]bool) ([]string, error) {
 	if written == nil {
 		written = map[string]bool{}
