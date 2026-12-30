@@ -85,7 +85,7 @@ func inVault(args int, fn func(run) error) cli.ActionFunc {
 		if dir == "" {
 			return errors.New("no vault: pass --vault FOLDER or set OBX_VAULT")
 		}
-		app, err := vault.Open(dir)
+		app, err := vault.Open(dir, nil)
 		if err != nil {
 			return err
 		}

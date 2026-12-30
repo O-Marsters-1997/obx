@@ -24,7 +24,11 @@ type App struct {
 	index *index
 }
 
-func Open(dir string) (*App, error) {
+type Options struct {
+	SystemTrash SystemTrash // nil uses the operating system's
+}
+
+func Open(dir string, options *Options) (*App, error) {
 	abs, err := filepath.Abs(dir)
 	if err != nil {
 		return nil, fmt.Errorf("resolve vault path: %w", err)
@@ -33,7 +37,10 @@ func Open(dir string) (*App, error) {
 	if err != nil {
 		return nil, fmt.Errorf("open vault: %w", err)
 	}
-	x := &index{root: root, name: filepath.Base(abs)}
+	x := &index{root: root, name: filepath.Base(abs), system: osTrash{}}
+	if options != nil && options.SystemTrash != nil {
+		x.system = options.SystemTrash
+	}
 	x.vault = &Vault{x}
 	if err := x.scan(); err != nil {
 		return nil, closeAfter(root, err)
@@ -58,6 +65,7 @@ type index struct {
 	folders map[string]*obsidian.TFolder
 	notes   map[string]*note.Note
 	links   links.Resolver
+	system  SystemTrash
 }
 
 type entry struct {

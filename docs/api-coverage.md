@@ -6,8 +6,8 @@ Every type, function and value is converted to Go in `internal/obsidian/upstream
 
 | Status | Members |
 | --- | --- |
-| implemented | 45 |
-| planned | 134 |
+| implemented | 55 |
+| planned | 124 |
 | needs-obsidian | 551 |
 | total | 730 |
 
@@ -40,7 +40,7 @@ Every type, function and value is converted to Go in `internal/obsidian/upstream
 | EditorSuggest | 0 | 0 | 5 |
 | Events | 0 | 5 | 0 |
 | ExtraButtonComponent | 0 | 0 | 5 |
-| FileManager | 2 | 5 | 1 |
+| FileManager | 3 | 4 | 1 |
 | FileSystemAdapter | 0 | 23 | 1 |
 | FileValue | 0 | 2 | 0 |
 | FileView | 0 | 0 | 11 |
@@ -108,7 +108,7 @@ Every type, function and value is converted to Go in `internal/obsidian/upstream
 | UrlValue (planned) | 0 | 0 | 0 |
 | Value | 0 | 7 | 1 |
 | ValueComponent | 0 | 0 | 3 |
-| Vault | 16 | 12 | 1 |
+| Vault | 25 | 3 | 1 |
 | View | 0 | 0 | 17 |
 | Workspace | 0 | 0 | 40 |
 | WorkspaceContainer | 0 | 0 | 2 |
@@ -464,7 +464,7 @@ Every type, function and value is converted to Go in `internal/obsidian/upstream
 | `createNewNote` | planned |
 | `renameFile` | implemented |
 | `promptForDeletion` | needs-obsidian: needs a window |
-| `trashFile` | planned |
+| `trashFile` | implemented |
 | `generateMarkdownLink` | planned |
 | `processFrontMatter` | implemented |
 | `getAvailablePathForAttachment` | planned |
@@ -1098,21 +1098,21 @@ Every type, function and value is converted to Go in `internal/obsidian/upstream
 | `getAbstractFileByPath` | implemented |
 | `getRoot` | implemented |
 | `create` | implemented |
-| `createBinary` | planned |
-| `createFolder` | planned |
+| `createBinary` | implemented |
+| `createFolder` | implemented |
 | `read` | implemented |
-| `cachedRead` | planned |
+| `cachedRead` | implemented |
 | `readBinary` | implemented |
 | `getResourcePath` | needs-obsidian: returns a URL for Obsidian's own window |
-| `delete` | planned |
-| `trash` | planned |
+| `delete` | implemented |
+| `trash` | implemented |
 | `rename` | implemented |
 | `modify` | implemented |
-| `modifyBinary` | planned |
-| `append` | planned |
-| `appendBinary` | planned |
+| `modifyBinary` | implemented |
+| `append` | implemented |
+| `appendBinary` | implemented |
 | `process` | implemented |
-| `copy` | planned |
+| `copy` | implemented |
 | `getAllLoadedFiles` | implemented |
 | `getAllFolders` | implemented |
 | `getMarkdownFiles` | implemented |
