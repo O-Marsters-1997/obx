@@ -17,4 +17,4 @@ check-conflicts:
         echo "error: branch has conflicts with origin/main" >&2 && exit 1
     fi
 
-ci: check-conflicts
+ci: check-conflicts build test test-e2e test-contract notice
