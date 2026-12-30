@@ -47,11 +47,6 @@ type FileStats struct {
 	Size  int64
 }
 
-type DataWriteOptions struct {
-	Ctime *int64
-	Mtime *int64
-}
-
 type CachedMetadata struct {
 	Links               []LinkCache
 	Embeds              []EmbedCache
@@ -66,6 +61,22 @@ type CachedMetadata struct {
 	FrontmatterPosition *Pos
 	FrontmatterLinks    []FrontmatterLinkCache
 	Blocks              map[string]BlockCache
+}
+
+type ReferenceCache struct {
+	Reference
+	CacheItem
+}
+
+type Reference struct {
+	Link        string
+	Original    string
+	DisplayText *string
+}
+
+type DataWriteOptions struct {
+	Ctime *int64
+	Mtime *int64
 }
 
 type LinkCache struct {
@@ -133,11 +144,6 @@ type BlockCache struct {
 	Id string
 }
 
-type ReferenceCache struct {
-	Reference
-	CacheItem
-}
-
 type CacheItem struct {
 	Position Pos
 }
@@ -146,10 +152,4 @@ type Loc struct {
 	Line   int
 	Col    int
 	Offset int
-}
-
-type Reference struct {
-	Link        string
-	Original    string
-	DisplayText *string
 }

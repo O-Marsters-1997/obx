@@ -8,9 +8,13 @@ The scripts in `scripts/contract` read `obsidian.d.ts` from the pinned `obsidian
 | `bun run test` | Checks that those files are current, that every exported type converts, and that upstream changes fail where they should |
 | `bun run coverage` | Runs the Go tests and fails if any implemented method is never called |
 | `bun run typecheck` | Type-checks the scripts |
+| `bun run upgrade [version]` | Starts an upgrade to `version` (default latest): pins it, regenerates and writes the report to `scripts/contract/upgrade.json` |
+| `bun run upgrade:status` | Lists the entries, undecided Members and generator conversion errors left, and fails if there are any. Once there are none it accepts the version and deletes `upgrade.json` |
 | `bun run upgrade:check [version]` | Reports what changed from the accepted version to `version` (default latest). Downloads both packages outside the repo and writes nothing in it |
 
 The report has three groups. `Breaks obx` is an implemented Member, or a type one uses, that was removed or changed (a new overload of it counts), with where it is implemented. `Update to match` is everything else that was added, removed, changed or deprecated. `Read this` is the changelog entries in between. It compares `obsidian.d.ts`, `canvas.d.ts` and `CHANGELOG.md`, not `publish.d.ts`. `bun run test` downloads 1.14.4 and 1.16.0, so it needs the network.
+
+An upgrade is in progress while the `obsidian` version in `package.json` differs from the one in `status/version.json`, and `bun run test` fails until it is finished. Commit `upgrade.json` while you work through it and set an entry's `done` to `true` once it is dealt with. Never edit `status/version.json` by hand.
 
 | Generated file | What it holds |
 | --- | --- |
@@ -18,7 +22,7 @@ The report has three groups. `Breaks obx` is an implemented Member, or a type on
 | `internal/obsidian/upstream/upstream_gen.go` | A snapshot of every type, function and value Obsidian exports, as Go |
 | `docs/api-coverage.md` | Every Member with its status, and totals |
 
-- Never edit a generated file. After raising the `obsidian` version, run `bun run gen` and read the diff.
+- Never edit a generated file. Raise the `obsidian` version with `bun run upgrade`, not by hand.
 - `scripts/contract/status/*.json` gives every Member a status: `implemented`, `planned` or `needs-obsidian`. The types are in `status.ts`.
 - `status/version.json` holds the accepted `obsidian` version. A class lives whole in one file; a name in two files is an error. Static members are keyed `static mkdir`.
 - `needs-obsidian` needs a `reason`. A `planned` or `implemented` Member that uses a Window type needs a `windowTypeReason`.
