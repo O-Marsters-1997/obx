@@ -31,6 +31,8 @@ var zonedLayouts = []string{
 	"2006-01-02T15:04:05Z07",
 	"2006-01-02T15:04:05",
 	"2006-01-02T15:04Z07:00",
+	"2006-01-02T15:04Z0700",
+	"2006-01-02T15:04Z07",
 	"2006-01-02T15:04",
 }
 
@@ -69,7 +71,7 @@ func (d Date) ToString() string {
 	return d.Time.Format(time.DateOnly)
 }
 
-func (Date) IsTruthy() bool { return true }
+func (d Date) IsTruthy() bool { return true }
 
 func (d Date) DateOnly() Date { return Date{Time: dateOnly(d.Time)} }
 

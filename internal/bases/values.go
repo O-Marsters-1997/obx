@@ -68,11 +68,11 @@ func sameText(a, b obsidian.Value) bool {
 	return a.ToString() == b.ToString()
 }
 
-func (Null) ToString() string { return "null" }
+func (n Null) ToString() string { return "null" }
 
-func (Null) IsTruthy() bool { return false }
+func (n Null) IsTruthy() bool { return false }
 
-func (Null) Equals(other obsidian.Value) bool {
+func (n Null) Equals(other obsidian.Value) bool {
 	_, ok := other.(Null)
 	return ok
 }
