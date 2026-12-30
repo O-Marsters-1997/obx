@@ -1,18 +1,36 @@
 {
   "classes": {
     "TAbstractFile": {
+      "goType": "obsidian.TAbstractFile",
+      "kind": "data",
       "members": {
         "vault": { "status": "planned" },
-        "path": { "status": "planned" },
-        "name": { "status": "planned" },
+        "path": {
+          "status": "implemented",
+          "mapping": {
+            "ts": "path: string;",
+            "go": "func(*obsidian.TFile, *obsidian.TFolder) (string, string)",
+            "symbol": "func(f *obsidian.TFile, d *obsidian.TFolder) (string, string) { return f.Path, d.Path }"
+          }
+        },
+        "name": {
+          "status": "implemented",
+          "mapping": {
+            "ts": "name: string;",
+            "go": "func(*obsidian.TFile, *obsidian.TFolder) (string, string)",
+            "symbol": "func(f *obsidian.TFile, d *obsidian.TFolder) (string, string) { return f.Name, d.Name }"
+          }
+        },
         "parent": { "status": "planned" }
       }
     },
     "TFile": {
+      "goType": "obsidian.TFile",
+      "kind": "data",
       "members": {
         "stat": { "status": "planned" },
-        "basename": { "status": "planned" },
-        "extension": { "status": "planned" }
+        "basename": { "status": "implemented" },
+        "extension": { "status": "implemented" }
       }
     },
     "TFolder": {

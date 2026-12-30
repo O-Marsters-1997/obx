@@ -3,8 +3,10 @@ import { spawnSync } from 'node:child_process'
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { repo } from './contract'
-import { contractMethods, parseCoverage, untested } from './coverage'
+import ts from 'typescript'
+import { calls, repo, statusDir as contractStatusDir } from './contract'
+import { contractCalls, parseCoverage, untested } from './coverage'
+import { loadContract, type Mapping } from './status'
 
 const upstream = join(repo, 'node_modules/obsidian')
 const dts = readFileSync(join(upstream, 'obsidian.d.ts'), 'utf8')
@@ -55,7 +57,7 @@ describe('snapshot of the pinned obsidian package', () => {
     expect(status).toBe(0)
   })
 
-  for (const file of ['internal/obsidian/api_gen.go', 'internal/obsidian/upstream/upstream_gen.go', 'docs/api-coverage.md']) {
+  for (const file of ['internal/obsidian/api_gen.go', 'internal/contract/contract_gen.go','internal/obsidian/upstream/upstream_gen.go', 'docs/api-coverage.md']) {
     test(`${file} is up to date`, () => {
       expect(readFileSync(join(repo, file), 'utf8') === readFileSync(join(dir, file), 'utf8')).toBe(true)
     })
@@ -100,6 +102,50 @@ describe('go build fails when', () => {
     expect(build.status).not.toBe(0)
     expect(build.stderr).toContain('wrong type for method RenameFile')
   })
+
+  test.each([
+    ['upstream getLinkpath gains a parameter', 'export function getLinkpath(linktext: string): string;', 'export function getLinkpath(linktext: string, strict: boolean): string;'],
+    ['an implemented field changes type', '\n    basename: string;', '\n    basename: number;'],
+  ])('%s', (name, from, to) => {
+    const slug = name.replaceAll(' ', '-')
+    const gen = generate(slug, replaceOnce(dts, from, to))
+    expect(gen.stderr).toBe('')
+    const build = buildWith(slug, 'internal/contract/contract_gen.go', join(gen.dir, 'internal/contract/contract_gen.go'))
+    expect(build.status).not.toBe(0)
+    expect(build.stderr).toContain('contract_gen.go')
+  })
+})
+
+describe('a Mapping', () => {
+  const vault = (f: Files) => f['vault.json'].classes.Vault.members
+  const mapped = (ts: string, go: string, symbol?: string) => ({ status: 'implemented', mapping: { ts, go, symbol } })
+
+  test('replaces the converted method with its own check', () => {
+    const statuses = statusDir('mapped', (f) => {
+      vault(f).getName = mapped('getName(): string;', 'func(*vault.Vault) string')
+      vault(f)['static recurseChildren'] = mapped('static recurseChildren(root: TFolder, cb: (file: TAbstractFile) => any): void;', 'func()')
+    })
+    const gen = generate('mapped', dts, statuses)
+    expect(gen.stderr).toBe('')
+    const checks = readFileSync(join(gen.dir, 'internal/contract/contract_gen.go'), 'utf8')
+    expect(checks).toContain('var _ func(*vault.Vault) string = (*vault.Vault).GetName\n')
+    expect(checks).toContain('var _ func() = vault.RecurseChildren\n')
+    expect(readFileSync(join(gen.dir, 'internal/obsidian/api_gen.go'), 'utf8')).not.toContain('GetName()')
+  })
+
+  test('goes stale when the upstream TypeScript changes', () => {
+    const statuses = statusDir('stale', (f) => (vault(f).getName = mapped('getName(): number;', 'func(*vault.Vault) string')))
+    const gen = generate('stale', dts, statuses)
+    expect(gen.status).not.toBe(0)
+    expect(gen.stderr).toContain('Vault.getName: stale-mapping')
+  })
+
+  test('is required for a static', () => {
+    const statuses = statusDir('static', (f) => (vault(f)['static recurseChildren'].status = 'implemented'))
+    const gen = generate('static', dts, statuses)
+    expect(gen.status).not.toBe(0)
+    expect(gen.stderr).toContain('Vault.static recurseChildren: static; give it a mapping')
+  })
 })
 
 describe('the generator fails on', () => {
@@ -113,7 +159,7 @@ describe('the generator fails on', () => {
     expect(existsSync(join(gen.dir, 'internal'))).toBe(false)
   })
 
-  const written = (dir: string) => ['internal/obsidian/api_gen.go', 'internal/obsidian/upstream/upstream_gen.go', 'docs/api-coverage.md']
+  const written = (dir: string) => ['internal/obsidian/api_gen.go', 'internal/contract/contract_gen.go','internal/obsidian/upstream/upstream_gen.go', 'docs/api-coverage.md']
     .every((file) => existsSync(join(dir, file)))
 
   test.each([
@@ -156,7 +202,7 @@ describe('the coverage page', () => {
   test.each([
     ['a method', '| `read` | implemented |'],
     ['a static method', '| `static mkdir` | planned |'],
-    ['a function', '| `getLinkpath` | planned |'],
+    ['a function', '| `getLinkpath` | implemented |'],
     ['a data type used by an implemented member', '| `CachedMetadata` | implemented |'],
     ['a data type used only by members that need Obsidian', '| `EditorPosition` | needs-obsidian |'],
   ])('lists %s with its status', (_, row) => {
@@ -165,17 +211,31 @@ describe('the coverage page', () => {
 })
 
 describe('coverage', () => {
-  test('reads the receiver from the source line', () => {
-    const funcs = 'example.com/m/vault/files.go:3:\tRead\t\t80.0%\nexample.com/m/vault/files.go:9:\thelper\t\t100.0%\ntotal:\t(statements)\t90.0%\n'
-    const source: Record<number, string> = { 3: 'func (v *Vault) Read(file *obsidian.TFile) (string, error) {', 9: 'func helper() {}' }
-    expect(parseCoverage(funcs, (_, line) => source[line]!)).toEqual(new Map([['Vault.Read', 80]]))
+  test('names methods by package and receiver, and functions by package', () => {
+    const funcs = 'example.com/m/vault/files.go:3:\tRead\t\t80.0%\nexample.com/m/module/links.go:9:\tGetLinkpath\t\t100.0%\ntotal:\t(statements)\t90.0%\n'
+    const source: Record<number, string> = { 3: 'func (v *Vault) Read(file *obsidian.TFile) (string, error) {', 9: 'func GetLinkpath() {}' }
+    expect(parseCoverage(funcs, (_, line) => source[line]!))
+      .toEqual(new Map([['vault.Vault.Read', 80], ['module.GetLinkpath', 100]]))
   })
 
-  test('reports methods no test runs', () => {
-    const all = new Map(contractMethods.map((m) => [m, 100]))
+  test('reports methods and functions no test runs', () => {
+    const all = new Map(contractCalls.map((c) => [c, 100]))
     expect(untested(all)).toEqual([])
-    all.set('Vault.Read', 0)
-    all.delete('FileManager.RenameFile')
-    expect(untested(all)).toEqual(['FileManager.RenameFile', 'Vault.Read'])
+    all.set('vault.Vault.Read', 0)
+    all.delete('module.GetLinkpath')
+    expect(untested(all)).toEqual(['module.GetLinkpath', 'vault.Vault.Read'])
+  })
+
+  test('leaves out plain fields', () => {
+    expect(contractCalls.filter((c) => /TFile|TFolder|TAbstractFile/.test(c))).toEqual([])
+  })
+
+  test.each<[string, string, Mapping, string[]]>([
+    ['a static', 'static recurseChildren', { ts: '', go: 'func()' }, ['vault.RecurseChildren']],
+    ['a generic', 'read', { ts: '', go: 'func()', symbol: 'module.Debounce[string]' }, ['module.Debounce']],
+    ['overloads', 'on', { ts: '', go: 'interface {\n\tOnCreate(func(any))\n\tOnDelete(func(any))\n}', symbol: '(*vault.Vault)(nil)' }, ['vault.Vault.OnCreate', 'vault.Vault.OnDelete']],
+  ])('finds what to call for %s Mapping', (_, key, mapping, want) => {
+    const contract = loadContract(contractStatusDir)
+    expect(calls({ owner: 'Vault', key, nodes: [ts.factory.createToken(ts.SyntaxKind.Unknown)], mapping }, contract)).toEqual(want)
   })
 })

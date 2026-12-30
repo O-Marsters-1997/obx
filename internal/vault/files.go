@@ -16,8 +16,6 @@ import (
 
 type Vault struct{ index *index }
 
-var _ obsidian.Vault = (*Vault)(nil)
-
 func (v *Vault) GetName() string { return v.index.name }
 
 func (v *Vault) GetFileByPath(path string) *obsidian.TFile { return v.index.files[path] }

@@ -1,7 +1,7 @@
 import { join } from 'node:path'
 import ts from 'typescript'
 import { Converter, type Declarations, EXTERNAL, exported, groupMembers, indexOnly, memberName, tsText, unmapped } from './convert'
-import type { ClassStatus, Contract, MemberStatus, Problem, Undecided } from './status'
+import type { ClassStatus, Contract, Mapping, MemberStatus, Problem, Undecided } from './status'
 
 export const repo = join(import.meta.dir, '../..')
 
@@ -48,13 +48,52 @@ export function own<T>(record: Record<string, T> | undefined, key: string): T | 
   return record && Object.hasOwn(record, key) ? record[key] : undefined
 }
 
-export function implementedMethods(decls: Declarations, contract: Contract): [string, string][] {
-  return [...upstreamMembers(decls).classes]
-    .filter(([name]) => contract.classes[name]?.kind !== 'data')
-    .flatMap(([name, members]) =>
-      members
-        .filter(({ key }) => !key.startsWith('static ') && memberStatus(contract.classes[name], key)?.status === 'implemented')
-        .map(({ key }): [string, string] => [name, key]))
+export interface Implemented {
+  owner?: string
+  key: string
+  nodes: ts.Node[]
+  mapping?: Mapping
+}
+
+export function implemented(decls: Declarations, contract: Contract): Implemented[] {
+  const upstream = upstreamMembers(decls)
+  const members = [...upstream.classes].flatMap(([owner, list]) =>
+    list.map(({ key, nodes }) => ({ owner, key, nodes, status: memberStatus(contract.classes[owner], key) })))
+  const standalone = (['functions', 'values'] as const).flatMap((section) =>
+    [...upstream[section]].map(([key, node]) =>
+      ({ owner: undefined, key, nodes: [node], status: own(contract[section], key) })))
+  return [...members, ...standalone]
+    .filter(({ status }) => status?.status === 'implemented')
+    .map(({ owner, key, nodes, status }) => ({ owner, key, nodes, mapping: status!.mapping }))
+}
+
+const isStaticKey = (key: string) => key.startsWith('static ')
+
+const isProperty = (node: ts.Node) => ts.isPropertyDeclaration(node) || ts.isPropertySignature(node)
+
+export function goSymbol({ owner, key, mapping }: Implemented, contract: Contract): string {
+  if (mapping?.symbol) return mapping.symbol
+  if (!owner) return `module.${exported(key)}`
+  const goType = contract.classes[owner]!.goType!
+  if (isStaticKey(key)) return `${goType.split('.')[0]}.${exported(key.slice('static '.length))}`
+  return `(*${goType}).${exported(key)}`
+}
+
+export function calls(item: Implemented, contract: Contract): string[] {
+  const { owner, key, nodes, mapping } = item
+  if (ts.isVariableDeclaration(nodes[0]!)) return []
+  if (owner && contract.classes[owner]!.kind === 'data' && isProperty(nodes[0]!)) return []
+  const symbol = goSymbol(item, contract)
+  if (mapping?.go.startsWith('interface')) {
+    const type = /^\(\*(\w+\.\w+)\)\(nil\)$/.exec(symbol)?.[1]
+    const methods = [...mapping.go.matchAll(/(?:\{|;|\n)\s*(\w+)\(/g)].map((m) => `${type}.${m[1]}`)
+    if (type && methods.length) return methods
+  }
+  const method = /^\(\*(\w+\.\w+)\)\.(\w+)$/.exec(symbol)
+  if (method) return [`${method[1]}.${method[2]}`]
+  const fn = /^(\w+\.\w+)(\[.*\])?$/.exec(symbol)
+  if (fn) return [fn[1]!]
+  throw new Error(`${owner ? `${owner}.` : ''}${key}: cannot tell which Go function ${symbol} is`)
 }
 
 export function typeNames(node: ts.Node, out = new Set<string>()): Set<string> {
@@ -77,8 +116,10 @@ export function undecided(decls: Declarations, contract: Contract): Undecided[] 
 
   const out: Undecided[] = []
   const check = (member: string, nodes: ts.Node[], status: MemberStatus | undefined) => {
-    const add = (problem: Problem) => out.push({ member, ts: nodes.map(tsText).join(' '), problem })
+    const text = nodes.map(tsText).join(' ')
+    const add = (problem: Problem) => out.push({ member, ts: text, problem })
     if (!status) return add('no-status')
+    if (status.mapping && status.mapping.ts !== text) add('stale-mapping')
     if (status.status === 'needs-obsidian') {
       if (!status.reason) add('no-reason')
     } else if (!status.windowTypeReason && nodes.some((n) => [...typeNames(n)].some((t) => windowTypes.has(t)))) {
@@ -104,7 +145,15 @@ export function undecided(decls: Declarations, contract: Contract): Undecided[] 
 
 const HAND_WRITTEN: Record<string, string> = { TFile: '*TFile', TFolder: '*TFolder', TAbstractFile: 'TAbstractFile' }
 
-export function contractGo(decls: Declarations, contract: Contract): { go: string; errors: string[] } {
+const IMPORTS: Record<string, string> = {
+  regexp: 'regexp',
+  time: 'time',
+  ...Object.fromEntries(['bases', 'canvas', 'events', 'module', 'obsidian', 'vault']
+    .map((name) => [name, `github.com/O-Marsters-1997/obx/internal/${name}`])),
+}
+
+export function contractGo(decls: Declarations, contract: Contract): { go: string; checks: string; errors: string[] } {
+  const upstreamClasses = upstreamMembers(decls).classes
   const errors: string[] = []
   const convert = new Converter(decls, { strict: true, classType: (name) => HAND_WRITTEN[name] })
   const attempt = (label: string, fn: () => string) => {
@@ -117,9 +166,9 @@ export function contractGo(decls: Declarations, contract: Contract): { go: strin
   }
 
   const method = (members: (ts.ClassElement | ts.TypeElement)[]) => {
-    if (members.length > 1) throw new Error('overloaded; skip it or expose our own method')
+    if (members.length > 1) throw new Error('overloaded; give it a mapping')
     const [m] = members
-    if (!m || !(ts.isMethodDeclaration(m) || ts.isMethodSignature(m))) throw new Error('class field; skip it or expose our own method')
+    if (!m || !(ts.isMethodDeclaration(m) || ts.isMethodSignature(m))) throw new Error('class field; give it a mapping')
     if (m.typeParameters) throw unmapped(m)
     return `\t${exported(memberName(m))}${convert.signature(m)}`
   }
@@ -144,11 +193,60 @@ export function contractGo(decls: Declarations, contract: Contract): { go: strin
     return `type ${name} struct {\n${[...embeds, ...convert.fields(node.members)].join('\n')}\n}\n`
   }
 
+  const qualify = (go: string) => go.replace(/(?<![.\w])[A-Z]\w*\b/g, (name) =>
+    convert.referenced.has(name) || Object.hasOwn(HAND_WRITTEN, name) ? `obsidian.${name}` : name)
+
+  const assertion = (item: Implemented): string => {
+    const { owner, key, nodes, mapping } = item
+    const node = nodes[0]!
+    const symbol = goSymbol(item, contract)
+    if (mapping) {
+      for (const [, name] of mapping.go.matchAll(/\bobsidian\.(\w+)/g)) {
+        if (decls.interfaces.has(name!) && !upstreamClasses.has(name!)) convert.referenced.add(name!)
+      }
+      return `var _ ${mapping.go} = ${symbol}`
+    }
+    if (isStaticKey(key)) throw new Error('static; give it a mapping')
+    if (ts.isVariableDeclaration(node)) {
+      const go = convert.type(node.type, key)
+      return `var _ ${qualify(go)} = ${symbol}`
+    }
+    if (nodes.length > 1) throw new Error('overloaded; give it a mapping')
+    if (ts.isFunctionDeclaration(node)) {
+      if (node.typeParameters) throw unmapped(node)
+      const signature = convert.signature(node)
+      return `var _ ${qualify(`func${signature}`)} = ${symbol}`
+    }
+    const goType = contract.classes[owner!]!.goType!
+    if (ts.isPropertyDeclaration(node) || ts.isPropertySignature(node)) {
+      const type = convert.type(node.type, key)
+      const go = node.questionToken ? convert.optional(type) : type
+      return `var _ = func(v *${goType}) ${qualify(go)} { return v.${exported(key)} }`
+    }
+    if (!(ts.isMethodDeclaration(node) || ts.isMethodSignature(node)) || node.typeParameters) throw unmapped(node)
+    const params = node.parameters.map((p) => convert.param(p).type)
+    const result = convert.result(node.type)
+    return `var _ func(${[`*${goType}`, ...params.map(qualify)].join(', ')}) ${qualify(result)} = ${symbol}`
+  }
+
   const services = new Map<string, string[]>()
-  for (const [name, key] of implementedMethods(decls, contract)) {
-    services.set(name, [...(services.get(name) ?? []), key])
+  const assertions: string[] = []
+  for (const item of implemented(decls, contract)) {
+    const { owner, key, mapping } = item
+    if (owner && contract.classes[owner]!.kind !== 'data' && !mapping && !isStaticKey(key)) {
+      services.set(owner, [...(services.get(owner) ?? []), key])
+    } else {
+      assertions.push(attempt(owner ? `${owner}.${key}` : key, () => assertion(item)))
+    }
   }
   const blocks = [...services].map(([name, keys]) => goInterface(name, keys))
   for (const name of convert.referenced) blocks.push(attempt(name, () => goStruct(name)))
-  return { go: blocks.join('\n'), errors }
+
+  const satisfied = [...services.keys()]
+    .map((name) => `var _ obsidian.${name} = (*${contract.classes[name]!.goType})(nil)`)
+  const body = [...satisfied, ...assertions].join('\n')
+  const imports = Object.entries(IMPORTS)
+    .filter(([name]) => new RegExp(`(?<![.\\w])${name}\\.`).test(body))
+    .map(([, path]) => `\t"${path}"`)
+  return { go: blocks.join('\n'), checks: `import (\n${imports.join('\n')}\n)\n\n${body}\n`, errors }
 }

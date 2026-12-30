@@ -1,6 +1,6 @@
 {
   "functions": {
-    "getLinkpath": { "status": "planned" },
+    "getLinkpath": { "status": "implemented" },
     "parseLinktext": { "status": "planned" },
     "normalizePath": { "status": "planned" },
     "stripHeading": { "status": "planned" },

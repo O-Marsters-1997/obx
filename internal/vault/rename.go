@@ -17,8 +17,6 @@ import (
 
 type FileManager struct{ index *index }
 
-var _ obsidian.FileManager = (*FileManager)(nil)
-
 func (m *FileManager) RenameFile(file obsidian.TAbstractFile, newPath string) error {
 	f, ok := file.(*obsidian.TFile)
 	if !ok {
