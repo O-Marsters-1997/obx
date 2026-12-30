@@ -1,8 +1,8 @@
-import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import ts from 'typescript'
 import { memberStatus, own, repo, typeNames, upstreamMembers } from './contract'
-import { type Declarations, exported, isGlobalBlock, load, memberName, tsText } from './convert'
+import { type Declarations, exported, isGlobalBlock, loadPackage, memberName, tsText } from './convert'
 import type { Contract, MemberStatus } from './status'
 
 export type Group = 'breaks' | 'update' | 'read'
@@ -220,18 +220,13 @@ export function compare(fromDir: string, toDir: string, contract: Contract, root
   const read = (dir: string, file: string) => readFileSync(join(dir, file), 'utf8')
   const version = (dir: string): string => JSON.parse(read(dir, 'package.json')).version
   const [from, to] = [version(fromDir), version(toDir)]
-  const old = load(join(fromDir, 'obsidian.d.ts'))
-  const next = load(join(toDir, 'obsidian.d.ts'))
-  const canvas = (dir: string): Shapes => {
-    const path = join(dir, 'canvas.d.ts')
-    return existsSync(path) ? shapes(load(path)) : new Map()
-  }
+  const old = loadPackage(fromDir)
+  const next = loadPackage(toDir)
   return {
     from,
     to,
     entries: [
       ...diff(shapes(old), shapes(next), usedBy(old, contract, root)),
-      ...diff(canvas(fromDir), canvas(toDir), new Map()),
       ...diff(globals(old), globals(next), new Map()),
       ...changelog(read(toDir, 'CHANGELOG.md'), from, to),
     ],

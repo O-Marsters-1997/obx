@@ -6,10 +6,10 @@ Every type, function and value is converted to Go in `internal/obsidian/upstream
 
 | Status | Members |
 | --- | --- |
-| implemented | 73 |
+| implemented | 104 |
 | planned | 106 |
 | needs-obsidian | 551 |
-| total | 730 |
+| total | 761 |
 
 | Class | Implemented | Planned | Needs Obsidian |
 | --- | --- | --- | --- |
@@ -24,6 +24,13 @@ Every type, function and value is converted to Go in `internal/obsidian/upstream
 | BasesViewConfig | 0 | 0 | 8 |
 | BooleanValue | 0 | 1 | 0 |
 | ButtonComponent | 0 | 0 | 12 |
+| CanvasData | 3 | 0 | 0 |
+| CanvasEdgeData | 10 | 0 | 0 |
+| CanvasFileData | 3 | 0 | 0 |
+| CanvasGroupData | 4 | 0 | 0 |
+| CanvasLinkData | 2 | 0 | 0 |
+| CanvasNodeData | 7 | 0 | 0 |
+| CanvasTextData | 2 | 0 | 0 |
 | CapacitorAdapter | 0 | 0 | 20 |
 | ColorComponent | 0 | 0 | 8 |
 | Component | 0 | 8 | 2 |
@@ -243,6 +250,72 @@ Every type, function and value is converted to Go in `internal/obsidian/upstream
 | `setIcon` | needs-obsidian: needs a window |
 | `setClass` | needs-obsidian: needs a window |
 | `onClick` | needs-obsidian: needs a window |
+
+## CanvasData
+
+| Member | Status |
+| --- | --- |
+| `nodes` | implemented |
+| `edges` | implemented |
+| `index` | implemented |
+
+## CanvasEdgeData
+
+| Member | Status |
+| --- | --- |
+| `id` | implemented |
+| `fromNode` | implemented |
+| `fromSide` | implemented |
+| `fromEnd` | implemented |
+| `toNode` | implemented |
+| `toSide` | implemented |
+| `toEnd` | implemented |
+| `color` | implemented |
+| `label` | implemented |
+| `index` | implemented |
+
+## CanvasFileData
+
+| Member | Status |
+| --- | --- |
+| `type` | implemented |
+| `file` | implemented |
+| `subpath` | implemented |
+
+## CanvasGroupData
+
+| Member | Status |
+| --- | --- |
+| `type` | implemented |
+| `label` | implemented |
+| `background` | implemented |
+| `backgroundStyle` | implemented |
+
+## CanvasLinkData
+
+| Member | Status |
+| --- | --- |
+| `type` | implemented |
+| `url` | implemented |
+
+## CanvasNodeData
+
+| Member | Status |
+| --- | --- |
+| `id` | implemented |
+| `x` | implemented |
+| `y` | implemented |
+| `width` | implemented |
+| `height` | implemented |
+| `color` | implemented |
+| `index` | implemented |
+
+## CanvasTextData
+
+| Member | Status |
+| --- | --- |
+| `type` | implemented |
+| `text` | implemented |
 
 ## CapacitorAdapter
 
@@ -1350,6 +1423,8 @@ A data type takes the strongest status of the members that use it.
 
 | Type | Status |
 | --- | --- |
+| `AllCanvasNodeData` | implemented |
+| `BackgroundStyle` | implemented |
 | `BasesAllOptions` | needs-obsidian |
 | `BasesConfigFile` | unused |
 | `BasesConfigFileFilter` | unused |
@@ -1376,6 +1451,7 @@ A data type takes the strongest status of the members that use it.
 | `BlockSubpathResult` | implemented |
 | `CacheItem` | implemented |
 | `CachedMetadata` | implemented |
+| `CanvasColor` | implemented |
 | `CliData` | needs-obsidian |
 | `CliFlag` | needs-obsidian |
 | `CliFlags` | needs-obsidian |
@@ -1383,6 +1459,7 @@ A data type takes the strongest status of the members that use it.
 | `Command` | needs-obsidian |
 | `Constructor` | needs-obsidian |
 | `DataWriteOptions` | implemented |
+| `EdgeEnd` | implemented |
 | `EditorChange` | needs-obsidian |
 | `EditorCommandName` | needs-obsidian |
 | `EditorPosition` | needs-obsidian |
@@ -1431,6 +1508,7 @@ A data type takes the strongest status of the members that use it.
 | `MenuPositionDef` | needs-obsidian |
 | `Modifier` | needs-obsidian |
 | `NewNoteOptions` | planned |
+| `NodeSide` | implemented |
 | `ObsidianProtocolData` | needs-obsidian |
 | `ObsidianProtocolHandler` | needs-obsidian |
 | `OpenViewState` | needs-obsidian |

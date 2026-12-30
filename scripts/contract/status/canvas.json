@@ -1,0 +1,77 @@
+{
+  "classes": {
+    "CanvasData": {
+      "goType": "canvas.Canvas",
+      "kind": "data",
+      "members": {
+        "nodes": {"status":"implemented","mapping":{"ts":"nodes: AllCanvasNodeData[];","go":"[]canvas.Node","symbol":"canvas.Canvas{}.Nodes"}},
+        "edges": {"status":"implemented","mapping":{"ts":"edges: CanvasEdgeData[];","go":"[]canvas.Edge","symbol":"canvas.Canvas{}.Edges"}},
+        "index": {"status":"implemented","mapping":{"ts":"[key: string]: any;","go":"map[string]json.RawMessage","symbol":"canvas.Canvas{}.Extra"}}
+      }
+    },
+    "CanvasNodeData": {
+      "goType": "canvas.Node",
+      "kind": "data",
+      "members": {
+        "id": {"status":"implemented","mapping":{"ts":"id: string;","go":"string","symbol":"canvas.Node{}.ID"}},
+        "x": {"status":"implemented"},
+        "y": {"status":"implemented"},
+        "width": {"status":"implemented"},
+        "height": {"status":"implemented"},
+        "color": {"status":"implemented","mapping":{"ts":"color?: CanvasColor;","go":"*string","symbol":"canvas.Node{}.Color"}},
+        "index": {"status":"implemented","mapping":{"ts":"[key: string]: any;","go":"map[string]json.RawMessage","symbol":"canvas.Node{}.Extra"}}
+      }
+    },
+    "CanvasFileData": {
+      "goType": "canvas.Node",
+      "kind": "data",
+      "members": {
+        "type": {"status":"implemented","mapping":{"ts":"type: 'file';","go":"canvas.NodeType","symbol":"canvas.Node{}.Type"}},
+        "file": {"status":"implemented","mapping":{"ts":"file: string;","go":"*string","symbol":"canvas.Node{}.File"}},
+        "subpath": {"status":"implemented"}
+      }
+    },
+    "CanvasTextData": {
+      "goType": "canvas.Node",
+      "kind": "data",
+      "members": {
+        "type": {"status":"implemented","mapping":{"ts":"type: 'text';","go":"canvas.NodeType","symbol":"canvas.Node{}.Type"}},
+        "text": {"status":"implemented","mapping":{"ts":"text: string;","go":"*string","symbol":"canvas.Node{}.Text"}}
+      }
+    },
+    "CanvasLinkData": {
+      "goType": "canvas.Node",
+      "kind": "data",
+      "members": {
+        "type": {"status":"implemented","mapping":{"ts":"type: 'link';","go":"canvas.NodeType","symbol":"canvas.Node{}.Type"}},
+        "url": {"status":"implemented","mapping":{"ts":"url: string;","go":"*string","symbol":"canvas.Node{}.URL"}}
+      }
+    },
+    "CanvasGroupData": {
+      "goType": "canvas.Node",
+      "kind": "data",
+      "members": {
+        "type": {"status":"implemented","mapping":{"ts":"type: 'group';","go":"canvas.NodeType","symbol":"canvas.Node{}.Type"}},
+        "label": {"status":"implemented"},
+        "background": {"status":"implemented"},
+        "backgroundStyle": {"status":"implemented","mapping":{"ts":"backgroundStyle?: BackgroundStyle;","go":"*string","symbol":"canvas.Node{}.BackgroundStyle"}}
+      }
+    },
+    "CanvasEdgeData": {
+      "goType": "canvas.Edge",
+      "kind": "data",
+      "members": {
+        "id": {"status":"implemented","mapping":{"ts":"id: string;","go":"string","symbol":"canvas.Edge{}.ID"}},
+        "fromNode": {"status":"implemented"},
+        "fromSide": {"status":"implemented","mapping":{"ts":"fromSide?: NodeSide;","go":"*string","symbol":"canvas.Edge{}.FromSide"}},
+        "fromEnd": {"status":"implemented","mapping":{"ts":"fromEnd?: EdgeEnd;","go":"*string","symbol":"canvas.Edge{}.FromEnd"}},
+        "toNode": {"status":"implemented"},
+        "toSide": {"status":"implemented","mapping":{"ts":"toSide?: NodeSide;","go":"*string","symbol":"canvas.Edge{}.ToSide"}},
+        "toEnd": {"status":"implemented","mapping":{"ts":"toEnd?: EdgeEnd;","go":"*string","symbol":"canvas.Edge{}.ToEnd"}},
+        "color": {"status":"implemented","mapping":{"ts":"color?: CanvasColor;","go":"*string","symbol":"canvas.Edge{}.Color"}},
+        "label": {"status":"implemented"},
+        "index": {"status":"implemented","mapping":{"ts":"[key: string]: any;","go":"map[string]json.RawMessage","symbol":"canvas.Edge{}.Extra"}}
+      }
+    }
+  }
+}
