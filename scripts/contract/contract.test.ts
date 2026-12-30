@@ -219,6 +219,11 @@ describe('coverage', () => {
       .toEqual(new Map([['vault.Vault.Read', 80], ['module.GetLinkpath', 100]]))
   })
 
+  test('reads a generic receiver', () => {
+    const funcs = 'example.com/m/module/debounce.go:3:\tRun\t\t50.0%\n'
+    expect(parseCoverage(funcs, () => 'func (d *Debouncer[T]) Run() {')).toEqual(new Map([['module.Debouncer.Run', 50]]))
+  })
+
   test('reports methods and functions no test runs', () => {
     const all = new Map(contractCalls.map((c) => [c, 100]))
     expect(untested(all)).toEqual([])

@@ -5,22 +5,8 @@
       "kind": "data",
       "members": {
         "vault": { "status": "planned" },
-        "path": {
-          "status": "implemented",
-          "mapping": {
-            "ts": "path: string;",
-            "go": "func(*obsidian.TFile, *obsidian.TFolder) (string, string)",
-            "symbol": "func(f *obsidian.TFile, d *obsidian.TFolder) (string, string) { return f.Path, d.Path }"
-          }
-        },
-        "name": {
-          "status": "implemented",
-          "mapping": {
-            "ts": "name: string;",
-            "go": "func(*obsidian.TFile, *obsidian.TFolder) (string, string)",
-            "symbol": "func(f *obsidian.TFile, d *obsidian.TFolder) (string, string) { return f.Name, d.Name }"
-          }
-        },
+        "path": { "status": "implemented" },
+        "name": { "status": "implemented" },
         "parent": { "status": "planned" }
       }
     },
@@ -34,6 +20,8 @@
       }
     },
     "TFolder": {
+      "goType": "obsidian.TFolder",
+      "kind": "data",
       "members": {
         "children": { "status": "planned" },
         "isRoot": { "status": "planned" }

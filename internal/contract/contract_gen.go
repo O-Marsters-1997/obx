@@ -11,8 +11,10 @@ import (
 var _ obsidian.FileManager = (*vault.FileManager)(nil)
 var _ obsidian.MetadataCache = (*vault.MetadataCache)(nil)
 var _ obsidian.Vault = (*vault.Vault)(nil)
-var _ func(*obsidian.TFile, *obsidian.TFolder) (string, string) = func(f *obsidian.TFile, d *obsidian.TFolder) (string, string) { return f.Path, d.Path }
-var _ func(*obsidian.TFile, *obsidian.TFolder) (string, string) = func(f *obsidian.TFile, d *obsidian.TFolder) (string, string) { return f.Name, d.Name }
-var _ = func(v *obsidian.TFile) string { return v.Basename }
-var _ = func(v *obsidian.TFile) string { return v.Extension }
+var _ = func(f *obsidian.TFile) string { return f.Path }
+var _ = func(f *obsidian.TFolder) string { return f.Path }
+var _ = func(f *obsidian.TFile) string { return f.Name }
+var _ = func(f *obsidian.TFolder) string { return f.Name }
+var _ = func(f *obsidian.TFile) string { return f.Basename }
+var _ = func(f *obsidian.TFile) string { return f.Extension }
 var _ func(linktext string) string = module.GetLinkpath

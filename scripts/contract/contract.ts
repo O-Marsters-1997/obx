@@ -197,6 +197,14 @@ export function contractGo(decls: Declarations, contract: Contract): { go: strin
   const qualify = (go: string) => go.replace(/(?<![.\w])[A-Z]\w*\b/g, (name) =>
     convert.referenced.has(name) || Object.hasOwn(HAND_WRITTEN, name) ? `obsidian.${name}` : name)
 
+  const dataSubtypes = (parent: string): string[] =>
+    [...decls.classes]
+      .filter(([, node]) => node.heritageClauses?.some((h) => h.types.some((t) => t.expression.getText() === parent)))
+      .flatMap(([name]) => {
+        const cls = contract.classes[name]
+        return cls?.kind === 'data' && cls.goType ? [cls.goType] : []
+      })
+
   const assertion = (item: Implemented): string => {
     const { owner, key, nodes, mapping } = item
     const node = nodes[0]!
@@ -222,7 +230,10 @@ export function contractGo(decls: Declarations, contract: Contract): { go: strin
     if (isProperty(node)) {
       const type = convert.type(node.type, key)
       const go = node.questionToken ? convert.optional(type) : type
-      return `var _ = func(v *${goType}) ${qualify(go)} { return v.${exported(key)} }`
+      const subtypes = dataSubtypes(owner!)
+      return (subtypes.length ? subtypes : [goType])
+        .map((t) => `var _ = func(f *${t}) ${qualify(go)} { return f.${exported(key)} }`)
+        .join('\n')
     }
     if (!(ts.isMethodDeclaration(node) || ts.isMethodSignature(node)) || node.typeParameters) throw unmapped(node)
     const params = node.parameters.map((p) => convert.param(p).type)

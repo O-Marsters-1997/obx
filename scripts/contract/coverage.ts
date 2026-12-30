@@ -18,7 +18,7 @@ export function untested(coverage: Map<string, number>): string[] {
 export function parseCoverage(funcs: string, sourceLine: (file: string, line: number) => string): Map<string, number> {
   const out = new Map<string, number>()
   for (const [, file, line, name, percent] of funcs.matchAll(/^(\S+\.go):(\d+):\s+(\S+)\s+([\d.]+)%$/gm)) {
-    const receiver = /^func \(\w* ?\*?(\w+)\)/.exec(sourceLine(file!, Number(line)))?.[1]
+    const receiver = /^func \(\w* ?\*?(\w+)(?:\[[^\]]*\])?\)/.exec(sourceLine(file!, Number(line)))?.[1]
     const pkg = file!.split('/').at(-2)
     out.set([pkg, receiver, name].filter(Boolean).join('.'), Number(percent))
   }
