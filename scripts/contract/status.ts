@@ -54,8 +54,10 @@ export function loadContract(dir: string): Contract {
       }
     }
   }
-  for (const [name, { status, members }] of Object.entries(contract.classes)) {
+  for (const [name, { status, members, goType }] of Object.entries(contract.classes)) {
     if (status && members) throw new Error(`${name}: has both status and members`)
+    const implemented = status === 'implemented' || Object.values(members ?? {}).some((m) => m.status === 'implemented')
+    if (implemented && !goType) throw new Error(`${name}: implemented without goType`)
   }
   return contract
 }

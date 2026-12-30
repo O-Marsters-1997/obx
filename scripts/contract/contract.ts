@@ -49,10 +49,12 @@ export function own<T>(record: Record<string, T> | undefined, key: string): T | 
 }
 
 export function implementedMethods(decls: Declarations, contract: Contract): [string, string][] {
-  return [...upstreamMembers(decls).classes].flatMap(([name, members]) =>
-    members
-      .filter(({ key }) => memberStatus(contract.classes[name], key)?.status === 'implemented')
-      .map(({ key }): [string, string] => [name, key]))
+  return [...upstreamMembers(decls).classes]
+    .filter(([name]) => contract.classes[name]?.kind !== 'data')
+    .flatMap(([name, members]) =>
+      members
+        .filter(({ key }) => !key.startsWith('static ') && memberStatus(contract.classes[name], key)?.status === 'implemented')
+        .map(({ key }): [string, string] => [name, key]))
 }
 
 export function typeNames(node: ts.Node, out = new Set<string>()): Set<string> {
@@ -114,17 +116,17 @@ export function contractGo(decls: Declarations, contract: Contract): { go: strin
     }
   }
 
-  const method = (members: ts.ClassElement[]) => {
+  const method = (members: (ts.ClassElement | ts.TypeElement)[]) => {
     if (members.length > 1) throw new Error('overloaded; skip it or expose our own method')
     const [m] = members
-    if (!m || !ts.isMethodDeclaration(m)) throw new Error('class field; skip it or expose our own method')
+    if (!m || !(ts.isMethodDeclaration(m) || ts.isMethodSignature(m))) throw new Error('class field; skip it or expose our own method')
     if (m.typeParameters) throw unmapped(m)
     return `\t${exported(memberName(m))}${convert.signature(m)}`
   }
 
   const goInterface = (className: string, keys: string[]) => {
-    if (!contract.classes[className]!.goType) errors.push(`${className}: implemented without goType`)
-    const upstream = new Map(groupMembers(decls.classes.get(className)!.members))
+    const node = (decls.classes.get(className) ?? decls.interfaces.get(className))!
+    const upstream = new Map(groupMembers<ts.ClassElement | ts.TypeElement>(node.members))
     const methods = keys.map((name) => attempt(`${className}.${name}`, () => method(upstream.get(name)!)))
     return `type ${className} interface {\n${methods.join('\n')}\n}\n`
   }
@@ -144,7 +146,6 @@ export function contractGo(decls: Declarations, contract: Contract): { go: strin
 
   const services = new Map<string, string[]>()
   for (const [name, key] of implementedMethods(decls, contract)) {
-    if (contract.classes[name]!.kind === 'data' || key.startsWith('static ')) continue
     services.set(name, [...(services.get(name) ?? []), key])
   }
   const blocks = [...services].map(([name, keys]) => goInterface(name, keys))

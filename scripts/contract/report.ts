@@ -18,7 +18,7 @@ export function report(decls: Declarations, contract: Contract, version: string)
 
   const members = [
     ...classes.flatMap(([name, list]) =>
-      list.map(({ key, nodes }) =>({ nodes, status: memberStatus(contract.classes[name], key) }))),
+      list.map(({ key, nodes }) => ({ nodes, status: memberStatus(contract.classes[name], key) }))),
     ...standalone.flatMap(({ rows }) => rows.map(({ node, status }) => ({ nodes: [node], status }))),
   ]
   const count = (status: Status | undefined) => members.filter((m) => m.status?.status === status).length
