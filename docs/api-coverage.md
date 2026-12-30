@@ -6,8 +6,8 @@ Every type, function and value is converted to Go in `internal/obsidian/upstream
 
 | Status | Members |
 | --- | --- |
-| implemented | 16 |
-| planned | 163 |
+| implemented | 21 |
+| planned | 158 |
 | needs-obsidian | 551 |
 | total | 730 |
 
@@ -95,9 +95,9 @@ Every type, function and value is converted to Go in `internal/obsidian/upstream
 | SliderComponent | 0 | 0 | 10 |
 | StringValue | 0 | 1 | 0 |
 | SuggestModal | 0 | 0 | 12 |
-| TAbstractFile | 0 | 4 | 0 |
+| TAbstractFile | 2 | 2 | 0 |
 | TExternalFile | 0 | 0 | 1 |
-| TFile | 0 | 3 | 0 |
+| TFile | 2 | 1 | 0 |
 | TFolder | 0 | 2 | 0 |
 | TagValue (planned) | 0 | 0 | 0 |
 | Tasks | 0 | 0 | 4 |
@@ -1006,8 +1006,8 @@ Every type, function and value is converted to Go in `internal/obsidian/upstream
 | Member | Status |
 | --- | --- |
 | `vault` | planned |
-| `path` | planned |
-| `name` | planned |
+| `path` | implemented |
+| `name` | implemented |
 | `parent` | planned |
 
 ## TExternalFile
@@ -1021,8 +1021,8 @@ Every type, function and value is converted to Go in `internal/obsidian/upstream
 | Member | Status |
 | --- | --- |
 | `stat` | planned |
-| `basename` | planned |
-| `extension` | planned |
+| `basename` | implemented |
+| `extension` | implemented |
 
 ## TFolder
 
@@ -1295,7 +1295,7 @@ Every type, function and value is converted to Go in `internal/obsidian/upstream
 | `getIcon` | needs-obsidian: draws in a window |
 | `getIconIds` | needs-obsidian: draws in a window |
 | `getLanguage` | needs-obsidian: reads the app's language setting |
-| `getLinkpath` | planned |
+| `getLinkpath` | implemented |
 | `hexToArrayBuffer` | planned |
 | `htmlToMarkdown` | planned: Go takes the HTML as a string |
 | `iterateCacheRefs` | planned |

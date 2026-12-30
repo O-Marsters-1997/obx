@@ -29,6 +29,7 @@ const goFile = (pkg: string, body: string) =>
 
 const files = {
   'internal/obsidian/api_gen.go': goFile('obsidian', contract.go),
+  'internal/contract/contract_gen.go': goFile('contract', contract.checks),
   'internal/obsidian/upstream/upstream_gen.go': goFile('upstream', upstream.go),
   'docs/api-coverage.md': report(decls, statuses, version),
 }
