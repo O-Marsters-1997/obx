@@ -27,8 +27,6 @@ type Subpath struct {
 	Footnote *obsidian.FootnoteCache
 }
 
-// ResolveSubpath finds the heading ("#A#B"), block ("#^id") or footnote
-// ("#[^id]") that subpath names in cache, or returns nil.
 func ResolveSubpath(cache *obsidian.CachedMetadata, subpath string) *Subpath {
 	parts := strings.FieldsFunc(subpath, func(r rune) bool { return r == '#' })
 	if cache == nil || len(parts) == 0 {
