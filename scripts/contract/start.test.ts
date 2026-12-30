@@ -90,7 +90,7 @@ describe(`an upgrade from ${FROM}`, () => {
 
   test('a member the generator cannot convert stops the upgrade finishing', () => {
     const statuses = JSON.parse(vault)
-    statuses.classes.Vault.members['static recurseChildren'].status = 'implemented'
+    statuses.classes.Vault.members['static recurseChildren'] = { status: 'implemented' }
     write(vaultFile, statuses)
 
     const status = bun('run', 'upgrade:status')

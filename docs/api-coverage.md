@@ -6,8 +6,8 @@ Every type, function and value is converted to Go in `internal/obsidian/upstream
 
 | Status | Members |
 | --- | --- |
-| implemented | 34 |
-| planned | 145 |
+| implemented | 45 |
+| planned | 134 |
 | needs-obsidian | 551 |
 | total | 730 |
 
@@ -95,10 +95,10 @@ Every type, function and value is converted to Go in `internal/obsidian/upstream
 | SliderComponent | 0 | 0 | 10 |
 | StringValue | 0 | 1 | 0 |
 | SuggestModal | 0 | 0 | 12 |
-| TAbstractFile | 2 | 2 | 0 |
+| TAbstractFile | 4 | 0 | 0 |
 | TExternalFile | 0 | 0 | 1 |
-| TFile | 2 | 1 | 0 |
-| TFolder | 0 | 2 | 0 |
+| TFile | 3 | 0 | 0 |
+| TFolder | 2 | 0 | 0 |
 | TagValue (planned) | 0 | 0 | 0 |
 | Tasks | 0 | 0 | 4 |
 | TextAreaComponent (needs-obsidian) | 0 | 0 | 0 |
@@ -108,7 +108,7 @@ Every type, function and value is converted to Go in `internal/obsidian/upstream
 | UrlValue (planned) | 0 | 0 | 0 |
 | Value | 0 | 7 | 1 |
 | ValueComponent | 0 | 0 | 3 |
-| Vault | 10 | 18 | 1 |
+| Vault | 16 | 12 | 1 |
 | View | 0 | 0 | 17 |
 | Workspace | 0 | 0 | 40 |
 | WorkspaceContainer | 0 | 0 | 2 |
@@ -1005,10 +1005,10 @@ Every type, function and value is converted to Go in `internal/obsidian/upstream
 
 | Member | Status |
 | --- | --- |
-| `vault` | planned |
+| `vault` | implemented |
 | `path` | implemented |
 | `name` | implemented |
-| `parent` | planned |
+| `parent` | implemented |
 
 ## TExternalFile
 
@@ -1020,7 +1020,7 @@ Every type, function and value is converted to Go in `internal/obsidian/upstream
 
 | Member | Status |
 | --- | --- |
-| `stat` | planned |
+| `stat` | implemented |
 | `basename` | implemented |
 | `extension` | implemented |
 
@@ -1028,8 +1028,8 @@ Every type, function and value is converted to Go in `internal/obsidian/upstream
 
 | Member | Status |
 | --- | --- |
-| `children` | planned |
-| `isRoot` | planned |
+| `children` | implemented |
+| `isRoot` | implemented |
 
 ## Tasks
 
@@ -1094,9 +1094,9 @@ Every type, function and value is converted to Go in `internal/obsidian/upstream
 | `configDir` | planned |
 | `getName` | implemented |
 | `getFileByPath` | implemented |
-| `getFolderByPath` | planned |
+| `getFolderByPath` | implemented |
 | `getAbstractFileByPath` | implemented |
-| `getRoot` | planned |
+| `getRoot` | implemented |
 | `create` | implemented |
 | `createBinary` | planned |
 | `createFolder` | planned |
@@ -1106,19 +1106,19 @@ Every type, function and value is converted to Go in `internal/obsidian/upstream
 | `getResourcePath` | needs-obsidian: returns a URL for Obsidian's own window |
 | `delete` | planned |
 | `trash` | planned |
-| `rename` | planned |
+| `rename` | implemented |
 | `modify` | implemented |
 | `modifyBinary` | planned |
 | `append` | planned |
 | `appendBinary` | planned |
 | `process` | implemented |
 | `copy` | planned |
-| `getAllLoadedFiles` | planned |
-| `getAllFolders` | planned |
+| `getAllLoadedFiles` | implemented |
+| `getAllFolders` | implemented |
 | `getMarkdownFiles` | implemented |
 | `getFiles` | implemented |
 | `on` | planned |
-| `static recurseChildren` | planned |
+| `static recurseChildren` | implemented |
 
 ## View
 
@@ -1396,7 +1396,7 @@ A data type takes the strongest status of the members that use it.
 | `EditorTransaction` | needs-obsidian |
 | `EmbedCache` | implemented |
 | `EventRef` | planned |
-| `FileStats` | planned |
+| `FileStats` | implemented |
 | `FootnoteCache` | implemented |
 | `FootnoteRefCache` | implemented |
 | `FootnoteSubpathResult` | implemented |
