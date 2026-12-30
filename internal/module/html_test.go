@@ -40,7 +40,7 @@ func TestHtmlToMarkdown(t *testing.T) {
 		{"blank lines inside emphasis", "<em>a<br><br>b</em>", "*a\nb*"},
 		{"spaced blank lines inside emphasis", "<em>a<br>\n<br>b</em>", "*a\nb*"},
 		{"leading pipe in a cell escaped once", "<table><tr><th>|a</th></tr></table>", "| \\|a |\n| --- |"},
-		{"pipe line outside a table","<p>|a|</p>", "\\|a|"},
+		{"pipe line outside a table", "<p>|a|</p>", "\\|a|"},
 		{"list directly under an ordered list", "<ol><li>a</li><ul><li>b</li></ul></ol>", "1. a\n   - b"},
 		{"too deep to parse", strings.Repeat("<div>", 600), strings.Repeat("<div>", 600)},
 	}
