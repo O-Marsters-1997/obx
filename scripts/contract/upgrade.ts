@@ -132,7 +132,9 @@ function diff(before: Shapes, after: Shapes, used: Map<string, Set<string>>): En
     const fresh = newTexts.filter((t) => !oldTexts.includes(t))
     const entries: Entry[] = []
     if (gone.length || fresh.length) {
-      const change = !is.length ? 'removed' : gone.length ? 'changed' : 'added'
+      let change: Change = 'added'
+      if (!is.length) change = 'removed'
+      else if (gone.length) change = 'changed'
       const at = was.length ? used.get(subject) : undefined
       entries.push({
         group: at ? 'breaks' : 'update', change, subject, done: false,
