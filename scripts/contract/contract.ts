@@ -90,6 +90,8 @@ export function calls(item: Implemented, contract: Contract): string[] {
     const methods = [...mapping.go.matchAll(/(?:\{|;|\n)\s*(\w+)\(/g)].map((m) => `${type}.${m[1]}`)
     if (type && methods.length) return methods
   }
+  const generic = /^(\w+)\.(\w)(\w*)\[.*\]\.(\w+)$/.exec(symbol)
+  if (generic) return [`${generic[1]}.${generic[2]!.toLowerCase()}${generic[3]}.${generic[4]}`]
   const method = /^\(\*(\w+\.\w+)\)\.(\w+)$/.exec(symbol)
   if (method) return [`${method[1]}.${method[2]}`]
   const fn = /^(\w+\.\w+)(\[.*\])?$/.exec(symbol)
@@ -251,7 +253,8 @@ export function contractGo(decls: Declarations, contract: Contract): { go: strin
       assertions.push(attempt(owner ? `${owner}.${key}` : key, () => assertion(item)))
     }
   }
-  const blocks = [...services].map(([name, keys]) => goInterface(name, keys))
+  const version = `const APIVersion = ${JSON.stringify(contract.obsidian)}\n`
+  const blocks = [version, ...[...services].map(([name, keys]) => goInterface(name, keys))]
   for (const name of convert.referenced) blocks.push(attempt(name, () => goStruct(name)))
 
   const satisfied = [...services.keys()]
