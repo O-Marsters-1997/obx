@@ -87,7 +87,12 @@ func ParseYaml(src string) any {
 	return out
 }
 
-func StringifyYaml(obj any) string {
+func StringifyYaml(obj any) (text string) {
+	defer func() {
+		if recover() != nil {
+			text = ""
+		}
+	}()
 	var out strings.Builder
 	encoder := yaml.NewEncoder(&out)
 	encoder.SetIndent(2)

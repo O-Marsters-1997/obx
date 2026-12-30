@@ -124,6 +124,7 @@ func TestParseFrontMatterAliases(t *testing.T) {
 		want        []string
 	}{
 		{"list", map[string]any{"aliases": []any{"foo", "bar"}}, []string{"foo", "bar"}},
+		{"parsed note", note.Parse("---\naliases:\n  - Al\n---\n").Cache.Frontmatter, []string{"Al"}},
 		{"single", map[string]any{"alias": "baz"}, []string{"baz"}},
 		{"empty list", map[string]any{"aliases": []any{}}, nil},
 		{"none", map[string]any{}, nil},
@@ -191,7 +192,13 @@ func TestStringifyYaml(t *testing.T) {
 			t.Errorf("round trip (-want +got):\n%s", diff)
 		}
 	})
-	t.Run("indents by two", func(t *testing.T) {
+	t.Run("unsupported type", func(t *testing.T) {
+		t.Parallel()
+		if got := module.StringifyYaml(func() {}); got != "" {
+			t.Errorf("StringifyYaml(func) = %q, want empty", got)
+		}
+	})
+	t.Run("indents by two",func(t *testing.T) {
 		t.Parallel()
 		got := module.StringifyYaml(map[string]any{"a": map[string]any{"b": "2024-01-02"}})
 		if diff := cmp.Diff("a:\n  b: \"2024-01-02\"\n", got); diff != "" {
