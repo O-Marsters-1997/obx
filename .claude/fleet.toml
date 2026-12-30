@@ -1,0 +1,11 @@
+ci = "async"
+
+[checks]
+  pre_push = ["bun install --frozen-lockfile --ignore-scripts", "go build ./...", "go test ./...", "bun run typecheck", "bun run test"]
+  suite = ["bun install --frozen-lockfile --ignore-scripts", "go build ./...", "go test ./...", "go test -tags=e2e ./e2e/...", "bun run typecheck", "bun run test", "bun run coverage"]
+
+[regen]
+  "internal/obsidian/api_gen.go" = "bun run gen"
+  "internal/obsidian/upstream/upstream_gen.go" = "bun run gen"
+  "internal/contract/contract_gen.go" = "bun run gen"
+  "docs/api-coverage.md" = "bun run gen"

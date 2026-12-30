@@ -1,6 +1,7 @@
 .agents/
 .claude/*
 !.claude/settings.json
+!.claude/fleet.toml
 !.claude/hooks/
 !.claude/skills/
 node_modules/

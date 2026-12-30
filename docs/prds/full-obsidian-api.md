@@ -43,12 +43,12 @@ The generator also writes no files until every error is fixed, so the maintainer
 
 Types that only describe data, such as `CachedMetadata`, take their status from the members that use them. Nobody classifies them by hand.
 
-**How a status is enforced.** All statuses live in one file, `scripts/contract/contract.json`, and the generator writes the build checks from it.
+**How a status is enforced.** All statuses live in `scripts/contract/status/`, split into one file per area, and the generator writes the build checks from it.
 
 | Mistake | Caught by |
 | --- | --- |
 | A member has no status | The generator |
-| A member is marked implemented or planned, but its signature uses a window or editor type such as `HTMLElement`, `Editor` or `WorkspaceLeaf` | The generator, unless the file records an exception with a reason |
+| A member is marked implemented or planned, but its signature uses a window or editor type such as `HTMLElement`, `Editor` or `WorkspaceLeaf` | The generator, unless the status records an exception with a reason |
 | A member is marked implemented, but is missing from Go or has the wrong signature | `go build` |
 | A method or function is marked implemented, but no test calls it | The coverage check. Go cannot measure this for plain fields such as `TFile.Path`, so only the build checks those |
 

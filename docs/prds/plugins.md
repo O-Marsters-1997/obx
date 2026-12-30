@@ -14,7 +14,7 @@ This work starts after slice 4 (events) of [Cover the whole Obsidian API](full-o
 
 ## Concepts
 
-**Plugin.** A separate program in its own folder, with a manifest. It is not part of the core, has no status in `contract.json`, and does not count towards coverage. The three layers in the coverage PRD define this boundary.
+**Plugin.** A separate program in its own folder, with a manifest. It is not part of the core, has no status in the contract, and does not count towards coverage. The three layers in the coverage PRD define this boundary.
 
 **Manifest.** A file in the plugin's folder. It gives the plugin's name, its version, the message format version it needs, the program to run, the commands it adds and the events it reacts to.
 

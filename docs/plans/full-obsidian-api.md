@@ -2,9 +2,9 @@
 
 > Source: docs/prds/full-obsidian-api.md
 > Label: project:full-obsidian-api
-> Feature branch: feature/full-obsidian-api
+> Feature branch: feat/full-obsidian-api
 
-Every member Obsidian exports gets a status in `contract.json`, and the generator turns the
+Every member Obsidian exports gets a status in `scripts/contract/status/`, and the generator turns the
 implemented ones into Go build checks. Later phases move members from planned to implemented. Files,
 metadata, events and settings live in `internal/vault`; standalone functions, Bases values and
 canvases get their own packages.
@@ -63,6 +63,7 @@ export interface ClassStatus {
   members?: Record<string, MemberStatus> // statics are keyed 'static mkdir'
 }
 
+// Every file in scripts/contract/status/ holds part of a Contract. Loading merges them.
 export interface Contract {
   obsidian: string // the accepted version
   classes: Record<string, ClassStatus> // classes, and interfaces with methods such as DataAdapter
@@ -85,18 +86,24 @@ var _ obsidian.Vault = (*vault.Vault)(nil)          // service
 var _ = func(f *obsidian.TFile) string { return f.Path } // data field
 ```
 
-**Modified**
+```jsonc
+// scripts/contract/status/version.json; replaces contract.json together with the files below
+{ "obsidian": "1.16.0" }
+```
 
 ```jsonc
-// scripts/contract/contract.json
+// scripts/contract/status/vault.json
 {
-  "obsidian": "1.16.0",
   "classes": {
-    "Vault": { "goType": "vault.Vault", "kind": "service", "members": { "read": { "status": "implemented" } } },
-    "Modal": { "status": "needs-obsidian", "reason": "needs a window" }
-  },
-  "functions": { "normalizePath": { "status": "planned" } },
-  "values": { "apiVersion": { "status": "planned" } }
+    "Vault": { "goType": "vault.Vault", "kind": "service", "members": { "read": { "status": "implemented" } } }
+  }
+}
+```
+
+```jsonc
+// scripts/contract/status/needs-obsidian.json; classes, functions and values that need Obsidian as a whole
+{
+  "classes": { "Modal": { "status": "needs-obsidian", "reason": "needs a window" } }
 }
 ```
 
@@ -107,7 +114,7 @@ Journeys: J1, J2, J3, J4
 **Glossary**
 
 - **Upgrade**: a move from the accepted version to another one. In progress while the `obsidian`
-  version in `package.json` differs from the one in `contract.json`.
+  version in `package.json` differs from the one in `status/version.json`.
 - **Entry**: one difference to resolve, in the group `breaks`, `update` or `read`.
 
 **New**
@@ -507,12 +514,15 @@ running Bases view creates them. After this phase no Member is `planned`.
 
 - **Every member is classified in phase 1a.** Each later phase only moves members from planned to
   implemented, and adds the Mappings it lists.
-- **Data types are never listed in `contract.json`.** They take the strongest status of the members
+- **Status files split by area so tickets rarely share one.** `vault`, `file-manager`,
+  `metadata-cache`, `files`, `adapter`, `links`, `properties`, `helpers`, `search`, `events`, `canvas`,
+  `bases` and `needs-obsidian`. A class lives whole in one file. The same name in two files is an error.
+- **Data types are never listed in the status files.** They take the strongest status of the members
   that use them, in the order implemented, planned, needs Obsidian.
 - **Undecided members do not stop the generator.** It writes every file, then fails and lists them.
   A type with no Go mapping still stops it, as today.
 - **The accepted version only moves when an upgrade is finished.** CI fails while `package.json` and
-  `contract.json` disagree, so bumping the version by hand does not skip the report.
+  `status/version.json` disagree, so bumping the version by hand does not skip the report.
 - **Only `upgrade:check`, `upgrade` and `upgrade:notice` use the network.** They run no package scripts.
 - **`just ci` runs the build, tests, contract checks and upgrade notice.** Phase 1a adds all but the
   notice.
