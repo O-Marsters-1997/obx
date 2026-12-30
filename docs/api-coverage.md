@@ -6,8 +6,8 @@ Every type, function and value is converted to Go in `internal/obsidian/upstream
 
 | Status | Members |
 | --- | --- |
-| implemented | 21 |
-| planned | 158 |
+| implemented | 25 |
+| planned | 154 |
 | needs-obsidian | 551 |
 | total | 730 |
 
@@ -1297,7 +1297,7 @@ Every type, function and value is converted to Go in `internal/obsidian/upstream
 | `getLanguage` | needs-obsidian: reads the app's language setting |
 | `getLinkpath` | implemented |
 | `hexToArrayBuffer` | planned |
-| `htmlToMarkdown` | planned: Go takes the HTML as a string |
+| `htmlToMarkdown` | implemented: Go takes the HTML as a string |
 | `iterateCacheRefs` | planned |
 | `iterateRefs` | planned |
 | `loadMathJax` | needs-obsidian: loads a library into Obsidian's window |
@@ -1313,8 +1313,8 @@ Every type, function and value is converted to Go in `internal/obsidian/upstream
 | `parseLinktext` | planned |
 | `parsePropertyId` | planned |
 | `parseYaml` | planned |
-| `prepareFuzzySearch` | planned |
-| `prepareSimpleSearch` | planned |
+| `prepareFuzzySearch` | implemented: matches and accent handling follow Obsidian; scores are obx's own |
+| `prepareSimpleSearch` | implemented |
 | `removeIcon` | needs-obsidian: draws in a window |
 | `renderMatches` | needs-obsidian: draws in a window |
 | `renderMath` | needs-obsidian: loads a library into Obsidian's window |
@@ -1326,7 +1326,7 @@ Every type, function and value is converted to Go in `internal/obsidian/upstream
 | `sanitizeHTMLToDom` | needs-obsidian: draws in a window |
 | `setIcon` | needs-obsidian: draws in a window |
 | `setTooltip` | needs-obsidian: draws in a window |
-| `sortSearchResults` | planned |
+| `sortSearchResults` | implemented |
 | `stringifyYaml` | planned |
 | `stripHeading` | planned |
 | `stripHeadingForLink` | planned |
@@ -1446,10 +1446,10 @@ A data type takes the strongest status of the members that use it.
 | `RequestUrlParam` | needs-obsidian |
 | `RequestUrlResponse` | needs-obsidian |
 | `RequestUrlResponsePromise` | needs-obsidian |
-| `SearchMatchPart` | planned |
-| `SearchMatches` | planned |
-| `SearchResult` | planned |
-| `SearchResultContainer` | planned |
+| `SearchMatchPart` | implemented |
+| `SearchMatches` | implemented |
+| `SearchResult` | implemented |
+| `SearchResultContainer` | implemented |
 | `SectionCache` | implemented |
 | `SettingColorControl` | needs-obsidian |
 | `SettingControl` | needs-obsidian |

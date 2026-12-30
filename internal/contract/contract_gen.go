@@ -18,3 +18,7 @@ var _ = func(f *obsidian.TFolder) string { return f.Name }
 var _ = func(f *obsidian.TFile) string { return f.Basename }
 var _ = func(f *obsidian.TFile) string { return f.Extension }
 var _ func(linktext string) string = module.GetLinkpath
+var _ func(html string) string = module.HtmlToMarkdown
+var _ func(query string) func(string) *obsidian.SearchResult = module.PrepareFuzzySearch
+var _ func(query string) func(string) *obsidian.SearchResult = module.PrepareSimpleSearch
+var _ func(results []obsidian.SearchResultContainer) = module.SortSearchResults

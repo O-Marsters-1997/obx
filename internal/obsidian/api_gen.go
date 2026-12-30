@@ -27,6 +27,15 @@ type Vault interface {
 	GetFiles() []*TFile
 }
 
+type SearchResult struct {
+	Score   float64
+	Matches [][2]float64
+}
+
+type SearchResultContainer struct {
+	Match SearchResult
+}
+
 type DataWriteOptions struct {
 	Ctime *int64
 	Mtime *int64
