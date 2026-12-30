@@ -19,14 +19,25 @@ type MetadataCache interface {
 type Vault interface {
 	GetName() string
 	GetFileByPath(path string) *TFile
+	GetFolderByPath(path string) *TFolder
 	GetAbstractFileByPath(path string) TAbstractFile
+	GetRoot() *TFolder
 	Create(path string, data string, options *DataWriteOptions) (*TFile, error)
 	Read(file *TFile) (string, error)
 	ReadBinary(file *TFile) ([]byte, error)
+	Rename(file TAbstractFile, newPath string) error
 	Modify(file *TFile, data string, options *DataWriteOptions) error
 	Process(file *TFile, fn func(string) string, options *DataWriteOptions) (string, error)
+	GetAllLoadedFiles() []TAbstractFile
+	GetAllFolders(includeRoot *bool) []*TFolder
 	GetMarkdownFiles() []*TFile
 	GetFiles() []*TFile
+}
+
+type FileStats struct {
+	Ctime int64
+	Mtime int64
+	Size  int64
 }
 
 type CachedMetadata struct {

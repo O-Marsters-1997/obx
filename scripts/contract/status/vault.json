@@ -8,9 +8,9 @@
         "configDir": { "status": "planned" },
         "getName": { "status": "implemented" },
         "getFileByPath": { "status": "implemented" },
-        "getFolderByPath": { "status": "planned" },
+        "getFolderByPath": { "status": "implemented" },
         "getAbstractFileByPath": { "status": "implemented" },
-        "getRoot": { "status": "planned" },
+        "getRoot": { "status": "implemented" },
         "create": { "status": "implemented" },
         "createBinary": { "status": "planned" },
         "createFolder": { "status": "planned" },
@@ -20,19 +20,25 @@
         "getResourcePath": { "status": "needs-obsidian", "reason": "returns a URL for Obsidian's own window" },
         "delete": { "status": "planned" },
         "trash": { "status": "planned" },
-        "rename": { "status": "planned" },
+        "rename": { "status": "implemented" },
         "modify": { "status": "implemented" },
         "modifyBinary": { "status": "planned" },
         "append": { "status": "planned" },
         "appendBinary": { "status": "planned" },
         "process": { "status": "implemented" },
         "copy": { "status": "planned" },
-        "getAllLoadedFiles": { "status": "planned" },
-        "getAllFolders": { "status": "planned" },
+        "getAllLoadedFiles": { "status": "implemented" },
+        "getAllFolders": { "status": "implemented" },
         "getMarkdownFiles": { "status": "implemented" },
         "getFiles": { "status": "implemented" },
         "on": { "status": "planned" },
-        "static recurseChildren": { "status": "planned" }
+        "static recurseChildren": {
+          "status": "implemented",
+          "mapping": {
+            "ts": "static recurseChildren(root: TFolder, cb: (file: TAbstractFile) => any): void;",
+            "go": "func(*obsidian.TFolder, func(obsidian.TAbstractFile))"
+          }
+        }
       }
     }
   }
