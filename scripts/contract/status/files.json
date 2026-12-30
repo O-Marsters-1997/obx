@@ -4,17 +4,20 @@
       "goType": "obsidian.TAbstractFile",
       "kind": "data",
       "members": {
-        "vault": { "status": "planned" },
+        "vault": {
+          "status": "implemented",
+          "mapping": { "ts": "vault: Vault;", "go": "obsidian.Vault", "symbol": "new(obsidian.TFile).Vault" }
+        },
         "path": { "status": "implemented" },
         "name": { "status": "implemented" },
-        "parent": { "status": "planned" }
+        "parent": { "status": "implemented" }
       }
     },
     "TFile": {
       "goType": "obsidian.TFile",
       "kind": "data",
       "members": {
-        "stat": { "status": "planned" },
+        "stat": { "status": "implemented" },
         "basename": { "status": "implemented" },
         "extension": { "status": "implemented" }
       }
@@ -23,8 +26,8 @@
       "goType": "obsidian.TFolder",
       "kind": "data",
       "members": {
-        "children": { "status": "planned" },
-        "isRoot": { "status": "planned" }
+        "children": { "status": "implemented" },
+        "isRoot": { "status": "implemented" }
       }
     }
   }
