@@ -31,7 +31,7 @@ func TestHtmlToMarkdown(t *testing.T) {
 		{"scripts and comments dropped", "<style>p{}</style><!-- c --><script>x()</script><p>a</p>", "a"},
 		{"paragraphs inside an inline wrapper", "<b><p>a</p><p>b</p></b>", "a\n\nb"},
 		{"stray content in a list", "<ul><div>a</div><li>b</li></ul>", "a\n- b"},
-		{"plain text","just text", "just text"},
+		{"plain text", "just text", "just text"},
 		{"empty", "", ""},
 	}
 	for _, tt := range tests {
