@@ -198,7 +198,7 @@ func TestStringifyYaml(t *testing.T) {
 			t.Errorf("StringifyYaml(func) = %q, want empty", got)
 		}
 	})
-	t.Run("indents by two",func(t *testing.T) {
+	t.Run("indents by two", func(t *testing.T) {
 		t.Parallel()
 		got := module.StringifyYaml(map[string]any{"a": map[string]any{"b": "2024-01-02"}})
 		if diff := cmp.Diff("a:\n  b: \"2024-01-02\"\n", got); diff != "" {
