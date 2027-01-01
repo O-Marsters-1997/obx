@@ -13,8 +13,10 @@ import (
 )
 
 var _ obsidian.FileManager = (*vault.FileManager)(nil)
+var _ obsidian.FileSystemAdapter = (*vault.Adapter)(nil)
 var _ obsidian.MetadataCache = (*vault.MetadataCache)(nil)
 var _ obsidian.Vault = (*vault.Vault)(nil)
+var _ obsidian.DataAdapter = (*vault.Adapter)(nil)
 var _ string = bases.BooleanType
 var _ func(*bases.Date) string = (*bases.Date).ToString
 var _ func(*bases.Date) bases.Date = (*bases.Date).DateOnly
@@ -27,6 +29,8 @@ var _ func(*bases.Duration, bases.Date, bool) bases.Date = (*bases.Duration).Add
 var _ func(*bases.Duration) float64 = (*bases.Duration).GetMilliseconds
 var _ func(input string) *bases.Duration = bases.ParseDuration
 var _ func(milliseconds float64) bases.Duration = bases.DurationFromMilliseconds
+var _ func(string) ([]byte, error) = vault.ReadLocalFile
+var _ func(string) error = vault.Mkdir
 var _ func(*bases.File) string = (*bases.File).ToString
 var _ func(*bases.File) bool = (*bases.File).IsTruthy
 var _ func(input string) *bases.Link = bases.ParseLink
@@ -72,6 +76,7 @@ var _ func(*bases.Null, obsidian.Value) bool = (*bases.Null).LooseEquals
 var _ string = bases.ValueType
 var _ func(a, b obsidian.Value) bool = bases.Equals
 var _ func(a, b obsidian.Value) bool = bases.LooseEquals
+var _ func(*vault.Vault) obsidian.DataAdapter = (*vault.Vault).Adapter
 var _ func(*vault.Vault) string = (*vault.Vault).ConfigDir
 var _ func(*vault.Vault, obsidian.TAbstractFile, string) (obsidian.TAbstractFile, error) = (*vault.Vault).Copy
 var _ func(*obsidian.TFolder, func(obsidian.TAbstractFile)) = vault.RecurseChildren

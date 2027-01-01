@@ -14,6 +14,30 @@ type FileManager interface {
 	GetAvailablePathForAttachment(filename string, sourcePath *string) (string, error)
 }
 
+type FileSystemAdapter interface {
+	GetName() string
+	GetBasePath() string
+	Mkdir(normalizedPath string) error
+	TrashSystem(normalizedPath string) (bool, error)
+	TrashLocal(normalizedPath string) error
+	Rmdir(normalizedPath string, recursive bool) error
+	Read(normalizedPath string) (string, error)
+	ReadBinary(normalizedPath string) ([]byte, error)
+	Write(normalizedPath string, data string, options *DataWriteOptions) error
+	WriteBinary(normalizedPath string, data []byte, options *DataWriteOptions) error
+	Append(normalizedPath string, data string, options *DataWriteOptions) error
+	AppendBinary(normalizedPath string, data []byte, options *DataWriteOptions) error
+	Process(normalizedPath string, fn func(string) string, options *DataWriteOptions) (string, error)
+	GetFilePath(normalizedPath string) string
+	Remove(normalizedPath string) error
+	Rename(normalizedPath string, normalizedNewPath string) error
+	Copy(normalizedPath string, normalizedNewPath string) error
+	Exists(normalizedPath string, sensitive *bool) (bool, error)
+	Stat(normalizedPath string) (*Stat, error)
+	List(normalizedPath string) (ListedFiles, error)
+	GetFullPath(normalizedPath string) string
+}
+
 type MetadataCache interface {
 	GetFirstLinkpathDest(linkpath string, sourcePath string) *TFile
 	GetFileCache(file *TFile) *CachedMetadata
@@ -45,6 +69,27 @@ type Vault interface {
 	GetAllFolders(includeRoot *bool) []*TFolder
 	GetMarkdownFiles() []*TFile
 	GetFiles() []*TFile
+}
+
+type DataAdapter interface {
+	GetName() string
+	Exists(normalizedPath string, sensitive *bool) (bool, error)
+	Stat(normalizedPath string) (*Stat, error)
+	List(normalizedPath string) (ListedFiles, error)
+	Read(normalizedPath string) (string, error)
+	ReadBinary(normalizedPath string) ([]byte, error)
+	Write(normalizedPath string, data string, options *DataWriteOptions) error
+	WriteBinary(normalizedPath string, data []byte, options *DataWriteOptions) error
+	Append(normalizedPath string, data string, options *DataWriteOptions) error
+	AppendBinary(normalizedPath string, data []byte, options *DataWriteOptions) error
+	Process(normalizedPath string, fn func(string) string, options *DataWriteOptions) (string, error)
+	Mkdir(normalizedPath string) error
+	TrashSystem(normalizedPath string) (bool, error)
+	TrashLocal(normalizedPath string) error
+	Rmdir(normalizedPath string, recursive bool) error
+	Remove(normalizedPath string) error
+	Rename(normalizedPath string, normalizedNewPath string) error
+	Copy(normalizedPath string, normalizedNewPath string) error
 }
 
 type FileStats struct {
@@ -106,6 +151,18 @@ type NewNoteOptions struct {
 type DataWriteOptions struct {
 	Ctime *int64
 	Mtime *int64
+}
+
+type Stat struct {
+	Type  string
+	Ctime int64
+	Mtime int64
+	Size  int64
+}
+
+type ListedFiles struct {
+	Files   []string
+	Folders []string
 }
 
 type LinkCache struct {

@@ -179,9 +179,9 @@ export function contractGo(decls: Declarations, contract: Contract): { go: strin
   }
 
   const goInterface = (className: string, keys: string[]) => {
-    const node = (decls.classes.get(className) ?? decls.interfaces.get(className))!
-    const upstream = new Map(groupMembers<ts.ClassElement | ts.TypeElement>(node.members))
-    const methods = keys.map((name) => attempt(`${className}.${name}`, () => method(upstream.get(name)!)))
+    const upstream = new Map(upstreamClasses.get(className)!.map(({ key, nodes }) => [key, nodes]))
+    const methods = keys.map((name) => attempt(`${className}.${name}`, () =>
+      method(upstream.get(name) as (ts.ClassElement | ts.TypeElement)[])))
     return `type ${className} interface {\n${methods.join('\n')}\n}\n`
   }
 

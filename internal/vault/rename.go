@@ -29,7 +29,7 @@ func (m *FileManager) ProcessFrontMatter(file *obsidian.TFile, fn func(any), opt
 	if !links.IsMarkdown(file.Path) {
 		return fmt.Errorf("edit %s: not a note: %w", file.Path, fs.ErrInvalid)
 	}
-	_, err := m.index.edit(file, func(raw string) (string, error) { return note.SetFrontmatter(raw, fn) }, options)
+	_, err := m.index.edit(file.Path, func(raw string) (string, error) { return note.SetFrontmatter(raw, fn) }, options)
 	return err
 }
 

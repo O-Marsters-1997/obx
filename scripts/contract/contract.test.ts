@@ -153,7 +153,8 @@ describe('a Mapping', () => {
     const checks = readFileSync(join(gen.dir, 'internal/contract/contract_gen.go'), 'utf8')
     expect(checks).toContain('var _ func(*vault.Vault) string = (*vault.Vault).GetName\n')
     expect(checks).toContain('var _ func() = vault.RecurseChildren\n')
-    expect(readFileSync(join(gen.dir, 'internal/obsidian/api_gen.go'), 'utf8')).not.toContain('GetName()')
+    expect(readFileSync(join(gen.dir, 'internal/obsidian/api_gen.go'), 'utf8'))
+      .not.toMatch(/type Vault interface \{[^}]*GetName\(\)/)
   })
 
   test('goes stale when the upstream TypeScript changes', () => {
@@ -224,7 +225,7 @@ describe('the coverage page', () => {
 
   test.each([
     ['a method', '| `read` | implemented |'],
-    ['a static method', '| `static mkdir` | planned |'],
+    ['a static method', '| `static mkdir` | implemented |'],
     ['a function', '| `getLinkpath` | implemented |'],
     ['a data type used by an implemented member', '| `CachedMetadata` | implemented |'],
     ['a canvas interface', '## CanvasFileData'],
