@@ -4,14 +4,14 @@
       "goType": "vault.FileManager",
       "kind": "service",
       "members": {
-        "getNewFileParent": { "status": "planned" },
-        "createNewNote": { "status": "planned" },
+        "getNewFileParent": { "status": "implemented" },
+        "createNewNote": { "status": "implemented" },
         "renameFile": { "status": "implemented" },
         "promptForDeletion": { "status": "needs-obsidian", "reason": "needs a window" },
         "trashFile": { "status": "implemented" },
-        "generateMarkdownLink": { "status": "planned" },
+        "generateMarkdownLink": { "status": "implemented" },
         "processFrontMatter": { "status": "implemented" },
-        "getAvailablePathForAttachment": { "status": "planned" }
+        "getAvailablePathForAttachment": { "status": "implemented" }
       }
     }
   }

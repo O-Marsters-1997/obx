@@ -46,6 +46,11 @@ func (l Link) encode(p string) string {
 	}
 }
 
+func EncodeDestination(path, subpath string) string {
+	encoded := strings.ReplaceAll(markdownEscaper.Replace(subpath), "%23", "#")
+	return markdownEscaper.Replace(path) + encoded
+}
+
 type Note struct {
 	Raw   string
 	Links []Link

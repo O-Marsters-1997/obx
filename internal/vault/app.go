@@ -21,7 +21,8 @@ type App struct {
 	MetadataCache *MetadataCache
 	FileManager   *FileManager
 
-	index *index
+	index       *index
+	settingsErr error
 }
 
 type Options struct {
@@ -50,22 +51,26 @@ func Open(dir string, options *Options) (*App, error) {
 		MetadataCache: &MetadataCache{x},
 		FileManager:   &FileManager{x},
 		index:         x,
+		settingsErr:   x.readSettings(),
 	}, nil
 }
+
+func (a *App) SettingsError() error { return a.settingsErr }
 
 func (a *App) Close() error {
 	return a.index.root.Close()
 }
 
 type index struct {
-	root    *os.Root
-	name    string
-	vault   *Vault
-	files   map[string]*obsidian.TFile
-	folders map[string]*obsidian.TFolder
-	notes   map[string]*note.Note
-	links   links.Resolver
-	system  SystemTrash
+	root     *os.Root
+	name     string
+	vault    *Vault
+	files    map[string]*obsidian.TFile
+	folders  map[string]*obsidian.TFolder
+	notes    map[string]*note.Note
+	links    links.Resolver
+	system   SystemTrash
+	settings Settings
 }
 
 type entry struct {

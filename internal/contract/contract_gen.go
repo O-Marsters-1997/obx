@@ -72,6 +72,7 @@ var _ func(*bases.Null, obsidian.Value) bool = (*bases.Null).LooseEquals
 var _ string = bases.ValueType
 var _ func(a, b obsidian.Value) bool = bases.Equals
 var _ func(a, b obsidian.Value) bool = bases.LooseEquals
+var _ func(*vault.Vault) string = (*vault.Vault).ConfigDir
 var _ func(*vault.Vault, obsidian.TAbstractFile, string) (obsidian.TAbstractFile, error) = (*vault.Vault).Copy
 var _ func(*obsidian.TFolder, func(obsidian.TAbstractFile)) = vault.RecurseChildren
 var _ func(module.Debouncer[int], int) = module.Debouncer[int].Call

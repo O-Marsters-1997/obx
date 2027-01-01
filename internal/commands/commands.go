@@ -90,6 +90,11 @@ func inVault(args int, fn func(run) error) cli.ActionFunc {
 			return err
 		}
 		defer func() { err = errors.Join(err, app.Close()) }()
+		if settingsErr := app.SettingsError(); settingsErr != nil {
+			if _, err := fmt.Fprintf(cmd.Root().ErrWriter, "warning: %v\n", settingsErr); err != nil {
+				return err
+			}
+		}
 		for _, p := range app.ParseErrors() {
 			if _, err := fmt.Fprintf(cmd.Root().ErrWriter, "warning: %s: %v\n", p.File, p.Err); err != nil {
 				return err
