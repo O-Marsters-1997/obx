@@ -22,5 +22,7 @@ Load the `go-idiomatic` skill before editing Go and `go-testing` before editing 
 
 ## Rules
 
+- Code in `internal/vault` changes the disk only inside `index.change` (`change.go`), which
+  refreshes the vault and announces Events. Never call `scan` yourself.
 - Tests compare with `cmp.Diff`, never `reflect.DeepEqual`, and never wait with `time.Sleep`.
 - Imports are grouped stdlib, third party, then this module.

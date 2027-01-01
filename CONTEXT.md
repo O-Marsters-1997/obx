@@ -23,6 +23,7 @@ Glossary of the terms this project uses. Add an entry when a word acquires a spe
 | Local trash | The vault's `.trash` folder |
 | Module function | One of Obsidian's standalone functions. It works on its arguments alone |
 | Subpath | The part of a link after `#`, which leads to a heading, a block or a footnote |
+| Vault change | One attempt to change files or folders. Whether it works or fails, obx then refreshes what it holds in memory and announces Events |
 | Event | A change made through obx, announced to subscribers after the vault is up to date |
 | Component | Owns subscriptions and child Components, and releases them all when unloaded |
 | Settings | The choices in the vault's `app.json` that decide where new files go and how links are written |
