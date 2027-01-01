@@ -134,10 +134,7 @@ func (a *Adapter) Write(normalizedPath string, data string, options *obsidian.Da
 	if err != nil {
 		return fmt.Errorf("write: %w", err)
 	}
-	if err := a.index.write(p, data, options); err != nil {
-		return err
-	}
-	return a.index.scan()
+	return a.index.change(func(c *change) error { return c.write(p, data, options) })
 }
 
 func (a *Adapter) WriteBinary(normalizedPath string, data []byte, options *obsidian.DataWriteOptions) error {
@@ -175,10 +172,10 @@ func (a *Adapter) Mkdir(normalizedPath string) error {
 	if err != nil {
 		return fmt.Errorf("create folder: %w", err)
 	}
-	if err := a.index.root.MkdirAll(p, 0o755); err != nil {
+	if err := a.index.change(func(c *change) error { return c.makeFolder(p) }); err != nil {
 		return fmt.Errorf("create folder: %w", err)
 	}
-	return a.index.scan()
+	return nil
 }
 
 func (a *Adapter) TrashSystem(normalizedPath string) (bool, error) {
@@ -209,10 +206,10 @@ func (a *Adapter) Rmdir(normalizedPath string, recursive bool) error {
 	if recursive {
 		remove = a.index.root.RemoveAll
 	}
-	if err := remove(p); err != nil {
-		return errors.Join(fmt.Errorf("remove folder %s: %w", p, err), a.index.scan())
+	if err := a.index.change(func(*change) error { return remove(p) }); err != nil {
+		return fmt.Errorf("remove folder %s: %w", p, err)
 	}
-	return a.index.scan()
+	return nil
 }
 
 func (a *Adapter) Remove(normalizedPath string) error {
@@ -223,10 +220,10 @@ func (a *Adapter) Remove(normalizedPath string) error {
 	if info.IsDir() {
 		return fmt.Errorf("remove file %s: is a folder: %w", p, fs.ErrInvalid)
 	}
-	if err := a.index.root.Remove(p); err != nil {
+	if err := a.index.change(func(*change) error { return a.index.root.Remove(p) }); err != nil {
 		return fmt.Errorf("remove file %s: %w", p, err)
 	}
-	return a.index.scan()
+	return nil
 }
 
 func (a *Adapter) Rename(normalizedPath string, normalizedNewPath string) error {
@@ -243,13 +240,19 @@ func (a *Adapter) Rename(normalizedPath string, normalizedNewPath string) error 
 	if dest, err := a.index.root.Lstat(to); err == nil && (from == to || !os.SameFile(source, dest)) {
 		return fmt.Errorf("rename %s to %s: %w", from, to, fs.ErrExist)
 	}
-	if err := a.index.root.Rename(from, to); err != nil {
+	err = a.index.change(func(c *change) error {
+		if err := a.index.root.Rename(from, to); err != nil {
+			return err
+		}
+		if checkPath(to) == nil {
+			c.renamed = &renamePlan{from: from, to: to}
+		}
+		return nil
+	})
+	if err != nil {
 		return fmt.Errorf("rename %s to %s: %w", from, to, err)
 	}
-	if checkPath(to) == nil {
-		a.index.move(renamePlan{from: from, to: to})
-	}
-	return a.index.scan()
+	return nil
 }
 
 func (a *Adapter) Copy(normalizedPath string, normalizedNewPath string) error {

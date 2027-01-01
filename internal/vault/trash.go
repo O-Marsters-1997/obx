@@ -56,17 +56,20 @@ func (v *Vault) Trash(file obsidian.TAbstractFile, system bool) error {
 }
 
 func (x *index) moveToLocalTrash(p string, isDir bool) error {
-	if err := x.root.MkdirAll(localTrash, 0o755); err != nil {
-		return fmt.Errorf("trash %s: %w", p, err)
-	}
-	to, err := x.freePath(path.Join(localTrash, path.Base(p)), isDir)
+	err := x.change(func(c *change) error {
+		if err := c.makeFolder(localTrash); err != nil {
+			return err
+		}
+		to, err := x.freePath(path.Join(localTrash, path.Base(p)), isDir)
+		if err != nil {
+			return err
+		}
+		return x.root.Rename(p, to)
+	})
 	if err != nil {
 		return fmt.Errorf("trash %s: %w", p, err)
 	}
-	if err := x.root.Rename(p, to); err != nil {
-		return fmt.Errorf("trash %s: %w", p, err)
-	}
-	return x.scan()
+	return nil
 }
 
 func (m *FileManager) TrashFile(file obsidian.TAbstractFile) (bool, error) {
@@ -77,15 +80,15 @@ func (m *FileManager) TrashFile(file obsidian.TAbstractFile) (bool, error) {
 	return m.index.systemTrash(p)
 }
 
-func (x *index) systemTrash(p string) (bool, error) {
-	ok, err := x.system.Trash(filepath.Join(x.root.Name(), p))
+func (x *index) systemTrash(p string) (ok bool, err error) {
+	err = x.change(func(*change) error {
+		ok, err = x.system.Trash(filepath.Join(x.root.Name(), p))
+		return err
+	})
 	if err != nil {
-		return false, fmt.Errorf("trash %s: %w", p, err)
+		return ok, fmt.Errorf("trash %s: %w", p, err)
 	}
-	if !ok {
-		return false, nil
-	}
-	return true, x.scan()
+	return ok, nil
 }
 
 func (x *index) freePath(want string, isDir bool) (string, error) {
@@ -120,10 +123,10 @@ func (v *Vault) Delete(file obsidian.TAbstractFile, force *bool) error {
 		}
 		remove = v.index.root.RemoveAll
 	}
-	if err := remove(p); err != nil {
-		return errors.Join(fmt.Errorf("delete %s: %w", p, err), v.index.scan())
+	if err := v.index.change(func(*change) error { return remove(p) }); err != nil {
+		return fmt.Errorf("delete %s: %w", p, err)
 	}
-	return v.index.scan()
+	return nil
 }
 
 func (x *index) checkNothingHidden(folder string) error {

@@ -62,14 +62,13 @@ func (p renamePlan) moved(name string) string {
 }
 
 func (x *index) rename(p renamePlan) error {
-	if err := x.apply(p); err != nil {
-		return err
-	}
-	x.move(p)
-	if err := x.scan(); err != nil {
-		return fmt.Errorf("renamed %s to %s: %w", p.from, p.to, err)
-	}
-	return nil
+	return x.change(func(c *change) error {
+		if err := c.applyRename(p); err != nil {
+			return err
+		}
+		c.renamed = &p
+		return nil
+	})
 }
 
 func (x *index) move(p renamePlan) {
@@ -194,7 +193,8 @@ func (x *index) spelledOnDisk(dir string) string {
 	return path.Join(x.spelledOnDisk(path.Dir(dir)), path.Base(dir))
 }
 
-func (x *index) apply(p renamePlan) (err error) {
+func (c *change) applyRename(p renamePlan) (err error) {
+	x := c.index
 	sources := slices.Sorted(maps.Keys(p.contents))
 	for _, source := range sources {
 		data, err := x.root.ReadFile(source)
@@ -206,7 +206,7 @@ func (x *index) apply(p renamePlan) (err error) {
 		}
 	}
 
-	if err := x.root.MkdirAll(path.Dir(p.to), 0o755); err != nil {
+	if err := c.makeFolder(path.Dir(p.to)); err != nil {
 		return fmt.Errorf("rename file: %w", err)
 	}
 	if err := x.root.Rename(p.from, p.to); err != nil {
@@ -219,14 +219,14 @@ func (x *index) apply(p renamePlan) (err error) {
 		}
 		for target, source := range written {
 			before := &obsidian.DataWriteOptions{Mtime: &x.files[source].Stat.Mtime}
-			err = errors.Join(err, x.write(target, x.notes[source].Raw, before))
+			err = errors.Join(err, c.write(target, x.notes[source].Raw, before))
 		}
 		err = errors.Join(err, x.root.Rename(p.to, p.from))
 		clear(x.written)
 	}()
 	for _, source := range sources {
 		target := p.moved(source)
-		if err := x.write(target, p.contents[source], nil); err != nil {
+		if err := c.write(target, p.contents[source], nil); err != nil {
 			return err
 		}
 		written[target] = source

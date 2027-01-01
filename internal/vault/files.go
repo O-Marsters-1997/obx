@@ -8,10 +8,8 @@ import (
 	"maps"
 	"os"
 	"path"
-	"path/filepath"
 	"slices"
 	"strings"
-	"time"
 
 	"github.com/O-Marsters-1997/obx/internal/events"
 	"github.com/O-Marsters-1997/obx/internal/obsidian"
@@ -101,10 +99,7 @@ func (v *Vault) Create(path string, data string, options *obsidian.DataWriteOpti
 	if err != nil {
 		return nil, err
 	}
-	if err := v.index.write(path, data, options); err != nil {
-		return nil, err
-	}
-	if err := v.index.scan(); err != nil {
+	if err := v.index.change(func(c *change) error { return c.write(path, data, options) }); err != nil {
 		return nil, err
 	}
 	return v.index.files[path], nil
@@ -119,11 +114,8 @@ func (v *Vault) CreateFolder(path string) (*obsidian.TFolder, error) {
 	if err != nil {
 		return nil, err
 	}
-	if err := v.index.root.MkdirAll(path, 0o755); err != nil {
+	if err := v.index.change(func(c *change) error { return c.makeFolder(path) }); err != nil {
 		return nil, fmt.Errorf("create folder: %w", err)
-	}
-	if err := v.index.scan(); err != nil {
-		return nil, err
 	}
 	return v.index.folders[path], nil
 }
@@ -152,16 +144,18 @@ func (x *index) copy(from, to string, source fs.FileInfo) error {
 			break
 		}
 	}
-	if err := x.root.MkdirAll(path.Dir(to), 0o755); err != nil {
-		return fmt.Errorf("copy %s: %w", from, err)
-	}
-	if err := x.copyTree(from, to); err != nil {
-		if !errors.Is(err, fs.ErrExist) {
-			err = errors.Join(err, x.root.RemoveAll(to))
+	return x.change(func(c *change) error {
+		if err := c.makeFolder(path.Dir(to)); err != nil {
+			return fmt.Errorf("copy %s: %w", from, err)
 		}
-		return errors.Join(fmt.Errorf("copy %s to %s: %w", from, to, err), x.scan())
-	}
-	return x.scan()
+		if err := x.copyTree(from, to); err != nil {
+			if !errors.Is(err, fs.ErrExist) {
+				err = errors.Join(err, x.root.RemoveAll(to))
+			}
+			return fmt.Errorf("copy %s to %s: %w", from, to, err)
+		}
+		return nil
+	})
 }
 
 func (x *index) copyTree(from, to string) error {
@@ -265,58 +259,10 @@ func (x *index) edit(p string, fn func(string) (string, error), options *obsidia
 	if next == string(data) && options == nil {
 		return next, nil
 	}
-	if err := x.write(p, next, options); err != nil {
+	if err := x.change(func(c *change) error { return c.write(p, next, options) }); err != nil {
 		return "", err
 	}
-	return next, x.scan()
-}
-
-func (x *index) write(p, data string, options *obsidian.DataWriteOptions) (err error) {
-	mode := fs.FileMode(0o644)
-	var created time.Time
-	if info, err := x.root.Stat(p); err == nil {
-		mode = info.Mode().Perm()
-		created = birthTime(filepath.Join(x.root.Name(), p), info)
-	}
-	tmp := path.Join(path.Dir(p), fmt.Sprintf(".obx-%d-%s", os.Getpid(), path.Base(p)))
-	f, err := x.root.OpenFile(tmp, os.O_WRONLY|os.O_CREATE|os.O_EXCL, mode)
-	if err != nil {
-		return fmt.Errorf("write %s: %w", p, err)
-	}
-	defer func() {
-		if err != nil {
-			err = errors.Join(fmt.Errorf("write %s: %w", p, err), x.root.Remove(tmp))
-		}
-	}()
-	if _, err := f.WriteString(data); err != nil {
-		return closeAfter(f, err)
-	}
-	if err := f.Chmod(mode); err != nil {
-		return closeAfter(f, err)
-	}
-	if err := f.Sync(); err != nil {
-		return closeAfter(f, err)
-	}
-	if err := f.Close(); err != nil {
-		return err
-	}
-	mtime := time.Now()
-	if options != nil && options.Mtime != nil {
-		mtime = time.UnixMilli(*options.Mtime)
-	}
-	if !created.IsZero() {
-		if err := x.root.Chtimes(tmp, created, created); err != nil {
-			return err
-		}
-	}
-	if err := x.root.Chtimes(tmp, mtime, mtime); err != nil {
-		return err
-	}
-	if err := x.root.Rename(tmp, p); err != nil {
-		return err
-	}
-	x.written[p] = true
-	return nil
+	return next, nil
 }
 
 func closeAfter(c interface{ Close() error }, err error) error {

@@ -56,14 +56,23 @@ func (m *FileManager) CreateNewNote(options *obsidian.NewNoteOptions) (*obsidian
 		source = *o.SourcePath
 	}
 	parent := cmp.Or(o.Parent, m.GetNewFileParent(source, nil))
-	p, err := m.index.makeRoomFor(path.Join(strings.TrimPrefix(parent.Path, "/"), name))
+	p, err := m.index.freeNewPath(path.Join(strings.TrimPrefix(parent.Path, "/"), name))
 	if err != nil {
 		return nil, fmt.Errorf("create new note: %w", err)
 	}
-	return m.index.vault.Create(p, "", nil)
+	err = m.index.change(func(c *change) error {
+		if err := c.makeFolder(path.Dir(p)); err != nil {
+			return err
+		}
+		return c.write(p, "", nil)
+	})
+	if err != nil {
+		return nil, fmt.Errorf("create new note: %w", err)
+	}
+	return m.index.files[p], nil
 }
 
-func (x *index) makeRoomFor(want string) (string, error) {
+func (x *index) freeNewPath(want string) (string, error) {
 	if err := checkPath(want); err != nil {
 		return "", err
 	}
@@ -71,13 +80,7 @@ func (x *index) makeRoomFor(want string) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	if p, err = x.checkNew(p); err != nil {
-		return "", err
-	}
-	if err := x.root.MkdirAll(path.Dir(p), 0o755); err != nil {
-		return "", err
-	}
-	return p, nil
+	return x.checkNew(p)
 }
 
 func (m *FileManager) GetAvailablePathForAttachment(filename string, sourcePath *string) (string, error) {
@@ -92,12 +95,12 @@ func (m *FileManager) GetAvailablePathForAttachment(filename string, sourcePath 
 		}
 		dir = path.Join(path.Dir(source), dir)
 	}
-	p, err := m.index.makeRoomFor(path.Join(strings.Trim(dir, "/"), filename))
+	p, err := m.index.freeNewPath(path.Join(strings.Trim(dir, "/"), filename))
 	if err != nil {
 		return "", fmt.Errorf("attachment %s: %w", filename, err)
 	}
-	if err := m.index.scan(); err != nil {
-		return "", err
+	if err := m.index.change(func(c *change) error { return c.makeFolder(path.Dir(p)) }); err != nil {
+		return "", fmt.Errorf("attachment %s: %w", filename, err)
 	}
 	return p, nil
 }
