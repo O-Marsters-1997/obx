@@ -222,7 +222,11 @@ func TestVault_Rename(t *testing.T) {
 
 	t.Run("stays usable when the rescan fails", func(t *testing.T) {
 		app, dir := openFiles(t, map[string]string{"a/x.md": "", "locked.md": ""})
-		if err := os.Chmod(filepath.Join(dir, "locked.md"), 0); err != nil {
+		locked := filepath.Join(dir, "locked.md")
+		if err := os.WriteFile(locked, []byte("edited"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.Chmod(locked, 0); err != nil {
 			t.Fatal(err)
 		}
 		err := app.Vault.Rename(app.Vault.GetFolderByPath("a"), "b")
@@ -239,6 +243,9 @@ func TestVault_Rename(t *testing.T) {
 		app, dir := openFiles(t, map[string]string{"a.md": "", "n.md": "[[a]]", "locked.md": ""})
 		f := app.Vault.GetFileByPath("a.md")
 		locked := filepath.Join(dir, "locked.md")
+		if err := os.WriteFile(locked, []byte("edited"), 0o644); err != nil {
+			t.Fatal(err)
+		}
 		if err := os.Chmod(locked, 0); err != nil {
 			t.Fatal(err)
 		}
@@ -251,7 +258,7 @@ func TestVault_Rename(t *testing.T) {
 		if err := app.FileManager.RenameFile(f, "c.md"); err != nil {
 			t.Fatal(err)
 		}
-		want := map[string]string{"c.md": "", "n.md": "[[c]]", "locked.md": ""}
+		want := map[string]string{"c.md": "", "n.md": "[[c]]", "locked.md": "edited"}
 		if diff := cmp.Diff(want, snapshot(t, dir)); diff != "" {
 			t.Errorf("vault (-want +got):\n%s", diff)
 		}

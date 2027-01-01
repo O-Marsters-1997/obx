@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/google/go-cmp/cmp"
 
@@ -105,4 +106,83 @@ func TestFailedChange(t *testing.T) {
 			t.Errorf("linking note (-want +got):\n%s", diff)
 		}
 	})
+}
+
+func TestRefresh(t *testing.T) {
+	stamp := time.UnixMilli(1_700_000_000_000)
+	millis := stamp.UnixMilli()
+	keepTime := &obsidian.DataWriteOptions{Mtime: &millis}
+	writeStamped := func(t *testing.T, file, content string) {
+		t.Helper()
+		if err := os.WriteFile(file, []byte(content), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.Chtimes(file, stamp, stamp); err != nil {
+			t.Fatal(err)
+		}
+	}
+	openStamped := func(t *testing.T) (*vault.App, string) {
+		t.Helper()
+		dir := writeFiles(t, map[string]string{"a.md": "", "d/b.md": ""})
+		writeStamped(t, filepath.Join(dir, "a.md"), "#one")
+		writeStamped(t, filepath.Join(dir, "d/b.md"), "#one")
+		return open(t, dir), dir
+	}
+	createFolder := func(t *testing.T, app *vault.App) {
+		t.Helper()
+		if _, err := app.Vault.CreateFolder("e"); err != nil {
+			t.Fatalf("CreateFolder: %v", err)
+		}
+	}
+
+	t.Run("does not reread unchanged notes", func(t *testing.T) {
+		app, dir := openStamped(t)
+		makeUnreadable(t, filepath.Join(dir, "a.md"))
+		createFolder(t, app)
+		if diff := cmp.Diff(map[string]int{"one": 2}, app.Tags()); diff != "" {
+			t.Errorf("tags (-want +got):\n%s", diff)
+		}
+	})
+
+	rereads := []struct {
+		name string
+		edit func(t *testing.T, app *vault.App, dir string)
+	}{
+		{"obx writes it, keeping size and time", func(t *testing.T, app *vault.App, _ string) {
+			if err := app.Vault.Modify(app.Vault.GetFileByPath("d/b.md"), "#two", keepTime); err != nil {
+				t.Fatal(err)
+			}
+		}},
+		{"obx writes it through a symlinked folder", func(t *testing.T, app *vault.App, dir string) {
+			if err := os.Symlink("d", filepath.Join(dir, "link")); err != nil {
+				t.Fatal(err)
+			}
+			if err := app.Vault.Adapter().Write("link/b.md", "#two", keepTime); err != nil {
+				t.Fatal(err)
+			}
+		}},
+		{"another program edits it", func(t *testing.T, app *vault.App, dir string) {
+			if err := os.WriteFile(filepath.Join(dir, "d/b.md"), []byte("#two"), 0o644); err != nil {
+				t.Fatal(err)
+			}
+			createFolder(t, app)
+		}},
+		{"another program replaces it, keeping size and time", func(t *testing.T, app *vault.App, dir string) {
+			replacement := filepath.Join(dir, ".replacement")
+			writeStamped(t, replacement, "#two")
+			if err := os.Rename(replacement, filepath.Join(dir, "d/b.md")); err != nil {
+				t.Fatal(err)
+			}
+			createFolder(t, app)
+		}},
+	}
+	for _, tt := range rereads {
+		t.Run("rereads a note when "+tt.name, func(t *testing.T) {
+			app, dir := openStamped(t)
+			tt.edit(t, app, dir)
+			if diff := cmp.Diff(map[string]int{"one": 1, "two": 1}, app.Tags()); diff != "" {
+				t.Errorf("tags (-want +got):\n%s", diff)
+			}
+		})
+	}
 }

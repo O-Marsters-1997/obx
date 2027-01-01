@@ -69,6 +69,7 @@ type index struct {
 	files    map[string]*obsidian.TFile
 	folders  map[string]*obsidian.TFolder
 	notes    map[string]*note.Note
+	readFrom map[*note.Note]fs.FileInfo
 	links    links.Resolver
 	system   SystemTrash
 	settings Settings
@@ -89,6 +90,7 @@ type entry struct {
 func (x *index) scan() error {
 	var entries []entry
 	notes := map[string]*note.Note{}
+	readFrom := map[*note.Note]fs.FileInfo{}
 	err := fs.WalkDir(x.root.FS(), ".", func(p string, d fs.DirEntry, err error) error {
 		if err != nil {
 			return err
@@ -113,21 +115,30 @@ func (x *index) scan() error {
 		if d.IsDir() || !links.IsMarkdown(p) {
 			return nil
 		}
-		data, err := x.root.ReadFile(p)
-		if err != nil {
-			return err
+		n := x.notes[p]
+		if !sameContent(x.readFrom[n], info) {
+			data, err := x.root.ReadFile(p)
+			if err != nil {
+				return err
+			}
+			n = note.Parse(string(data))
 		}
-		notes[p] = note.Parse(string(data))
+		notes[p], readFrom[n] = n, info
 		return nil
 	})
 	if err != nil {
 		return fmt.Errorf("scan vault: %w", err)
 	}
 	x.load(entries)
-	x.notes = notes
+	x.notes, x.readFrom = notes, readFrom
 	x.links = links.NewResolver(maps.Keys(x.files))
 	x.announce()
 	return nil
+}
+
+func sameContent(before, now fs.FileInfo) bool {
+	return before != nil && os.SameFile(before, now) &&
+		before.Size() == now.Size() && before.ModTime().Equal(now.ModTime())
 }
 
 func (x *index) load(entries []entry) {
