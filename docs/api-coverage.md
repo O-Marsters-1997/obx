@@ -6,8 +6,8 @@ Every type, function and value is converted to Go in `internal/obsidian/upstream
 
 | Status | Members |
 | --- | --- |
-| implemented | 195 |
-| planned | 15 |
+| implemented | 210 |
+| planned | 0 |
 | needs-obsidian | 551 |
 | total | 761 |
 
@@ -33,7 +33,7 @@ Every type, function and value is converted to Go in `internal/obsidian/upstream
 | CanvasTextData | 2 | 0 | 0 |
 | CapacitorAdapter | 0 | 0 | 20 |
 | ColorComponent | 0 | 0 | 8 |
-| Component | 0 | 8 | 2 |
+| Component | 8 | 0 | 2 |
 | ConfirmationButton | 0 | 0 | 4 |
 | ConfirmationModal | 0 | 0 | 5 |
 | DataAdapter | 18 | 0 | 1 |
@@ -45,7 +45,7 @@ Every type, function and value is converted to Go in `internal/obsidian/upstream
 | EditableFileView (needs-obsidian) | 0 | 0 | 0 |
 | Editor | 0 | 0 | 32 |
 | EditorSuggest | 0 | 0 | 5 |
-| Events | 0 | 5 | 0 |
+| Events | 5 | 0 | 0 |
 | ExtraButtonComponent | 0 | 0 | 5 |
 | FileManager | 7 | 0 | 1 |
 | FileSystemAdapter | 23 | 0 | 1 |
@@ -74,7 +74,7 @@ Every type, function and value is converted to Go in `internal/obsidian/upstream
 | Menu | 0 | 0 | 12 |
 | MenuItem | 0 | 0 | 8 |
 | MenuSeparator (needs-obsidian) | 0 | 0 | 0 |
-| MetadataCache | 6 | 1 | 0 |
+| MetadataCache | 7 | 0 | 0 |
 | Modal | 0 | 0 | 15 |
 | MomentFormatComponent | 0 | 0 | 6 |
 | NotNullValue (implemented) | 0 | 0 | 0 |
@@ -115,7 +115,7 @@ Every type, function and value is converted to Go in `internal/obsidian/upstream
 | UrlValue (implemented) | 0 | 0 | 0 |
 | Value | 7 | 0 | 1 |
 | ValueComponent | 0 | 0 | 3 |
-| Vault | 27 | 1 | 1 |
+| Vault | 28 | 0 | 1 |
 | View | 0 | 0 | 17 |
 | Workspace | 0 | 0 | 40 |
 | WorkspaceContainer | 0 | 0 | 2 |
@@ -359,14 +359,14 @@ Every type, function and value is converted to Go in `internal/obsidian/upstream
 
 | Member | Status |
 | --- | --- |
-| `load` | planned |
-| `onload` | planned |
-| `unload` | planned |
-| `onunload` | planned |
-| `addChild` | planned |
-| `removeChild` | planned |
-| `register` | planned |
-| `registerEvent` | planned |
+| `load` | implemented |
+| `onload` | implemented |
+| `unload` | implemented |
+| `onunload` | implemented |
+| `addChild` | implemented |
+| `removeChild` | implemented |
+| `register` | implemented |
+| `registerEvent` | implemented |
 | `registerDomEvent` | needs-obsidian: listens to events of a window |
 | `registerInterval` | needs-obsidian: holds a timer of a window |
 
@@ -513,11 +513,11 @@ Every type, function and value is converted to Go in `internal/obsidian/upstream
 
 | Member | Status |
 | --- | --- |
-| `on` | planned |
-| `off` | planned |
-| `offref` | planned |
-| `trigger` | planned |
-| `tryTrigger` | planned |
+| `on` | implemented |
+| `off` | implemented |
+| `offref` | implemented |
+| `trigger` | implemented |
+| `tryTrigger` | implemented |
 
 ## ExtraButtonComponent
 
@@ -792,7 +792,7 @@ Every type, function and value is converted to Go in `internal/obsidian/upstream
 | `fileToLinktext` | implemented |
 | `resolvedLinks` | implemented |
 | `unresolvedLinks` | implemented |
-| `on` | planned |
+| `on` | implemented |
 
 ## Modal
 
@@ -1190,7 +1190,7 @@ Every type, function and value is converted to Go in `internal/obsidian/upstream
 | `getAllFolders` | implemented |
 | `getMarkdownFiles` | implemented |
 | `getFiles` | implemented |
-| `on` | planned |
+| `on` | implemented |
 | `static recurseChildren` | implemented |
 
 ## View
@@ -1472,7 +1472,7 @@ A data type takes the strongest status of the members that use it.
 | `EditorSuggestTriggerInfo` | needs-obsidian |
 | `EditorTransaction` | needs-obsidian |
 | `EmbedCache` | implemented |
-| `EventRef` | planned |
+| `EventRef` | implemented |
 | `FileStats` | implemented |
 | `FootnoteCache` | implemented |
 | `FootnoteRefCache` | implemented |

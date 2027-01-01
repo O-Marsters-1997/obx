@@ -147,7 +147,9 @@ export function undecided(decls: Declarations, contract: Contract): Undecided[] 
   return out
 }
 
-const HAND_WRITTEN: Record<string, string> = { TFile: '*TFile', TFolder: '*TFolder', TAbstractFile: 'TAbstractFile' }
+const HAND_WRITTEN: Record<string, string> = {
+  EventRef: 'EventRef', TFile: '*TFile', TFolder: '*TFolder', TAbstractFile: 'TAbstractFile',
+}
 
 const IMPORTS: Record<string, string> = {
   regexp: 'regexp',
@@ -257,7 +259,9 @@ export function contractGo(decls: Declarations, contract: Contract): { go: strin
   }
   const version = `const APIVersion = ${JSON.stringify(contract.obsidian)}\n`
   const blocks = [version, ...[...services].map(([name, keys]) => goInterface(name, keys))]
-  for (const name of convert.referenced) blocks.push(attempt(name, () => goStruct(name)))
+  for (const name of convert.referenced) {
+    if (!Object.hasOwn(HAND_WRITTEN, name)) blocks.push(attempt(name, () => goStruct(name)))
+  }
 
   const satisfied = [...services.keys()]
     .map((name) => `var _ obsidian.${name} = (*${contract.classes[name]!.goType})(nil)`)

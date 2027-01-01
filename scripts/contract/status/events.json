@@ -1,24 +1,67 @@
 {
   "classes": {
     "Events": {
+      "goType": "events.Emitter",
+      "kind": "service",
       "members": {
-        "on": { "status": "planned" },
-        "off": { "status": "planned" },
-        "offref": { "status": "planned" },
-        "trigger": { "status": "planned" },
-        "tryTrigger": { "status": "planned" }
+        "on": {
+          "status": "implemented",
+          "mapping": {
+            "ts": "on(name: string, callback: (...data: unknown[]) => unknown, ctx?: any): EventRef;",
+            "go": "func(*events.Emitter, string, func(...any)) obsidian.EventRef"
+          }
+        },
+        "off": {
+          "status": "implemented",
+          "mapping": {
+            "ts": "off(name: string, callback: (...data: unknown[]) => unknown): void;",
+            "go": "func(*events.Emitter, string, func(...any))"
+          }
+        },
+        "offref": { "status": "implemented" },
+        "trigger": {
+          "status": "implemented",
+          "mapping": {
+            "ts": "trigger(name: string, ...data: unknown[]): void;",
+            "go": "func(*events.Emitter, string, ...any)"
+          }
+        },
+        "tryTrigger": {
+          "status": "implemented",
+          "mapping": {
+            "ts": "tryTrigger(evt: EventRef, args: unknown[]): void;",
+            "go": "func(*events.Emitter, obsidian.EventRef, []any)"
+          }
+        }
       }
     },
     "Component": {
+      "goType": "events.Component",
+      "kind": "service",
       "members": {
-        "load": { "status": "planned" },
-        "onload": { "status": "planned" },
-        "unload": { "status": "planned" },
-        "onunload": { "status": "planned" },
-        "addChild": { "status": "planned" },
-        "removeChild": { "status": "planned" },
-        "register": { "status": "planned" },
-        "registerEvent": { "status": "planned" },
+        "load": { "status": "implemented" },
+        "onload": { "status": "implemented" },
+        "unload": { "status": "implemented" },
+        "onunload": { "status": "implemented" },
+        "addChild": {
+          "status": "implemented",
+          "mapping": {
+            "ts": "addChild<T extends Component>(component: T): T;",
+            "go": "func(*events.Component, obsidian.Component) obsidian.Component"
+          }
+        },
+        "removeChild": {
+          "status": "implemented",
+          "mapping": {
+            "ts": "removeChild<T extends Component>(component: T): T;",
+            "go": "func(*events.Component, obsidian.Component) obsidian.Component"
+          }
+        },
+        "register": {
+          "status": "implemented",
+          "mapping": { "ts": "register(cb: () => any): void;", "go": "func(*events.Component, func())" }
+        },
+        "registerEvent": { "status": "implemented" },
         "registerDomEvent": { "status": "needs-obsidian", "reason": "listens to events of a window" },
         "registerInterval": { "status": "needs-obsidian", "reason": "holds a timer of a window" }
       }

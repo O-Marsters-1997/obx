@@ -13,10 +13,34 @@ import (
 	"strings"
 	"time"
 
+	"github.com/O-Marsters-1997/obx/internal/events"
 	"github.com/O-Marsters-1997/obx/internal/obsidian"
 )
 
-type Vault struct{ index *index }
+type Vault struct {
+	events.Emitter
+	index *index
+}
+
+func (v *Vault) OnCreate(cb func(obsidian.TAbstractFile)) obsidian.EventRef {
+	return v.onFile("create", cb)
+}
+
+func (v *Vault) OnModify(cb func(obsidian.TAbstractFile)) obsidian.EventRef {
+	return v.onFile("modify", cb)
+}
+
+func (v *Vault) OnDelete(cb func(obsidian.TAbstractFile)) obsidian.EventRef {
+	return v.onFile("delete", cb)
+}
+
+func (v *Vault) OnRename(cb func(file obsidian.TAbstractFile, oldPath string)) obsidian.EventRef {
+	return v.On("rename", func(data ...any) { cb(data[0].(obsidian.TAbstractFile), data[1].(string)) })
+}
+
+func (v *Vault) onFile(name string, cb func(obsidian.TAbstractFile)) obsidian.EventRef {
+	return v.On(name, func(data ...any) { cb(data[0].(obsidian.TAbstractFile)) })
+}
 
 func (v *Vault) GetName() string { return v.index.name }
 
@@ -135,7 +159,7 @@ func (x *index) copy(from, to string, source fs.FileInfo) error {
 		if !errors.Is(err, fs.ErrExist) {
 			err = errors.Join(err, x.root.RemoveAll(to))
 		}
-		return fmt.Errorf("copy %s to %s: %w", from, to, err)
+		return errors.Join(fmt.Errorf("copy %s to %s: %w", from, to, err), x.scan())
 	}
 	return x.scan()
 }
@@ -288,7 +312,11 @@ func (x *index) write(p, data string, options *obsidian.DataWriteOptions) (err e
 	if err := x.root.Chtimes(tmp, mtime, mtime); err != nil {
 		return err
 	}
-	return x.root.Rename(tmp, p)
+	if err := x.root.Rename(tmp, p); err != nil {
+		return err
+	}
+	x.written[p] = true
+	return nil
 }
 
 func closeAfter(c interface{ Close() error }, err error) error {

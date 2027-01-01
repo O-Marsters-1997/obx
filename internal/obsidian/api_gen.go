@@ -4,6 +4,18 @@ package obsidian
 
 const APIVersion = "1.16.0"
 
+type Component interface {
+	Load()
+	Onload()
+	Unload()
+	Onunload()
+	RegisterEvent(eventRef EventRef)
+}
+
+type Events interface {
+	Offref(ref EventRef)
+}
+
 type FileManager interface {
 	GetNewFileParent(sourcePath string, newFilePath *string) *TFolder
 	CreateNewNote(options *NewNoteOptions) (*TFile, error)
@@ -92,12 +104,6 @@ type DataAdapter interface {
 	Copy(normalizedPath string, normalizedNewPath string) error
 }
 
-type FileStats struct {
-	Ctime int64
-	Mtime int64
-	Size  int64
-}
-
 type CachedMetadata struct {
 	Links               []LinkCache
 	Embeds              []EmbedCache
@@ -112,6 +118,12 @@ type CachedMetadata struct {
 	FrontmatterPosition *Pos
 	FrontmatterLinks    []FrontmatterLinkCache
 	Blocks              map[string]BlockCache
+}
+
+type FileStats struct {
+	Ctime int64
+	Mtime int64
+	Size  int64
 }
 
 type FrontMatterInfo struct {

@@ -6,18 +6,24 @@ import (
 	"encoding/json"
 	"github.com/O-Marsters-1997/obx/internal/bases"
 	"github.com/O-Marsters-1997/obx/internal/canvas"
+	"github.com/O-Marsters-1997/obx/internal/events"
 	"github.com/O-Marsters-1997/obx/internal/module"
 	"github.com/O-Marsters-1997/obx/internal/obsidian"
 	"github.com/O-Marsters-1997/obx/internal/vault"
 	"time"
 )
 
+var _ obsidian.Component = (*events.Component)(nil)
+var _ obsidian.Events = (*events.Emitter)(nil)
 var _ obsidian.FileManager = (*vault.FileManager)(nil)
 var _ obsidian.FileSystemAdapter = (*vault.Adapter)(nil)
 var _ obsidian.MetadataCache = (*vault.MetadataCache)(nil)
 var _ obsidian.Vault = (*vault.Vault)(nil)
 var _ obsidian.DataAdapter = (*vault.Adapter)(nil)
 var _ string = bases.BooleanType
+var _ func(*events.Component, obsidian.Component) obsidian.Component = (*events.Component).AddChild
+var _ func(*events.Component, obsidian.Component) obsidian.Component = (*events.Component).RemoveChild
+var _ func(*events.Component, func()) = (*events.Component).Register
 var _ func(*bases.Date) string = (*bases.Date).ToString
 var _ func(*bases.Date) bases.Date = (*bases.Date).DateOnly
 var _ func(*bases.Date) string = (*bases.Date).Relative
@@ -29,6 +35,10 @@ var _ func(*bases.Duration, bases.Date, bool) bases.Date = (*bases.Duration).Add
 var _ func(*bases.Duration) float64 = (*bases.Duration).GetMilliseconds
 var _ func(input string) *bases.Duration = bases.ParseDuration
 var _ func(milliseconds float64) bases.Duration = bases.DurationFromMilliseconds
+var _ func(*events.Emitter, string, func(...any)) obsidian.EventRef = (*events.Emitter).On
+var _ func(*events.Emitter, string, func(...any)) = (*events.Emitter).Off
+var _ func(*events.Emitter, string, ...any) = (*events.Emitter).Trigger
+var _ func(*events.Emitter, obsidian.EventRef, []any) = (*events.Emitter).TryTrigger
 var _ func(string) ([]byte, error) = vault.ReadLocalFile
 var _ func(string) error = vault.Mkdir
 var _ func(*bases.File) string = (*bases.File).ToString
@@ -43,6 +53,12 @@ var _ func(*bases.List, bases.List) bases.List = (*bases.List).Concat
 var _ string = bases.ListType
 var _ func(*vault.MetadataCache) map[string]map[string]int = (*vault.MetadataCache).ResolvedLinks
 var _ func(*vault.MetadataCache) map[string]map[string]int = (*vault.MetadataCache).UnresolvedLinks
+var _ interface {
+	OnChanged(func(*obsidian.TFile, string, *obsidian.CachedMetadata)) obsidian.EventRef
+	OnDeleted(func(*obsidian.TFile, *obsidian.CachedMetadata)) obsidian.EventRef
+	OnResolve(func(*obsidian.TFile)) obsidian.EventRef
+	OnResolved(func()) obsidian.EventRef
+} = (*vault.MetadataCache)(nil)
 var _ func(*bases.Null) string = (*bases.Null).ToString
 var _ func(*bases.Null) bool = (*bases.Null).IsTruthy
 var _ bases.Null = bases.Null{}
@@ -79,6 +95,12 @@ var _ func(a, b obsidian.Value) bool = bases.LooseEquals
 var _ func(*vault.Vault) obsidian.DataAdapter = (*vault.Vault).Adapter
 var _ func(*vault.Vault) string = (*vault.Vault).ConfigDir
 var _ func(*vault.Vault, obsidian.TAbstractFile, string) (obsidian.TAbstractFile, error) = (*vault.Vault).Copy
+var _ interface {
+	OnCreate(func(obsidian.TAbstractFile)) obsidian.EventRef
+	OnModify(func(obsidian.TAbstractFile)) obsidian.EventRef
+	OnDelete(func(obsidian.TAbstractFile)) obsidian.EventRef
+	OnRename(func(obsidian.TAbstractFile, string)) obsidian.EventRef
+} = (*vault.Vault)(nil)
 var _ func(*obsidian.TFolder, func(obsidian.TAbstractFile)) = vault.RecurseChildren
 var _ func(module.Debouncer[int], int) = module.Debouncer[int].Call
 var _ func(module.Debouncer[int]) = module.Debouncer[int].Cancel
