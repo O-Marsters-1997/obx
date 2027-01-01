@@ -7,7 +7,11 @@
     "gen": "bun scripts/contract/gen.ts",
     "coverage": "bun scripts/contract/coverage.ts",
     "typecheck": "tsc --noEmit -p scripts",
-    "test": "bun test scripts"
+    "test": "bun test scripts",
+    "upgrade": "bun scripts/contract/start.ts",
+    "upgrade:check": "bun scripts/contract/check.ts",
+    "upgrade:status": "bun scripts/contract/finish.ts",
+    "upgrade:notice": "bun scripts/contract/notice.ts"
   },
   "devDependencies": {
     "@types/bun": "1.5.0",

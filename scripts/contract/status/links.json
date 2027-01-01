@@ -1,0 +1,24 @@
+{
+  "functions": {
+    "getLinkpath": { "status": "implemented" },
+    "parseLinktext": {
+      "status": "implemented",
+      "mapping": { "ts": "export function parseLinktext(linktext: string): { path: string; subpath: string; };", "go": "func(linktext string) (string, string)" }
+    },
+    "normalizePath": { "status": "implemented" },
+    "stripHeading": { "status": "implemented" },
+    "stripHeadingForLink": { "status": "implemented" },
+    "iterateRefs": {
+      "status": "implemented",
+      "mapping": { "ts": "export function iterateRefs(refs: Reference[], cb: (ref: Reference) => boolean | void): boolean;", "go": "func(refs []obsidian.Reference, cb func(obsidian.Reference) bool) bool" }
+    },
+    "iterateCacheRefs": {
+      "status": "implemented",
+      "mapping": { "ts": "export function iterateCacheRefs(cache: CachedMetadata, cb: (ref: ReferenceCache) => boolean | void): boolean;", "go": "func(cache *obsidian.CachedMetadata, cb func(obsidian.ReferenceCache) bool) bool" }
+    },
+    "resolveSubpath": {
+      "status": "implemented",
+      "mapping": { "ts": "export function resolveSubpath(cache: CachedMetadata, subpath: string): HeadingSubpathResult | BlockSubpathResult | FootnoteSubpathResult | null;", "go": "func(cache *obsidian.CachedMetadata, subpath string) *module.Subpath" }
+    }
+  }
+}

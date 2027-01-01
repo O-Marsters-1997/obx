@@ -1,4 +1,5 @@
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import ts from 'typescript'
 
 const K = ts.SyntaxKind
@@ -33,13 +34,14 @@ export interface Declarations {
   enums: Map<string, ts.EnumDeclaration>
   functions: Map<string, ts.FunctionDeclaration>
   variables: Map<string, ts.VariableDeclaration>
+  data: Set<string>
 }
 
 export function load(path: string): Declarations {
   const source = ts.createSourceFile(path, readFileSync(path, 'utf8'), ts.ScriptTarget.Latest, true)
   const d: Declarations = {
     source, classes: new Map(), interfaces: new Map(), aliases: new Map(), enums: new Map(),
-    functions: new Map(), variables: new Map(),
+    functions: new Map(), variables: new Map(), data: new Set(),
   }
   const add = <T>(to: Map<string, T>, name: string, node: T) => {
     if (to.has(name)) throw new Error(`${name}: declared twice upstream`)
@@ -57,6 +59,23 @@ export function load(path: string): Declarations {
       throw new Error(`no Go mapping for ${tsText(node).slice(0, 80)}`)
     }
   }
+  return d
+}
+
+/** Loads obsidian.d.ts with the canvas.d.ts beside it, whose interfaces are data with a status. */
+export function loadPackage(dir: string, file = 'obsidian.d.ts'): Declarations {
+  const d = load(join(dir, file))
+  const path = join(dir, 'canvas.d.ts')
+  if (!existsSync(path)) return d
+  const canvas = load(path)
+  for (const section of ['classes', 'interfaces', 'aliases', 'enums', 'functions', 'variables'] as const) {
+    const to: Map<string, ts.Node> = d[section]
+    for (const [name, node] of canvas[section]) {
+      if (to.has(name)) throw new Error(`${name}: declared twice upstream`)
+      to.set(name, node)
+    }
+  }
+  for (const name of canvas.interfaces.keys()) d.data.add(name)
   return d
 }
 
@@ -189,7 +208,6 @@ export class Converter {
   }
 
   private tuple(node: ts.TupleTypeNode): string {
-    if (this.options.strict) throw unmapped(node)
     const parts = new Set(node.elements.map((e) => (ts.isRestTypeNode(e) ? '...' : this.type(e))))
     const [only] = parts
     if (parts.size === 1 && only !== '...') return `[${node.elements.length}]${only}`
@@ -217,8 +235,14 @@ export class Converter {
       this.referenced.add(ref)
       go = ref
     } else if (!this.options.strict && (this.decls.aliases.has(ref) || this.decls.enums.has(ref))) go = ref
+    else go = this.expandSequenceAlias(ref, name)
     if (!go) throw unmapped(node)
     return args.length ? this.lose(node, go) : go
+  }
+
+  private expandSequenceAlias(ref: string, name: string): string | undefined {
+    const type = this.decls.aliases.get(ref)?.type
+    return type && (ts.isArrayTypeNode(type) || ts.isTupleTypeNode(type)) ? this.type(type, name) : undefined
   }
 
   param(p: ts.ParameterDeclaration): { name: string; type: string } {

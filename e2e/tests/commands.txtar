@@ -39,6 +39,12 @@ stderr 'no vault'
 exec obx tags --vault vault
 stdout urgent
 
+mkdir vault/.obsidian
+cp query.json vault/.obsidian/app.json
+exec obx tags --vault vault
+stderr 'warning: read .obsidian/app.json: '
+stdout urgent
+
 -- query.json --
 ["projects/Alpha.md"]
 -- tags.txt --

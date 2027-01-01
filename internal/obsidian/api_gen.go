@@ -2,17 +2,52 @@
 
 package obsidian
 
-type Vault interface {
+const APIVersion = "1.16.0"
+
+type Component interface {
+	Load()
+	Onload()
+	Unload()
+	Onunload()
+	RegisterEvent(eventRef EventRef)
+}
+
+type Events interface {
+	Offref(ref EventRef)
+}
+
+type FileManager interface {
+	GetNewFileParent(sourcePath string, newFilePath *string) *TFolder
+	CreateNewNote(options *NewNoteOptions) (*TFile, error)
+	RenameFile(file TAbstractFile, newPath string) error
+	TrashFile(file TAbstractFile) (bool, error)
+	GenerateMarkdownLink(file *TFile, sourcePath string, subpath *string, alias *string) string
+	ProcessFrontMatter(file *TFile, fn func(any), options *DataWriteOptions) error
+	GetAvailablePathForAttachment(filename string, sourcePath *string) (string, error)
+}
+
+type FileSystemAdapter interface {
 	GetName() string
-	GetFileByPath(path string) *TFile
-	GetAbstractFileByPath(path string) TAbstractFile
-	GetMarkdownFiles() []*TFile
-	GetFiles() []*TFile
-	Read(file *TFile) (string, error)
-	ReadBinary(file *TFile) ([]byte, error)
-	Create(path string, data string, options *DataWriteOptions) (*TFile, error)
-	Modify(file *TFile, data string, options *DataWriteOptions) error
-	Process(file *TFile, fn func(string) string, options *DataWriteOptions) (string, error)
+	GetBasePath() string
+	Mkdir(normalizedPath string) error
+	TrashSystem(normalizedPath string) (bool, error)
+	TrashLocal(normalizedPath string) error
+	Rmdir(normalizedPath string, recursive bool) error
+	Read(normalizedPath string) (string, error)
+	ReadBinary(normalizedPath string) ([]byte, error)
+	Write(normalizedPath string, data string, options *DataWriteOptions) error
+	WriteBinary(normalizedPath string, data []byte, options *DataWriteOptions) error
+	Append(normalizedPath string, data string, options *DataWriteOptions) error
+	AppendBinary(normalizedPath string, data []byte, options *DataWriteOptions) error
+	Process(normalizedPath string, fn func(string) string, options *DataWriteOptions) (string, error)
+	GetFilePath(normalizedPath string) string
+	Remove(normalizedPath string) error
+	Rename(normalizedPath string, normalizedNewPath string) error
+	Copy(normalizedPath string, normalizedNewPath string) error
+	Exists(normalizedPath string, sensitive *bool) (bool, error)
+	Stat(normalizedPath string) (*Stat, error)
+	List(normalizedPath string) (ListedFiles, error)
+	GetFullPath(normalizedPath string) string
 }
 
 type MetadataCache interface {
@@ -22,14 +57,51 @@ type MetadataCache interface {
 	FileToLinktext(file *TFile, sourcePath string, omitMdExtension *bool) string
 }
 
-type FileManager interface {
-	RenameFile(file TAbstractFile, newPath string) error
-	ProcessFrontMatter(file *TFile, fn func(any), options *DataWriteOptions) error
+type Vault interface {
+	GetName() string
+	GetFileByPath(path string) *TFile
+	GetFolderByPath(path string) *TFolder
+	GetAbstractFileByPath(path string) TAbstractFile
+	GetRoot() *TFolder
+	Create(path string, data string, options *DataWriteOptions) (*TFile, error)
+	CreateBinary(path string, data []byte, options *DataWriteOptions) (*TFile, error)
+	CreateFolder(path string) (*TFolder, error)
+	Read(file *TFile) (string, error)
+	CachedRead(file *TFile) (string, error)
+	ReadBinary(file *TFile) ([]byte, error)
+	Delete(file TAbstractFile, force *bool) error
+	Trash(file TAbstractFile, system bool) error
+	Rename(file TAbstractFile, newPath string) error
+	Modify(file *TFile, data string, options *DataWriteOptions) error
+	ModifyBinary(file *TFile, data []byte, options *DataWriteOptions) error
+	Append(file *TFile, data string, options *DataWriteOptions) error
+	AppendBinary(file *TFile, data []byte, options *DataWriteOptions) error
+	Process(file *TFile, fn func(string) string, options *DataWriteOptions) (string, error)
+	GetAllLoadedFiles() []TAbstractFile
+	GetAllFolders(includeRoot *bool) []*TFolder
+	GetMarkdownFiles() []*TFile
+	GetFiles() []*TFile
 }
 
-type DataWriteOptions struct {
-	Ctime *int64
-	Mtime *int64
+type DataAdapter interface {
+	GetName() string
+	Exists(normalizedPath string, sensitive *bool) (bool, error)
+	Stat(normalizedPath string) (*Stat, error)
+	List(normalizedPath string) (ListedFiles, error)
+	Read(normalizedPath string) (string, error)
+	ReadBinary(normalizedPath string) ([]byte, error)
+	Write(normalizedPath string, data string, options *DataWriteOptions) error
+	WriteBinary(normalizedPath string, data []byte, options *DataWriteOptions) error
+	Append(normalizedPath string, data string, options *DataWriteOptions) error
+	AppendBinary(normalizedPath string, data []byte, options *DataWriteOptions) error
+	Process(normalizedPath string, fn func(string) string, options *DataWriteOptions) (string, error)
+	Mkdir(normalizedPath string) error
+	TrashSystem(normalizedPath string) (bool, error)
+	TrashLocal(normalizedPath string) error
+	Rmdir(normalizedPath string, recursive bool) error
+	Remove(normalizedPath string) error
+	Rename(normalizedPath string, normalizedNewPath string) error
+	Copy(normalizedPath string, normalizedNewPath string) error
 }
 
 type CachedMetadata struct {
@@ -46,6 +118,63 @@ type CachedMetadata struct {
 	FrontmatterPosition *Pos
 	FrontmatterLinks    []FrontmatterLinkCache
 	Blocks              map[string]BlockCache
+}
+
+type FileStats struct {
+	Ctime int64
+	Mtime int64
+	Size  int64
+}
+
+type FrontMatterInfo struct {
+	Exists       bool
+	Frontmatter  string
+	From         float64
+	To           float64
+	ContentStart float64
+}
+
+type ReferenceCache struct {
+	Reference
+	CacheItem
+}
+
+type Reference struct {
+	Link        string
+	Original    string
+	DisplayText *string
+}
+
+type SearchResult struct {
+	Score   float64
+	Matches [][2]float64
+}
+
+type SearchResultContainer struct {
+	Match SearchResult
+}
+
+type NewNoteOptions struct {
+	SourcePath *string
+	Parent     *TFolder
+	Name       *string
+}
+
+type DataWriteOptions struct {
+	Ctime *int64
+	Mtime *int64
+}
+
+type Stat struct {
+	Type  string
+	Ctime int64
+	Mtime int64
+	Size  int64
+}
+
+type ListedFiles struct {
+	Files   []string
+	Folders []string
 }
 
 type LinkCache struct {
@@ -113,11 +242,6 @@ type BlockCache struct {
 	Id string
 }
 
-type ReferenceCache struct {
-	Reference
-	CacheItem
-}
-
 type CacheItem struct {
 	Position Pos
 }
@@ -126,10 +250,4 @@ type Loc struct {
 	Line   int
 	Col    int
 	Offset int
-}
-
-type Reference struct {
-	Link        string
-	Original    string
-	DisplayText *string
 }

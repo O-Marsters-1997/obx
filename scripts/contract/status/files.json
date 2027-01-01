@@ -1,0 +1,34 @@
+{
+  "classes": {
+    "TAbstractFile": {
+      "goType": "obsidian.TAbstractFile",
+      "kind": "data",
+      "members": {
+        "vault": {
+          "status": "implemented",
+          "mapping": { "ts": "vault: Vault;", "go": "obsidian.Vault", "symbol": "new(obsidian.TFile).Vault" }
+        },
+        "path": { "status": "implemented" },
+        "name": { "status": "implemented" },
+        "parent": { "status": "implemented" }
+      }
+    },
+    "TFile": {
+      "goType": "obsidian.TFile",
+      "kind": "data",
+      "members": {
+        "stat": { "status": "implemented" },
+        "basename": { "status": "implemented" },
+        "extension": { "status": "implemented" }
+      }
+    },
+    "TFolder": {
+      "goType": "obsidian.TFolder",
+      "kind": "data",
+      "members": {
+        "children": { "status": "implemented" },
+        "isRoot": { "status": "implemented" }
+      }
+    }
+  }
+}

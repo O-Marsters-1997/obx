@@ -1,0 +1,26 @@
+{
+  "functions": {
+    "getAllTags": { "status": "implemented" },
+    "getFrontMatterInfo": { "status": "implemented" },
+    "parseFrontMatterAliases": { "status": "implemented" },
+    "parseFrontMatterTags": { "status": "implemented" },
+    "parseFrontMatterEntry": {
+      "status": "implemented",
+      "mapping": {
+        "ts": "export function parseFrontMatterEntry(frontmatter: any | null, key: string | RegExp): any | null;",
+        "go": "func(any, module.KeyMatch) any",
+        "symbol": "module.ParseFrontMatterEntry"
+      }
+    },
+    "parseFrontMatterStringArray": {
+      "status": "implemented",
+      "mapping": {
+        "ts": "export function parseFrontMatterStringArray(frontmatter: any | null, key: string | RegExp): string[] | null;",
+        "go": "func(any, module.KeyMatch) []string",
+        "symbol": "module.ParseFrontMatterStringArray"
+      }
+    },
+    "parseYaml": { "status": "implemented" },
+    "stringifyYaml": { "status": "implemented" }
+  }
+}

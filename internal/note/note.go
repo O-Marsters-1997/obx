@@ -46,6 +46,11 @@ func (l Link) encode(p string) string {
 	}
 }
 
+func EncodeDestination(path, subpath string) string {
+	encoded := strings.ReplaceAll(markdownEscaper.Replace(subpath), "%23", "#")
+	return markdownEscaper.Replace(path) + encoded
+}
+
 type Note struct {
 	Raw   string
 	Links []Link
@@ -83,7 +88,7 @@ func (n *Note) addFrontmatter() {
 	n.Cache.Frontmatter = n.front.values
 	pos := position(n.Raw, n.front.whole)
 	n.Cache.FrontmatterPosition = &pos
-	n.Tags = n.front.tags()
+	n.Tags = FrontmatterTags(n.front.values)
 	for _, v := range n.front.links() {
 		l, ref := wikilinkAt(v.match, v.text)
 		l.syntax, l.at, l.whole = v.locate(n.Raw, l.at)

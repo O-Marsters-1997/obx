@@ -1,0 +1,64 @@
+{
+  "classes": {
+    "Vault": {
+      "goType": "vault.Vault",
+      "kind": "service",
+      "members": {
+        "adapter": {
+          "status": "implemented",
+          "mapping": { "ts": "adapter: DataAdapter;", "go": "func(*vault.Vault) obsidian.DataAdapter" }
+        },
+        "configDir": {
+          "status": "implemented",
+          "mapping": { "ts": "configDir: string;", "go": "func(*vault.Vault) string" }
+        },
+        "getName": { "status": "implemented" },
+        "getFileByPath": { "status": "implemented" },
+        "getFolderByPath": { "status": "implemented" },
+        "getAbstractFileByPath": { "status": "implemented" },
+        "getRoot": { "status": "implemented" },
+        "create": { "status": "implemented" },
+        "createBinary": { "status": "implemented" },
+        "createFolder": { "status": "implemented" },
+        "read": { "status": "implemented" },
+        "cachedRead": { "status": "implemented" },
+        "readBinary": { "status": "implemented" },
+        "getResourcePath": { "status": "needs-obsidian", "reason": "returns a URL for Obsidian's own window" },
+        "delete": { "status": "implemented" },
+        "trash": { "status": "implemented" },
+        "rename": { "status": "implemented" },
+        "modify": { "status": "implemented" },
+        "modifyBinary": { "status": "implemented" },
+        "append": { "status": "implemented" },
+        "appendBinary": { "status": "implemented" },
+        "process": { "status": "implemented" },
+        "copy": {
+          "status": "implemented",
+          "mapping": {
+            "ts": "copy<T extends TAbstractFile>(file: T, newPath: string): Promise<T>;",
+            "go": "func(*vault.Vault, obsidian.TAbstractFile, string) (obsidian.TAbstractFile, error)"
+          }
+        },
+        "getAllLoadedFiles": { "status": "implemented" },
+        "getAllFolders": { "status": "implemented" },
+        "getMarkdownFiles": { "status": "implemented" },
+        "getFiles": { "status": "implemented" },
+        "on": {
+          "status": "implemented",
+          "mapping": {
+            "ts": "on(name: 'create', callback: (file: TAbstractFile) => any, ctx?: any): EventRef; on(name: 'modify', callback: (file: TAbstractFile) => any, ctx?: any): EventRef; on(name: 'delete', callback: (file: TAbstractFile) => any, ctx?: any): EventRef; on(name: 'rename', callback: (file: TAbstractFile, oldPath: string) => any, ctx?: any): EventRef;",
+            "go": "interface{ OnCreate(func(obsidian.TAbstractFile)) obsidian.EventRef; OnModify(func(obsidian.TAbstractFile)) obsidian.EventRef; OnDelete(func(obsidian.TAbstractFile)) obsidian.EventRef; OnRename(func(obsidian.TAbstractFile, string)) obsidian.EventRef }",
+            "symbol": "(*vault.Vault)(nil)"
+          }
+        },
+        "static recurseChildren": {
+          "status": "implemented",
+          "mapping": {
+            "ts": "static recurseChildren(root: TFolder, cb: (file: TAbstractFile) => any): void;",
+            "go": "func(*obsidian.TFolder, func(obsidian.TAbstractFile))"
+          }
+        }
+      }
+    }
+  }
+}

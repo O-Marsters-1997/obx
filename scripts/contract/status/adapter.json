@@ -1,0 +1,65 @@
+{
+  "classes": {
+    "DataAdapter": {
+      "goType": "vault.Adapter",
+      "kind": "service",
+      "members": {
+        "getName": { "status": "implemented" },
+        "exists": { "status": "implemented" },
+        "stat": { "status": "implemented" },
+        "list": { "status": "implemented" },
+        "read": { "status": "implemented" },
+        "readBinary": { "status": "implemented" },
+        "write": { "status": "implemented" },
+        "writeBinary": { "status": "implemented" },
+        "append": { "status": "implemented" },
+        "appendBinary": { "status": "implemented" },
+        "process": { "status": "implemented" },
+        "getResourcePath": { "status": "needs-obsidian", "reason": "returns a URL for Obsidian's own window" },
+        "mkdir": { "status": "implemented" },
+        "trashSystem": { "status": "implemented" },
+        "trashLocal": { "status": "implemented" },
+        "rmdir": { "status": "implemented" },
+        "remove": { "status": "implemented" },
+        "rename": { "status": "implemented" },
+        "copy": { "status": "implemented" }
+      }
+    },
+    "FileSystemAdapter": {
+      "goType": "vault.Adapter",
+      "kind": "service",
+      "members": {
+        "getName": { "status": "implemented" },
+        "getBasePath": { "status": "implemented" },
+        "mkdir": { "status": "implemented" },
+        "trashSystem": { "status": "implemented" },
+        "trashLocal": { "status": "implemented" },
+        "rmdir": { "status": "implemented" },
+        "read": { "status": "implemented" },
+        "readBinary": { "status": "implemented" },
+        "write": { "status": "implemented" },
+        "writeBinary": { "status": "implemented" },
+        "append": { "status": "implemented" },
+        "appendBinary": { "status": "implemented" },
+        "process": { "status": "implemented" },
+        "getResourcePath": { "status": "needs-obsidian", "reason": "returns a URL for Obsidian's own window" },
+        "getFilePath": { "status": "implemented" },
+        "remove": { "status": "implemented" },
+        "rename": { "status": "implemented" },
+        "copy": { "status": "implemented" },
+        "exists": { "status": "implemented" },
+        "stat": { "status": "implemented" },
+        "list": { "status": "implemented" },
+        "getFullPath": { "status": "implemented" },
+        "static readLocalFile": {
+          "status": "implemented",
+          "mapping": { "ts": "static readLocalFile(path: string): Promise<ArrayBuffer>;", "go": "func(string) ([]byte, error)" }
+        },
+        "static mkdir": {
+          "status": "implemented",
+          "mapping": { "ts": "static mkdir(path: string): Promise<void>;", "go": "func(string) error" }
+        }
+      }
+    }
+  }
+}

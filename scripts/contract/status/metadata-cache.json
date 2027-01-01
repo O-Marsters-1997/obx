@@ -1,0 +1,30 @@
+{
+  "classes": {
+    "MetadataCache": {
+      "goType": "vault.MetadataCache",
+      "kind": "service",
+      "members": {
+        "getFirstLinkpathDest": { "status": "implemented" },
+        "getFileCache": { "status": "implemented" },
+        "getCache": { "status": "implemented" },
+        "fileToLinktext": { "status": "implemented" },
+        "resolvedLinks": {
+          "status": "implemented",
+          "mapping": { "ts": "resolvedLinks: Record<string, Record<string, number>>;","go": "func(*vault.MetadataCache) map[string]map[string]int" }
+        },
+        "unresolvedLinks": {
+          "status": "implemented",
+          "mapping": { "ts": "unresolvedLinks: Record<string, Record<string, number>>;","go": "func(*vault.MetadataCache) map[string]map[string]int" }
+        },
+        "on": {
+          "status": "implemented",
+          "mapping": {
+            "ts": "on(name: 'changed', callback: (file: TFile, data: string, cache: CachedMetadata) => any, ctx?: any): EventRef; on(name: 'deleted', callback: (file: TFile, prevCache: CachedMetadata | null) => any, ctx?: any): EventRef; on(name: 'resolve', callback: (file: TFile) => any, ctx?: any): EventRef; on(name: 'resolved', callback: () => any, ctx?: any): EventRef;",
+            "go": "interface{ OnChanged(func(*obsidian.TFile, string, *obsidian.CachedMetadata)) obsidian.EventRef; OnDeleted(func(*obsidian.TFile, *obsidian.CachedMetadata)) obsidian.EventRef; OnResolve(func(*obsidian.TFile)) obsidian.EventRef; OnResolved(func()) obsidian.EventRef }",
+            "symbol": "(*vault.MetadataCache)(nil)"
+          }
+        }
+      }
+    }
+  }
+}

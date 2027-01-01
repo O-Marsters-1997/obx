@@ -28,20 +28,54 @@ var (
 	datePattern      = regexp.MustCompile(`^\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}(?::\d{2})?)?$`)
 )
 
-func parseFrontmatter(raw string) (frontmatter, error) {
+func frontmatterSpans(raw string) (whole, yamlSpan span, ok bool) {
 	open := frontmatterOpen.FindStringIndex(raw)
 	if open == nil {
-		return frontmatter{}, nil
+		return span{}, span{}, false
 	}
 	closing := frontmatterClose.FindStringIndex(raw[open[1]:])
 	if closing == nil {
+		return span{}, span{}, false
+	}
+	return span{0, open[1] + closing[1]}, span{open[1], open[1] + closing[0]}, true
+}
+
+func FrontmatterInfo(raw string) obsidian.FrontMatterInfo {
+	whole, yamlSpan, ok := frontmatterSpans(raw)
+	if !ok {
+		return obsidian.FrontMatterInfo{}
+	}
+	return obsidian.FrontMatterInfo{
+		Exists:       true,
+		Frontmatter:  raw[yamlSpan.start:yamlSpan.end],
+		From:         float64(loc(raw, yamlSpan.start).Offset),
+		To:           float64(loc(raw, yamlSpan.end).Offset),
+		ContentStart: float64(loc(raw, whole.end).Offset),
+	}
+}
+
+func ParseYAML(src string) (any, error) {
+	var doc yaml.Node
+	if err := yaml.Unmarshal([]byte(src), &doc); err != nil {
+		return nil, fmt.Errorf("parse yaml: %w", err)
+	}
+	if len(doc.Content) == 0 {
+		return nil, nil
+	}
+	datesToStrings(&doc)
+	var out any
+	if err := doc.Decode(&out); err != nil {
+		return nil, fmt.Errorf("parse yaml: %w", err)
+	}
+	return out, nil
+}
+
+func parseFrontmatter(raw string) (frontmatter, error) {
+	whole, yamlSpan, ok := frontmatterSpans(raw)
+	if !ok {
 		return frontmatter{}, nil
 	}
-	f := frontmatter{
-		present: true,
-		whole:   span{0, open[1] + closing[1]},
-		yaml:    span{open[1], open[1] + closing[0]},
-	}
+	f := frontmatter{present: true, whole: whole, yaml: yamlSpan}
 	var err error
 	f.root, f.values, err = decodeYAML(raw[f.yaml.start:f.yaml.end])
 	return f, err
@@ -77,10 +111,10 @@ func datesToStrings(n *yaml.Node) {
 	}
 }
 
-func (f frontmatter) tags() []string {
+func FrontmatterTags(values map[string]any) []string {
 	var out []string
 	for _, key := range []string{"tags", "tag"} {
-		for _, v := range items(f.values[key]) {
+		for _, v := range items(values[key]) {
 			s, ok := v.(string)
 			if !ok {
 				continue

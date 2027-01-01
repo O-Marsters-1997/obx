@@ -1,0 +1,15 @@
+{
+  "functions": {
+    "prepareSimpleSearch": { "status": "implemented" },
+    "prepareFuzzySearch": { "status": "implemented", "reason": "ignores case and Latin accents; scores are obx's own, not Obsidian's" },
+    "sortSearchResults": { "status": "implemented" },
+    "htmlToMarkdown": {
+      "status": "implemented",
+      "windowTypeReason": "Go takes the HTML as a string",
+      "mapping": {
+        "ts": "export function htmlToMarkdown(html: string | HTMLElement | Document | DocumentFragment): string;",
+        "go": "func(html string) string"
+      }
+    }
+  }
+}
