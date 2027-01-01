@@ -218,9 +218,11 @@ func (x *index) apply(p renamePlan) (err error) {
 			return
 		}
 		for target, source := range written {
-			err = errors.Join(err, x.write(target, x.notes[source].Raw, nil))
+			before := &obsidian.DataWriteOptions{Mtime: &x.files[source].Stat.Mtime}
+			err = errors.Join(err, x.write(target, x.notes[source].Raw, before))
 		}
 		err = errors.Join(err, x.root.Rename(p.to, p.from))
+		clear(x.written)
 	}()
 	for _, source := range sources {
 		target := p.moved(source)

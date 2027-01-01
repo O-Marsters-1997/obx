@@ -43,7 +43,14 @@
         "getAllFolders": { "status": "implemented" },
         "getMarkdownFiles": { "status": "implemented" },
         "getFiles": { "status": "implemented" },
-        "on": { "status": "planned" },
+        "on": {
+          "status": "implemented",
+          "mapping": {
+            "ts": "on(name: 'create', callback: (file: TAbstractFile) => any, ctx?: any): EventRef; on(name: 'modify', callback: (file: TAbstractFile) => any, ctx?: any): EventRef; on(name: 'delete', callback: (file: TAbstractFile) => any, ctx?: any): EventRef; on(name: 'rename', callback: (file: TAbstractFile, oldPath: string) => any, ctx?: any): EventRef;",
+            "go": "interface{ OnCreate(func(obsidian.TAbstractFile)) obsidian.EventRef; OnModify(func(obsidian.TAbstractFile)) obsidian.EventRef; OnDelete(func(obsidian.TAbstractFile)) obsidian.EventRef; OnRename(func(obsidian.TAbstractFile, string)) obsidian.EventRef }",
+            "symbol": "(*vault.Vault)(nil)"
+          }
+        },
         "static recurseChildren": {
           "status": "implemented",
           "mapping": {

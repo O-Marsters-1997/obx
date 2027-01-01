@@ -121,7 +121,7 @@ func (v *Vault) Delete(file obsidian.TAbstractFile, force *bool) error {
 		remove = v.index.root.RemoveAll
 	}
 	if err := remove(p); err != nil {
-		return fmt.Errorf("delete %s: %w", p, err)
+		return errors.Join(fmt.Errorf("delete %s: %w", p, err), v.index.scan())
 	}
 	return v.index.scan()
 }

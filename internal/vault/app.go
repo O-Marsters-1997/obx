@@ -38,17 +38,18 @@ func Open(dir string, options *Options) (*App, error) {
 	if err != nil {
 		return nil, fmt.Errorf("open vault: %w", err)
 	}
-	x := &index{root: root, name: filepath.Base(abs), system: osTrash{}}
+	x := &index{root: root, name: filepath.Base(abs), system: osTrash{}, written: map[string]bool{}}
 	if options != nil && options.SystemTrash != nil {
 		x.system = options.SystemTrash
 	}
-	x.vault = &Vault{x}
+	x.vault = &Vault{index: x}
+	x.cache = &MetadataCache{index: x}
 	if err := x.scan(); err != nil {
 		return nil, closeAfter(root, err)
 	}
 	return &App{
 		Vault:         x.vault,
-		MetadataCache: &MetadataCache{x},
+		MetadataCache: x.cache,
 		FileManager:   &FileManager{x},
 		index:         x,
 		settingsErr:   x.readSettings(),
@@ -71,6 +72,13 @@ type index struct {
 	links    links.Resolver
 	system   SystemTrash
 	settings Settings
+
+	cache     *MetadataCache
+	announced map[obsidian.TAbstractFile]state
+	written   map[string]bool
+
+	queue      []func()
+	delivering bool
 }
 
 type entry struct {
@@ -118,6 +126,7 @@ func (x *index) scan() error {
 	x.load(entries)
 	x.notes = notes
 	x.links = links.NewResolver(maps.Keys(x.files))
+	x.announce()
 	return nil
 }
 
