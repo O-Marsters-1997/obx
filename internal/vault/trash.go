@@ -52,17 +52,21 @@ func (v *Vault) Trash(file obsidian.TAbstractFile, system bool) error {
 			return err
 		}
 	}
-	if err := v.index.root.MkdirAll(localTrash, 0o755); err != nil {
+	return v.index.moveToLocalTrash(p, info.IsDir())
+}
+
+func (x *index) moveToLocalTrash(p string, isDir bool) error {
+	if err := x.root.MkdirAll(localTrash, 0o755); err != nil {
 		return fmt.Errorf("trash %s: %w", p, err)
 	}
-	to, err := v.index.freePath(path.Join(localTrash, path.Base(p)), info.IsDir())
+	to, err := x.freePath(path.Join(localTrash, path.Base(p)), isDir)
 	if err != nil {
 		return fmt.Errorf("trash %s: %w", p, err)
 	}
-	if err := v.index.root.Rename(p, to); err != nil {
+	if err := x.root.Rename(p, to); err != nil {
 		return fmt.Errorf("trash %s: %w", p, err)
 	}
-	return v.index.scan()
+	return x.scan()
 }
 
 func (m *FileManager) TrashFile(file obsidian.TAbstractFile) (bool, error) {
@@ -86,7 +90,7 @@ func (x *index) systemTrash(p string) (bool, error) {
 
 func (x *index) freePath(want string, isDir bool) (string, error) {
 	ext := ""
-	if !isDir {
+	if !isDir && path.Ext(want) != path.Base(want) {
 		ext = path.Ext(want)
 	}
 	to := want

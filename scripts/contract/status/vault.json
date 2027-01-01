@@ -4,7 +4,10 @@
       "goType": "vault.Vault",
       "kind": "service",
       "members": {
-        "adapter": { "status": "planned" },
+        "adapter": {
+          "status": "implemented",
+          "mapping": { "ts": "adapter: DataAdapter;", "go": "func(*vault.Vault) obsidian.DataAdapter" }
+        },
         "configDir": {
           "status": "implemented",
           "mapping": { "ts": "configDir: string;", "go": "func(*vault.Vault) string" }

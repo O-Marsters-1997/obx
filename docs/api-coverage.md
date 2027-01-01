@@ -6,8 +6,8 @@ Every type, function and value is converted to Go in `internal/obsidian/upstream
 
 | Status | Members |
 | --- | --- |
-| implemented | 153 |
-| planned | 57 |
+| implemented | 195 |
+| planned | 15 |
 | needs-obsidian | 551 |
 | total | 761 |
 
@@ -36,7 +36,7 @@ Every type, function and value is converted to Go in `internal/obsidian/upstream
 | Component | 0 | 8 | 2 |
 | ConfirmationButton | 0 | 0 | 4 |
 | ConfirmationModal | 0 | 0 | 5 |
-| DataAdapter | 0 | 18 | 1 |
+| DataAdapter | 18 | 0 | 1 |
 | DateValue | 5 | 0 | 0 |
 | Debouncer | 3 | 0 | 0 |
 | DisplayValueComponent | 0 | 0 | 3 |
@@ -48,7 +48,7 @@ Every type, function and value is converted to Go in `internal/obsidian/upstream
 | Events | 0 | 5 | 0 |
 | ExtraButtonComponent | 0 | 0 | 5 |
 | FileManager | 7 | 0 | 1 |
-| FileSystemAdapter | 0 | 23 | 1 |
+| FileSystemAdapter | 23 | 0 | 1 |
 | FileValue | 2 | 0 | 0 |
 | FileView | 0 | 0 | 11 |
 | FuzzySuggestModal | 0 | 0 | 6 |
@@ -115,7 +115,7 @@ Every type, function and value is converted to Go in `internal/obsidian/upstream
 | UrlValue (implemented) | 0 | 0 | 0 |
 | Value | 7 | 0 | 1 |
 | ValueComponent | 0 | 0 | 3 |
-| Vault | 26 | 2 | 1 |
+| Vault | 27 | 1 | 1 |
 | View | 0 | 0 | 17 |
 | Workspace | 0 | 0 | 40 |
 | WorkspaceContainer | 0 | 0 | 2 |
@@ -393,25 +393,25 @@ Every type, function and value is converted to Go in `internal/obsidian/upstream
 
 | Member | Status |
 | --- | --- |
-| `getName` | planned |
-| `exists` | planned |
-| `stat` | planned |
-| `list` | planned |
-| `read` | planned |
-| `readBinary` | planned |
-| `write` | planned |
-| `writeBinary` | planned |
-| `append` | planned |
-| `appendBinary` | planned |
-| `process` | planned |
+| `getName` | implemented |
+| `exists` | implemented |
+| `stat` | implemented |
+| `list` | implemented |
+| `read` | implemented |
+| `readBinary` | implemented |
+| `write` | implemented |
+| `writeBinary` | implemented |
+| `append` | implemented |
+| `appendBinary` | implemented |
+| `process` | implemented |
 | `getResourcePath` | needs-obsidian: returns a URL for Obsidian's own window |
-| `mkdir` | planned |
-| `trashSystem` | planned |
-| `trashLocal` | planned |
-| `rmdir` | planned |
-| `remove` | planned |
-| `rename` | planned |
-| `copy` | planned |
+| `mkdir` | implemented |
+| `trashSystem` | implemented |
+| `trashLocal` | implemented |
+| `rmdir` | implemented |
+| `remove` | implemented |
+| `rename` | implemented |
+| `copy` | implemented |
 
 ## DateValue
 
@@ -546,30 +546,30 @@ Every type, function and value is converted to Go in `internal/obsidian/upstream
 
 | Member | Status |
 | --- | --- |
-| `getName` | planned |
-| `getBasePath` | planned |
-| `mkdir` | planned |
-| `trashSystem` | planned |
-| `trashLocal` | planned |
-| `rmdir` | planned |
-| `read` | planned |
-| `readBinary` | planned |
-| `write` | planned |
-| `writeBinary` | planned |
-| `append` | planned |
-| `appendBinary` | planned |
-| `process` | planned |
+| `getName` | implemented |
+| `getBasePath` | implemented |
+| `mkdir` | implemented |
+| `trashSystem` | implemented |
+| `trashLocal` | implemented |
+| `rmdir` | implemented |
+| `read` | implemented |
+| `readBinary` | implemented |
+| `write` | implemented |
+| `writeBinary` | implemented |
+| `append` | implemented |
+| `appendBinary` | implemented |
+| `process` | implemented |
 | `getResourcePath` | needs-obsidian: returns a URL for Obsidian's own window |
-| `getFilePath` | planned |
-| `remove` | planned |
-| `rename` | planned |
-| `copy` | planned |
-| `exists` | planned |
-| `stat` | planned |
-| `list` | planned |
-| `getFullPath` | planned |
-| `static readLocalFile` | planned |
-| `static mkdir` | planned |
+| `getFilePath` | implemented |
+| `remove` | implemented |
+| `rename` | implemented |
+| `copy` | implemented |
+| `exists` | implemented |
+| `stat` | implemented |
+| `list` | implemented |
+| `getFullPath` | implemented |
+| `static readLocalFile` | implemented |
+| `static mkdir` | implemented |
 
 ## FileValue
 
@@ -1163,7 +1163,7 @@ Every type, function and value is converted to Go in `internal/obsidian/upstream
 
 | Member | Status |
 | --- | --- |
-| `adapter` | planned |
+| `adapter` | implemented |
 | `configDir` | implemented |
 | `getName` | implemented |
 | `getFileByPath` | implemented |
@@ -1498,7 +1498,7 @@ A data type takes the strongest status of the members that use it.
 | `KeymapInfo` | needs-obsidian |
 | `LinkCache` | implemented |
 | `ListItemCache` | implemented |
-| `ListedFiles` | planned |
+| `ListedFiles` | implemented |
 | `LivePreviewStateType` | needs-obsidian |
 | `Loc` | implemented |
 | `MarkdownFileInfo` | needs-obsidian |
@@ -1555,7 +1555,7 @@ A data type takes the strongest status of the members that use it.
 | `SettingToggleControl` | needs-obsidian |
 | `Side` | needs-obsidian |
 | `SplitDirection` | needs-obsidian |
-| `Stat` | planned |
+| `Stat` | implemented |
 | `SubpathResult` | implemented |
 | `TagCache` | implemented |
 | `TooltipOptions` | needs-obsidian |

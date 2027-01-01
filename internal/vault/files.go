@@ -20,6 +20,23 @@ type Vault struct{ index *index }
 
 func (v *Vault) GetName() string { return v.index.name }
 
+func (v *Vault) Adapter() obsidian.DataAdapter { return &Adapter{v.index} }
+
+func ReadLocalFile(path string) ([]byte, error) {
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return nil, fmt.Errorf("read local file: %w", err)
+	}
+	return data, nil
+}
+
+func Mkdir(path string) error {
+	if err := os.MkdirAll(path, 0o755); err != nil {
+		return fmt.Errorf("create folder: %w", err)
+	}
+	return nil
+}
+
 func (v *Vault) GetFileByPath(path string) *obsidian.TFile { return v.index.files[path] }
 
 func (v *Vault) GetAbstractFileByPath(path string) obsidian.TAbstractFile {
@@ -96,24 +113,31 @@ func (v *Vault) Copy(file obsidian.TAbstractFile, newPath string) (obsidian.TAbs
 	if err != nil {
 		return nil, fmt.Errorf("copy %s: %w", from, err)
 	}
-	for dir := path.Dir(to); dir != "."; dir = path.Dir(dir) {
-		if info, err := v.index.root.Lstat(dir); err == nil && os.SameFile(source, info) {
-			return nil, fmt.Errorf("copy %s to %s: a folder cannot be copied inside itself: %w", from, to, fs.ErrInvalid)
-		}
-	}
-	if err := v.index.root.MkdirAll(path.Dir(to), 0o755); err != nil {
-		return nil, fmt.Errorf("copy %s: %w", from, err)
-	}
-	if err := v.index.copyTree(from, to); err != nil {
-		if !errors.Is(err, fs.ErrExist) {
-			err = errors.Join(err, v.index.root.RemoveAll(to))
-		}
-		return nil, fmt.Errorf("copy %s to %s: %w", from, to, err)
-	}
-	if err := v.index.scan(); err != nil {
+	if err := v.index.copy(from, to, source); err != nil {
 		return nil, err
 	}
 	return v.GetAbstractFileByPath(to), nil
+}
+
+func (x *index) copy(from, to string, source fs.FileInfo) error {
+	for dir := path.Dir(to); ; dir = path.Dir(dir) {
+		if info, err := x.root.Lstat(dir); err == nil && os.SameFile(source, info) {
+			return fmt.Errorf("copy %s to %s: a folder cannot be copied inside itself: %w", from, to, fs.ErrInvalid)
+		}
+		if dir == "." {
+			break
+		}
+	}
+	if err := x.root.MkdirAll(path.Dir(to), 0o755); err != nil {
+		return fmt.Errorf("copy %s: %w", from, err)
+	}
+	if err := x.copyTree(from, to); err != nil {
+		if !errors.Is(err, fs.ErrExist) {
+			err = errors.Join(err, x.root.RemoveAll(to))
+		}
+		return fmt.Errorf("copy %s to %s: %w", from, to, err)
+	}
+	return x.scan()
 }
 
 func (x *index) copyTree(from, to string) error {
@@ -164,16 +188,23 @@ func (x *index) checkNew(p string) (string, error) {
 	if err := checkPath(p); err != nil {
 		return "", err
 	}
-	for dir := path.Dir(p); dir != "."; dir = path.Dir(dir) {
-		if info, err := x.root.Lstat(dir); err == nil && info.Mode()&fs.ModeSymlink != 0 {
-			return "", fmt.Errorf("create %s: %s is a symlink: %w", p, dir, fs.ErrInvalid)
-		}
+	if err := x.checkNoLinkAbove(p); err != nil {
+		return "", err
 	}
 	p = path.Join(x.spelledOnDisk(path.Dir(p)), path.Base(p))
 	if _, err := x.root.Lstat(p); err == nil {
 		return "", fmt.Errorf("create %s: %w", p, fs.ErrExist)
 	}
 	return p, nil
+}
+
+func (x *index) checkNoLinkAbove(p string) error {
+	for dir := path.Dir(p); dir != "."; dir = path.Dir(dir) {
+		if info, err := x.root.Lstat(dir); err == nil && info.Mode()&fs.ModeSymlink != 0 {
+			return fmt.Errorf("create %s: %s is a symlink: %w", p, dir, fs.ErrInvalid)
+		}
+	}
+	return nil
 }
 
 func (v *Vault) Append(file *obsidian.TFile, data string, options *obsidian.DataWriteOptions) error {
@@ -195,22 +226,22 @@ func (v *Vault) Modify(file *obsidian.TFile, data string, options *obsidian.Data
 }
 
 func (v *Vault) Process(file *obsidian.TFile, fn func(string) string, options *obsidian.DataWriteOptions) (string, error) {
-	return v.index.edit(file, func(raw string) (string, error) { return fn(raw), nil }, options)
+	return v.index.edit(file.Path, func(raw string) (string, error) { return fn(raw), nil }, options)
 }
 
-func (x *index) edit(file *obsidian.TFile, fn func(string) (string, error), options *obsidian.DataWriteOptions) (string, error) {
-	data, err := x.root.ReadFile(file.Path)
+func (x *index) edit(p string, fn func(string) (string, error), options *obsidian.DataWriteOptions) (string, error) {
+	data, err := x.root.ReadFile(p)
 	if err != nil {
 		return "", fmt.Errorf("read file: %w", err)
 	}
 	next, err := fn(string(data))
 	if err != nil {
-		return "", fmt.Errorf("edit %s: %w", file.Path, err)
+		return "", fmt.Errorf("edit %s: %w", p, err)
 	}
 	if next == string(data) && options == nil {
 		return next, nil
 	}
-	if err := x.write(file.Path, next, options); err != nil {
+	if err := x.write(p, next, options); err != nil {
 		return "", err
 	}
 	return next, x.scan()
